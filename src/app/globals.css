@@ -809,7 +809,7 @@ body .property-card>strong {padding: 14px 18px}
 .host .button__arrow {width: 42px; height: 42px}
 
 .home-reviews {padding: 0 24px; background: white}
-.home-reviews>.section-shell {width: 100%; max-width: none; padding: 40px 72px 88px; border-radius: 32px; background: var(--cream)}
+.home-reviews>.section-shell {width: 100%; max-width: none; padding: 72px; border-radius: 32px; background: var(--cream)}
 .home-reviews .center-heading {display: flex; max-width: none; margin-bottom: 0; flex-direction: column; align-items: center; gap: 20px}
 .home-reviews .center-heading h2 {margin: 0; font-size: 60px; line-height: 1.02}
 .home-reviews .center-heading p {margin: 0; font-size: 18px}

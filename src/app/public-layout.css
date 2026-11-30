@@ -175,8 +175,8 @@
 
 body .legal-page > * {max-width: 900px}
 
-/* Keep the founder portrait level with the introduction. */
-body .host {align-items: start}
+/* Match the founder portrait to the full height of the introduction. */
+body .host {align-items: stretch}
 body .host > div {min-width: 0}
 body .host-photo > img {object-position: right top}
 
