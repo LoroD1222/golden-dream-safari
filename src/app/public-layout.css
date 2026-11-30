@@ -77,15 +77,15 @@ body .trip-price {
     --public-frame-right: max(40px, calc((100% - var(--shell)) / 2));
   }
 
-  /* Match both the shared header and the more-specific itinerary header to
-     the same frame used by each page's hero and section content. */
+  /* Shared page gutters, with a wide opening for the home and trip pages. */
   body .site-header,
   body:has(.trip-detail-hero) .site-header {
     padding-right: var(--public-frame-right);
     padding-left: var(--public-frame-left);
   }
 
-  body:has(.home-top) .site-header {
+  body:has(.home-top) .site-header,
+  body:has(.trip-detail-hero) .site-header {
     padding-right: 40px;
     padding-left: 34px;
   }
@@ -133,7 +133,7 @@ body .trip-price {
   body:has(.trip-detail-hero) .trip-detail-hero {
     width: auto;
     max-width: none;
-    margin: 8px var(--public-frame-right) 0 var(--public-frame-left);
+    margin: 8px 40px 0 34px;
   }
 
   body:has(.trip-detail-hero) .trip-overview {
