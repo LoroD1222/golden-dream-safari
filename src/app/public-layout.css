@@ -67,6 +67,11 @@
 }
 
 @media (min-width: 701px) {
+  body:has(.trip-detail-hero) {
+    --public-frame-left: max(34px, calc((100% - var(--shell)) / 2));
+    --public-frame-right: max(40px, calc((100% - var(--shell)) / 2));
+  }
+
   /* Match both the shared header and the more-specific itinerary header to
      the same frame used by each page's hero and section content. */
   body .site-header,
