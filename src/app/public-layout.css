@@ -386,26 +386,65 @@ body .footer-wordmark {
   }
 }
 
-/* Keep every package hero readable between the wide Figma frame and the
-   stacked mobile layout. The copy column now reserves the price card's full
-   width instead of continuing underneath it. */
+/* Center the copy and pricing together inside the wide image frame.
+   Content controls the hero height so long titles retain equal vertical space. */
+body .section-shell.trip-detail-hero {
+  display: grid;
+  height: auto;
+  min-height: 620px;
+  padding: 0;
+  align-items: center;
+}
+
+body .trip-detail-hero__content {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 340px;
+  align-items: center;
+  gap: 64px;
+  width: 100%;
+  max-width: var(--shell);
+  margin-inline: auto;
+  padding: 64px 48px;
+}
+
+body .trip-detail-hero__copy {
+  position: relative;
+  inset: auto;
+  width: auto;
+  max-width: none;
+  min-width: 0;
+  padding: 0;
+}
+
+body .trip-detail-hero__copy h1,
+body .trip-detail-hero__copy > p:nth-of-type(2) {
+  width: 100%;
+  max-width: 760px;
+}
+
+body .trip-detail-hero__copy > div {
+  flex-wrap: wrap;
+}
+
+body .trip-detail-hero__content > aside {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
 @media (min-width: 901px) and (max-width: 1430px) {
-  body .trip-detail-hero {
-    height: auto;
-    min-height: 680px;
+  body .trip-detail-hero__content {
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 40px;
+    padding: 56px 48px;
   }
 
   body .trip-detail-hero__copy {
-    width: calc(100% - 400px);
-    min-width: 0;
-    padding: 78px 0 48px 48px;
     gap: 18px;
-  }
-
-  body .trip-detail-hero__copy h1,
-  body .trip-detail-hero__copy > p:nth-of-type(2) {
-    width: 100%;
-    max-width: 100%;
   }
 
   body .trip-detail-hero__copy h1 {
@@ -417,21 +456,17 @@ body .footer-wordmark {
     font-size: 17px;
     line-height: 1.5;
   }
-
-  body .trip-detail-hero > aside {
-    right: 32px;
-    bottom: 40px;
-    width: 300px;
-  }
 }
 
 @media (max-width: 900px) {
   body .section-shell.trip-detail-hero {
-    display: flex;
-    height: auto;
     min-height: 0;
-    padding-bottom: 20px;
-    flex-direction: column;
+  }
+
+  body .trip-detail-hero__content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+    padding: 40px 24px;
   }
 
   body .trip-detail-hero__shade {
@@ -439,18 +474,8 @@ body .footer-wordmark {
   }
 
   body .trip-detail-hero__copy {
-    position: relative;
-    z-index: 2;
-    inset: auto;
-    width: auto;
-    padding: 52px 24px 28px;
+    padding: 0;
     gap: 18px;
-  }
-
-  body .trip-detail-hero__copy h1,
-  body .trip-detail-hero__copy > p:nth-of-type(2) {
-    width: auto;
-    max-width: 100%;
   }
 
   body .trip-detail-hero__copy h1 {
@@ -464,15 +489,10 @@ body .footer-wordmark {
 
   body .trip-detail-hero__copy > div {
     align-items: flex-start;
-    flex-wrap: wrap;
   }
 
-  body .trip-detail-hero > aside {
-    position: relative;
-    z-index: 2;
-    inset: auto;
-    width: auto;
-    margin: 0 20px;
+  body .trip-detail-hero__content > aside {
+    max-width: 420px;
     padding: 22px;
   }
 }
