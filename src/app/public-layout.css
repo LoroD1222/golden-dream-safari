@@ -6,11 +6,6 @@
 }
 
 @media (min-width: 1101px) {
-  :root {
-    --public-frame-left: 90px;
-    --public-frame-right: 90px;
-  }
-
   body .home-top {
     padding-right: 40px;
     padding-left: 34px;
@@ -145,13 +140,14 @@
   }
 
   body:has(.trip-detail-hero) .trip-ref-itinerary {
-    width: min(calc(100% - var(--public-frame-left) - var(--public-frame-right)), 1312px);
-    margin-inline: auto;
+    width: auto;
+    margin-right: var(--public-frame-right);
+    margin-left: var(--public-frame-left);
   }
 
   body:has(.trip-detail-hero) .trip-price {
-    padding-right: 24px;
-    padding-left: 24px;
+    padding-right: 0;
+    padding-left: 0;
   }
 
   body .site-footer {
@@ -171,9 +167,21 @@
 
   /* Policy copy keeps a readable line length inside the full site frame. */
   body .legal-page {
-    width: min(calc(100% - 74px), 900px);
-    margin-inline: auto;
+    width: auto;
+    margin-right: var(--public-frame-right);
+    margin-left: var(--public-frame-left);
   }
+}
+
+body .legal-page > * {max-width: 900px}
+
+/* Keep the founder portrait level with the introduction. */
+body .host {align-items: start}
+body .host > div {min-width: 0}
+body .host-photo > img {object-position: right top}
+
+@media (min-width: 1101px) {
+  body .host {grid-template-columns: minmax(0, 1fr) minmax(0, 1fr)}
 }
 
 @media (min-width: 701px) and (max-width: 1180px) {
@@ -240,9 +248,7 @@ body .footer-credit:focus-visible {outline: 2px solid #3da97f; outline-offset: 3
 
 }
 
-/* At compact desktop widths the former fixed 648px/525px columns were wider
-   than the public frame. Let both columns share the available width so the
-   section remains centered and never spills past the 90px page gutters. */
+/* Let both inclusion columns share the available compact desktop width. */
 @media (min-width: 1101px) and (max-width: 1311px) {
   body .included {
     grid-template-columns: minmax(0, 1.08fr) minmax(420px, .92fr);
@@ -302,8 +308,8 @@ body .footer-wordmark {
 
 @media (max-width: 700px) {
   :root {
-    --public-frame-left: 16px;
-    --public-frame-right: 16px;
+    --public-frame-left: 12px;
+    --public-frame-right: 12px;
   }
 
   body .section-shell,

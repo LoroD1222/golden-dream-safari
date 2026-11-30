@@ -1263,3 +1263,37 @@ body .trip-detail-hero>aside hr {width: 100%; margin: 0; border: 0; border-top: 
   .included-collage .included-collage__small {top: 220px; width: 68%; height: 210px; border-width: 6px; border-radius: 22px}
   .included-collage .included-collage__badge {right: 0; bottom: 34px; max-width: 76%; font-size: 12px; white-space: normal}
 }
+
+/* Align homepage sections to the hero's outer edges. */
+.home-page {
+  --home-gutter-left: 34px;
+  --home-gutter-right: 40px;
+}
+.home-page :is(.home-top, .home-about, .home-reviews, .booking-steps) {
+  padding-left: var(--home-gutter-left);
+  padding-right: var(--home-gutter-right);
+}
+.home-page > :is(.home-trips, .popular-safaris, .included, .host, .faq-section) {
+  width: auto;
+  margin-left: var(--home-gutter-left);
+  margin-right: var(--home-gutter-right);
+}
+.home-page .booking-grid {
+  width: 100%;
+  max-width: none;
+}
+.home-page .included-collage {
+  max-width: 100%;
+}
+.home-page .included-collage :is(.included-collage__large, .included-collage__badge) {
+  right: 0;
+}
+.home-page .included-collage__large {
+  max-width: 100%;
+}
+@media (max-width: 700px) {
+  .home-page {
+    --home-gutter-left: 12px;
+    --home-gutter-right: 12px;
+  }
+}
