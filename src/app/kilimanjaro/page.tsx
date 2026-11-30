@@ -75,7 +75,7 @@ export default async function KilimanjaroPage() {
       <header><div><SectionEyebrow>Choose your route</SectionEyebrow><h2>Find the pace and trail that fit you</h2></div><p>Every card opens one complete itinerary. Prices are starting prices per person and are confirmed for your dates and group size.</p></header>
       <div className="kili-route-grid">{itineraries.map((item, index) => <article className={index === 0 ? "is-featured" : ""} key={item.slug}>
         <Link className="kili-route-image" href={`/trips/${item.slug}`}><Image src={item.heroImage || "/images/kilimanjaro-packages/kilimanjaro-summit-view-mawenzi-serengeti-wild-tours.jpg"} alt={item.title} fill sizes="(max-width: 760px) 100vw, (max-width: 1200px) 50vw, 33vw"/><span>{item.durationDays} mountain days</span></Link>
-        <div className="kili-route-card__body"><small>{item.routeFamily}</small><h3>{item.title.replace(" Kilimanjaro Climb", "").replace(" Kilimanjaro Hut Climb", "")}</h3><p>{item.overviewParagraphs?.[0] || item.summary}</p><footer><strong>{formatItineraryPrice(item, {unavailable: "Price on request"})}</strong><Link href={`/trips/${item.slug}`}>View itinerary <FigmaIcon name="arrow-card" width={18}/></Link></footer></div>
+        <div className="kili-route-card__body"><small>{item.routeFamily}</small><h3>{item.title.replace(" Kilimanjaro Climb", "").replace(" Kilimanjaro Hut Climb", "")}</h3><footer><strong>{formatItineraryPrice(item, {unavailable: "Price on request"})}</strong><Link href={`/trips/${item.slug}`}>View itinerary <FigmaIcon name="arrow-card" width={18}/></Link></footer></div>
       </article>)}</div>
     </section>
 

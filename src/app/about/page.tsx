@@ -62,7 +62,7 @@ const equipment: Array<[string, string, FigmaIconName]> = [
 ];
 
 function CardSection({eyebrow, title, intro, cards}: {eyebrow: string; title: string; intro?: string; cards: Array<[string, string, FigmaIconName]>}) {
-  return <section className="about-values section-shell"><SectionEyebrow>{eyebrow}</SectionEyebrow><h2>{title}</h2>{intro && <p>{intro}</p>}<div>{cards.map(([cardTitle, copy, icon]) => <article key={cardTitle}><span className="about-value-icon"><FigmaIcon name={icon} width={26}/></span><h3>{cardTitle}</h3><p>{copy}</p></article>)}</div></section>;
+  return <section className="about-values section-shell"><SectionEyebrow>{eyebrow}</SectionEyebrow><h2>{title}</h2>{intro && <p>{intro}</p>}<div data-card-count={cards.length}>{cards.map(([cardTitle, copy, icon]) => <article key={cardTitle}><span className="about-value-icon"><FigmaIcon name={icon} width={26}/></span><h3>{cardTitle}</h3><p>{copy}</p></article>)}</div></section>;
 }
 
 export default function AboutPage() {
