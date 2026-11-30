@@ -122,18 +122,24 @@ body .trip-price {
     width: 100%;
   }
 
-  /* Keep the same public gutter on the itinerary route. */
-  body:has(.trip-detail-hero) .section-shell:not(.trip-detail-hero) {
+  /* Center the content below the wide trip introduction. */
+  body:has(.trip-detail-hero) .section-shell:not(.trip-detail-hero,.trip-facts) {
     width: auto;
     max-width: none;
     margin-right: var(--public-frame-right);
     margin-left: var(--public-frame-left);
   }
 
-  body:has(.trip-detail-hero) .trip-detail-hero {
+  body:has(.trip-detail-hero) .trip-detail-hero,
+  body:has(.trip-detail-hero) .trip-facts {
     width: auto;
     max-width: none;
-    margin: 8px 40px 0 34px;
+    margin-right: 40px;
+    margin-left: 34px;
+  }
+
+  body:has(.trip-detail-hero) .trip-detail-hero {
+    margin-top: 8px;
   }
 
   body:has(.trip-detail-hero) .trip-overview {
