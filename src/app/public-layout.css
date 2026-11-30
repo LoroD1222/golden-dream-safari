@@ -5,6 +5,11 @@
   --public-frame-right: 40px;
 }
 
+body .trip-price {
+  padding-right: var(--public-frame-right);
+  padding-left: var(--public-frame-left);
+}
+
 @media (min-width: 1101px) {
   body .home-top {
     padding-right: 40px;
@@ -148,11 +153,6 @@
     width: auto;
     margin-right: var(--public-frame-right);
     margin-left: var(--public-frame-left);
-  }
-
-  body:has(.trip-detail-hero) .trip-price {
-    padding-right: 0;
-    padding-left: 0;
   }
 
   body .site-footer {
