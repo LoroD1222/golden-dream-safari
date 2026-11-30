@@ -386,7 +386,7 @@ body .footer-wordmark {
   }
 }
 
-/* Center the copy and pricing together inside the wide image frame.
+/* Let the copy and pricing follow the wide hero's own gutters.
    Content controls the hero height so long titles retain equal vertical space. */
 body .section-shell.trip-detail-hero {
   display: grid;
@@ -404,9 +404,8 @@ body .trip-detail-hero__content {
   align-items: center;
   gap: 64px;
   width: 100%;
-  max-width: var(--shell);
-  margin-inline: auto;
-  padding: 64px 48px;
+  max-width: none;
+  padding: 64px 72px;
 }
 
 body .trip-detail-hero__copy {
