@@ -148,8 +148,8 @@ export function InteractiveItinerary({
                   src={day.image || fallbackDayImages[index] || fallbackDayImages[0]}
                   alt={day.imageAlt || `${day.title} safari experience`}
                   fill
-                  quality={85}
-                  sizes="(max-width: 700px) calc(100vw - 32px), (max-width: 900px) calc(100vw - 68px), 430px"
+                  quality={90}
+                  sizes="(max-width: 700px) calc(100vw - 24px), (max-width: 900px) calc(100vw - 74px), (max-width: 1200px) calc(100vw - 438px), (max-width: 1446px) calc(100vw - 518px), 928px"
                 />
               </figure>
               <div className="trip-ref-day-copy">
