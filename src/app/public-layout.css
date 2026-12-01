@@ -334,45 +334,79 @@ body .footer-credit:focus-visible {outline: 2px solid #3da97f; outline-offset: 3
   body .footer-cta > .button {width: 100%; justify-content: space-between; font-size: 14px}
 }
 
-/* The Figma sections use full-width outer frames, but their text and imagery
-   sit in centered fixed-width compositions. Extra desktop width belongs on
-   the outside of the composition, never between its two columns. */
-@media (min-width: 1312px) {
-  body .included {
-    width: auto;
-    max-width: none;
-    grid-template-columns: minmax(0, 1fr) 648px 64px 525px minmax(0, 1fr);
-    gap: 0;
-    justify-content: stretch;
-  }
-
-  body .included > .included-copy {grid-column: 2}
-  body .included > .included-collage {grid-column: 4}
-
+.home-page .included {
+  min-height: 0;
 }
 
-/* Let both inclusion columns share the available compact desktop width. */
-@media (min-width: 1101px) and (max-width: 1311px) {
-  body .included {
-    grid-template-columns: minmax(0, 1.08fr) minmax(420px, .92fr);
-    gap: 48px;
-    align-items: center;
-    justify-content: center;
+.home-page .included-copy > p:last-child {
+  margin: 20px 0 0;
+}
+
+.home-page .included-collage {
+  width: 100%;
+  min-height: 0;
+}
+
+.home-page .included-collage .included-collage__large {
+  right: 0;
+  width: 88%;
+  height: 76%;
+}
+
+.home-page .included-collage .included-collage__small {
+  top: auto;
+  bottom: 0;
+  width: 66%;
+  height: 46%;
+}
+
+.home-page .included-collage .included-collage__badge {
+  right: 0;
+  bottom: 6%;
+}
+
+@media (min-width: 1001px) {
+  .home-page .booking-grid,
+  .home-page .included {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(32px, 4vw, 72px);
+    align-items: stretch;
   }
 
-  body .included > .included-copy,
-  body .included > .included-collage {
-    min-width: 0;
+  .home-page .booking-grid {
+    padding-inline: clamp(32px, 3.6vw, 72px);
   }
 
-  body .included > .included-collage {
-    width: 100%;
+  .home-page .booking-grid > div:first-child {
+    display: flex;
+    flex-direction: column;
   }
 
-  body .included-collage .included-collage__large,
-  body .included-collage .included-collage__badge {
-    right: 0;
+  .home-page .booking-grid > div:first-child > p {margin-bottom: 0}
+
+  .home-page .booking-grid figure {
+    flex: 1 0 320px;
+    height: auto;
+    min-height: 320px;
   }
+
+  .home-page .booking-grid figure img {object-position: 65% 66%}
+
+  .home-page .booking-grid h2,
+  .home-page .included-copy h2 {
+    max-width: none;
+    text-wrap: balance;
+  }
+
+  .home-page .included-list button {
+    min-height: 0;
+    padding: 20px;
+  }
+}
+
+@media (max-width: 1000px) {
+  .home-page .included {grid-template-columns: minmax(0, 1fr)}
+  .home-page .included-collage {aspect-ratio: 4 / 3}
 }
 
 @media (min-width: 1001px) {
@@ -705,17 +739,19 @@ body .button__arrow {
   display: none;
 }
 
-@media (max-width: 700px) and (prefers-reduced-motion: no-preference) {
+@media (prefers-reduced-motion: no-preference) {
   .home-top .home-hero {
     animation: home-hero-expand 2.1s cubic-bezier(.42,.05,.36,1) .45s backwards;
   }
 
-  body .home-top .home-hero__copy {
+  .home-top .home-hero__image,
+  .home-top .home-hero__copy {
     animation: none;
   }
 
   .home-hero__copy .section-eyebrow,
-  .home-hero__lead--mobile {
+  .home-hero__lead,
+  .home-hero__support {
     animation: home-hero-item-in .7s ease-out 1.7s backwards;
   }
 
@@ -725,7 +761,8 @@ body .button__arrow {
 
   .home-hero__copy h1 > span:nth-child(2) {animation-delay: 2.15s}
   .home-hero__copy h1 > span:nth-child(3) {animation-delay: 2.35s}
-  .home-hero__lead--mobile {animation-delay: 2.65s}
+  .home-hero__lead {animation-delay: 2.65s}
+  .home-hero__support {animation-delay: 2.8s}
 
   .home-hero .hero-actions .button {
     animation: home-hero-button-open .95s cubic-bezier(.45,0,.25,1) 2.9s backwards;
@@ -740,29 +777,42 @@ body .button__arrow {
   .home-hero .hero-actions .button__arrow {animation-delay: 3.5s}
   .home-hero .hero-actions .whatsapp-text-link {animation-delay: 3.6s}
 
-  .home-highlights > [data-entered]:not(:focus-visible) {
-    animation: home-hero-item-in .8s cubic-bezier(.22,.65,.3,1) backwards;
-  }
-
-  .home-highlights > [data-entered]:not(:focus-visible) > div {
-    animation: home-hero-slide-in .7s ease-out .12s backwards;
-  }
-
-  .home-highlights > [data-entered]:not(:focus-visible) .rating-stars {
-    animation: highlight-stars-in .95s ease-out .22s backwards;
-  }
-
-  .highlight--whatsapp[data-entered]:not(:focus-visible) .highlight__whatsapp-icon {
-    animation: highlight-icon-in .75s cubic-bezier(.24,.7,.3,1) .12s backwards;
-  }
-
-  /* Show the complete hero immediately if a visitor tabs to either action. */
+  /* Keep focused hero controls visible throughout the entrance. */
   .home-hero:focus-within,
   .home-hero:focus-within .home-hero__copy * {
     clip-path: none !important;
     opacity: 1 !important;
     transform: none !important;
   }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .home-page [data-home-reveal="pending"]:not(:focus-within) {
+    opacity: 0;
+  }
+
+  .home-page [data-home-reveal="entered"] {
+    animation: home-section-in .85s cubic-bezier(.22,.68,.3,1) var(--reveal-delay) backwards;
+  }
+
+  .highlight[data-home-reveal="entered"] > div {
+    animation: home-hero-slide-in .7s ease-out calc(var(--reveal-delay) + 100ms) backwards;
+  }
+
+  .highlight[data-home-reveal="entered"] .rating-stars {
+    animation: highlight-stars-in .85s ease-out calc(var(--reveal-delay) + 250ms) backwards;
+  }
+
+  .highlight--dark[data-home-reveal="entered"] > img,
+  .highlight--whatsapp[data-home-reveal="entered"] .highlight__whatsapp-icon,
+  .highlight--orange[data-home-reveal="entered"] > span {
+    animation: highlight-icon-in .7s cubic-bezier(.24,.7,.3,1) calc(var(--reveal-delay) + 160ms) backwards;
+  }
+}
+
+@keyframes home-section-in {
+  from {opacity: 0; translate: 0 22px}
+  to {opacity: 1; translate: 0 0}
 }
 
 @keyframes home-hero-expand {
@@ -823,7 +873,6 @@ body .button__arrow {
   }
 
   body .home-top .home-hero__image {
-    animation: none;
     object-position: center;
   }
 
@@ -838,19 +887,33 @@ body .button__arrow {
 
   .home-hero__playback {
     position: absolute;
-    z-index: 3;
+    inset: 0;
+    z-index: 1;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    border-radius: inherit;
+    appearance: none;
+    background: transparent;
+    -webkit-tap-highlight-color: transparent;
+    cursor: pointer;
+  }
+
+  .home-hero__playback span {
+    position: absolute;
     top: 14px;
     right: 14px;
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 1px solid rgba(255,255,255,.45);
-    border-radius: 50%;
-    background: rgba(0,0,0,.6);
+    opacity: 0;
+    padding: 8px 14px;
+    border-radius: 999px;
+    background: #171513;
     color: #fff;
-    cursor: pointer;
+  }
+
+  .home-hero__playback:focus-visible span {
+    opacity: 1;
+    outline: 2px solid white;
   }
 
   body .home-top .home-hero__overlay {

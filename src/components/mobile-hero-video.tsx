@@ -54,11 +54,8 @@ function SafariClip({poster}: {poster: string}) {
       onPause={() => setPlaying(false)}
       onError={() => setFailed(true)}
     />
-    <button className="home-hero__playback" type="button" onClick={togglePlayback}
-      aria-label={playing ? "Pause safari video" : "Play safari video"}>
-      <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true">
-        <path d={playing ? "M6 4h4v16H6zm8 0h4v16h-4z" : "M7 4v16l13-8z"}/>
-      </svg>
+    <button className="home-hero__playback" type="button" onClick={togglePlayback}>
+      <span>{playing ? "Pause safari video" : "Play safari video"}</span>
     </button>
   </>;
 }

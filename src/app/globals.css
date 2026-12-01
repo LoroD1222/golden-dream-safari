@@ -229,7 +229,7 @@ h1, h2, h3, h4 {line-height: 1.05; letter-spacing: -.035em}
 .home-hero__image,.trips-intro>img,.reviews-intro>img {animation: hero-drift 18s ease-in-out infinite}
 
 @supports (animation-timeline: view()) {
-  .home-trips,.home-about,.popular-safaris,.booking-steps,.included,.host,.home-reviews,.trips-directory,.about-story,.about-values,.about-team,.about-numbers,.guest-photos,.reviews-content {animation: section-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 28%}
+  .trips-directory,.about-story,.about-values,.about-team,.about-numbers,.guest-photos,.reviews-content {animation: section-reveal linear both; animation-timeline: view(); animation-range: entry 0% entry 28%}
 }
 
 @media (max-width: 1100px) {

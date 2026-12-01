@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {ButtonLink, SectionEyebrow} from "@/components/button-link";
 import {FaqSection} from "@/components/faq-section";
-import {HomeHighlights} from "@/components/home-highlights";
+import {HomeScrollReveals} from "@/components/home-scroll-reveals";
 import {MarketingShell} from "@/components/marketing-shell";
 import {MobileHeroVideo} from "@/components/mobile-hero-video";
 import {StructuredData} from "@/components/structured-data";
@@ -73,6 +73,7 @@ export default async function HomePage() {
   const priceSummary = ["Multi-day safaris from €200/pp/day", lowestDayTripPrice !== undefined ? `day trips from $${lowestDayTripPrice}/pp` : undefined].filter(Boolean).join("; ");
   const organization = {"@context": "https://schema.org", "@type": "TravelAgency", name: "Golden Dream Safaris", url: siteOrigin, email: contactDetails.email, telephone: contactDetails.phoneDisplay, address: {"@type": "PostalAddress", addressLocality: "Arusha", addressCountry: "TZ"}, areaServed: "Tanzania"};
   return <MarketingShell mainClassName="home-page">
+    <HomeScrollReveals/>
     <StructuredData data={[organization, {"@context": "https://schema.org", "@type": "WebSite", name: "Golden Dream Safaris", url: siteOrigin}]}/>
     <section className="home-top">
       <div className="home-hero">
@@ -91,7 +92,7 @@ export default async function HomePage() {
           <div className="hero-actions"><ButtonLink href="/contact#quote" variant="light"><span>Plan Your<span className="home-hero__action-destination"> Tanzania</span> Adventure</span></ButtonLink><a className="whatsapp-text-link whatsapp-text-link--light" href={settings.company.whatsapp}><WhatsAppIcon/>WhatsApp Victor</a></div>
         </div>
       </div>
-      <HomeHighlights>
+      <div className="home-highlights">
         <a className="highlight highlight--dark" href={reviewSettings.sourceUrl}>
           <Image src="/images/figma/tripadvisor-highlight.png" alt={reviewSettings.sourceName} width={64} height={64}/>
           <div>
@@ -115,7 +116,7 @@ export default async function HomePage() {
           </div>
           <span><FigmaIcon name="arrow-highlight" width={28}/></span>
         </Link>
-      </HomeHighlights>
+      </div>
     </section>
 
     <section className="home-trips section-shell section-pad"><div className="section-heading"><div><SectionEyebrow>Explore Tanzania your way</SectionEyebrow><h2>Extraordinary Places. Remarkable Experiences.</h2></div><p>Explore the Serengeti, climb Kilimanjaro or unwind on Zanzibar’s beaches. Discover Tanzania through expertly guided adventures, tailored to your interests.</p></div><div className="trip-bento">{tripTiles.map(tile => <Link className={`trip-tile ${tile.className}`} href={tile.href} key={tile.title}><Image src={tile.image} alt="" fill sizes="(max-width: 700px) 100vw, 50vw"/>{tile.duration && <span className="trip-tile__duration">{tile.duration}</span>}<span className="trip-tile__arrow"><FigmaIcon name="arrow-up-right" width={22}/></span><div><h3>{tile.title}</h3></div></Link>)}<Link className="trip-mix" href="/contact#quote"><Image src="/images/figma/30025a96-02fc-4c4d-8e81-e3149f6ce292.png" alt="Zebra on the plains" fill sizes="60vw"/><div><SectionEyebrow>Tailor-made Tanzania holidays</SectionEyebrow><h3>Create Your Adventure</h3><p>Combine wildlife, mountains, culture and beach escapes in a personalized journey designed around your interests, budget and travel dates.</p><span className="button button--orange">Create Your Adventure<span className="button__arrow"><FigmaIcon name="arrow-header" width={20}/></span></span></div></Link></div></section>
