@@ -4,7 +4,7 @@ import Link from "next/link";
 import {ButtonLink, SectionEyebrow} from "@/components/button-link";
 import {FaqSection} from "@/components/faq-section";
 import {HomeScrollReveals} from "@/components/home-scroll-reveals";
-import {MarketingShell} from "@/components/marketing-shell";
+import {MarketingShell, publicHeroImageSizes} from "@/components/marketing-shell";
 import {MobileHeroVideo} from "@/components/mobile-hero-video";
 import {StructuredData} from "@/components/structured-data";
 import {FigmaIcon, RatingStars} from "@/components/figma-icon";
@@ -79,7 +79,7 @@ export default async function HomePage() {
       <div className="home-hero">
         <picture>
           <source media="(max-width: 700px)" srcSet={mobileHeroPoster}/>
-          <Image className="home-hero__image" src="/images/figma/home-hero.png" alt="" fill loading="eager" quality={90} sizes="(max-width: 1000px) 100vw, min(92vw, 1600px)"/>
+          <Image className="home-hero__image" src="/images/figma/home-hero.png" alt="" fill loading="eager" quality={90} sizes={publicHeroImageSizes}/>
         </picture>
         <MobileHeroVideo poster={mobileHeroPoster}/>
         <div className="home-hero__overlay"/>

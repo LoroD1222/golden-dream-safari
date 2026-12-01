@@ -909,7 +909,6 @@ main,section,article,aside,nav,header,footer,div {min-width: 0}
 
 @media (min-width: 1001px) and (max-width: 1120px) {
   .site-header {padding-inline: 28px; column-gap: 14px}
-  body:has(.trip-detail-hero) .site-header {padding-inline: 28px}
   .brand {gap: 8px; font-size: 18px}
   .brand img {width: 32px; height: 32px}
   .site-nav {gap: 1px}

@@ -970,7 +970,6 @@ body .property-card>strong {padding: 14px 18px}
 .highlight--whatsapp>div>strong {font-size: 20px; line-height: 1.4}
 .highlight--whatsapp>div>span {color: #138c45; font-size: 15px; font-weight: 650}
 
-body:has(.trip-detail-hero) .site-header {padding-right: 58px; padding-left: 64px}
 body .trip-detail-hero {width: auto; max-width: none; height: 620px; min-height: 620px; margin: 8px 24px 0; border-radius: 32px}
 body .trip-detail-hero__shade {background: linear-gradient(90deg,rgba(7,4,3,.92),rgba(7,4,3,.55) 55%,rgba(7,4,3,.05))}
 body .trip-detail-hero__copy {position: absolute; inset: 0 auto 0 0; display: flex; width: 712px; padding: 106px 0 0 72px; flex-direction: column; gap: 22px}
@@ -1001,7 +1000,6 @@ body .trip-detail-hero__content>aside hr {width: 100%; margin: 0; border: 0; bor
 .trip-section-nav .download-button {padding: 14px 22px 14px 20px; border-width: 1.5px}
 
 @media (max-width: 1000px) {
-  body:has(.trip-detail-hero) .site-header {padding-inline: 22px}
 }
 
 @media (max-width: 700px) {

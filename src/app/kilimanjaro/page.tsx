@@ -4,7 +4,7 @@ import Link from "next/link";
 import {ButtonLink, SectionEyebrow} from "@/components/button-link";
 import {FaqSection} from "@/components/faq-section";
 import {FigmaIcon} from "@/components/figma-icon";
-import {MarketingShell} from "@/components/marketing-shell";
+import {MarketingShell, publicHeroImageSizes} from "@/components/marketing-shell";
 import {StructuredData} from "@/components/structured-data";
 import {siteOrigin} from "@/data/site";
 import {formatItineraryPrice} from "@/features/itinerary/presentation";
@@ -55,7 +55,7 @@ export default async function KilimanjaroPage() {
   return <MarketingShell>
     <StructuredData data={collection}/>
     <section className="kili-hero section-shell">
-      <Image src="/images/kilimanjaro-packages/kilimanjaro-climbing-packages-serengeti-wild-tours.jpg" alt="Kilimanjaro climbers with the mountain behind them" fill loading="eager" quality={90} sizes="100vw"/>
+      <Image src="/images/kilimanjaro-packages/kilimanjaro-climbing-packages-serengeti-wild-tours.jpg" alt="Kilimanjaro climbers with the mountain behind them" fill loading="eager" quality={90} sizes={publicHeroImageSizes}/>
       <div className="kili-hero__shade"/>
       <div className="kili-hero__content">
         <p>Home&nbsp; / &nbsp;Kilimanjaro</p>

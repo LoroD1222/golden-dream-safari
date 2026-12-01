@@ -5,6 +5,13 @@
   --public-frame-right: 40px;
 }
 
+@media (min-width: 1001px) {
+  :root {
+    --public-frame-left: max(4%, calc((100% - var(--public-content-max)) / 2));
+    --public-frame-right: var(--public-frame-left);
+  }
+}
+
 /* About sections use complete rows and share the same title-to-card spacing. */
 body .about-values {
   padding: 72px 0 0;
@@ -98,18 +105,27 @@ body .trip-price {
 }
 
 @media (min-width: 1101px) {
-  /* Keep the Reviews introduction clear of the rating card. */
+  /* Keep the Reviews copy and rating card in separate columns. */
+  body .reviews-intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(390px, 30vw, 420px);
+    gap: 32px;
+    align-items: start;
+    padding: 96px clamp(48px, 5vw, 72px) 72px;
+  }
+
+  body .reviews-intro > div:nth-of-type(2),
+  body .reviews-intro > aside {
+    position: relative;
+    inset: auto;
+    width: auto;
+    min-width: 0;
+  }
+
   body .reviews-intro > div:nth-of-type(2) > p:last-child {
     max-width: 520px;
     line-height: 1.5;
     text-wrap: pretty;
-  }
-
-  body .review-filters,
-  body .guest-photos,
-  body .reviews-content {
-    margin-right: var(--public-frame-right);
-    margin-left: var(--public-frame-left);
   }
 
   /* Let the two About hero panels use the full cream frame. The copy starts
@@ -140,26 +156,14 @@ body .trip-price {
 }
 
 @media (min-width: 701px) {
-  body:has(.trip-detail-hero) {
-    --public-frame-left: max(34px, calc((100% - var(--shell)) / 2));
-    --public-frame-right: max(40px, calc((100% - var(--shell)) / 2));
-  }
-
-  /* Trip detail pages use a wider opening above the itinerary. */
   body .site-header,
-  body:has(.trip-detail-hero) .site-header {
+  body .site-footer {
     padding-right: var(--public-frame-right);
     padding-left: var(--public-frame-left);
   }
 
-  body:has(.trip-detail-hero) .site-header {
-    padding-right: 40px;
-    padding-left: 34px;
-  }
-
   body .section-shell,
-  body .faq-section,
-  body .trip-ref-itinerary {
+  body .faq-section {
     width: auto;
     max-width: none;
     margin-right: var(--public-frame-right);
@@ -183,54 +187,15 @@ body .trip-price {
 
   body .trip-overview {
     grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+    gap: 64px;
   }
 
   body .overview-gallery {
     width: 100%;
   }
 
-  /* Center the content below the wide trip introduction. */
-  body:has(.trip-detail-hero) .section-shell:not(.trip-detail-hero,.trip-facts) {
-    width: auto;
-    max-width: none;
-    margin-right: var(--public-frame-right);
-    margin-left: var(--public-frame-left);
-  }
-
-  body:has(.trip-detail-hero) .trip-detail-hero,
-  body:has(.trip-detail-hero) .trip-facts {
-    width: auto;
-    max-width: none;
-    margin-right: 40px;
-    margin-left: 34px;
-  }
-
-  body:has(.trip-detail-hero) .trip-detail-hero {
+  body .trip-detail-hero {
     margin-top: 8px;
-  }
-
-  body:has(.trip-detail-hero) .trip-overview {
-    width: auto;
-    max-width: none;
-    margin-right: var(--public-frame-right);
-    margin-left: var(--public-frame-left);
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    gap: 64px;
-  }
-
-  body:has(.trip-detail-hero) .overview-gallery {
-    width: 100%;
-  }
-
-  body:has(.trip-detail-hero) .trip-ref-itinerary {
-    width: auto;
-    margin-right: var(--public-frame-right);
-    margin-left: var(--public-frame-left);
-  }
-
-  body .site-footer {
-    padding-right: var(--public-frame-right);
-    padding-left: var(--public-frame-left);
   }
 
   body .footer-grid,
@@ -242,15 +207,9 @@ body .trip-price {
     margin-right: 0;
     margin-left: 0;
   }
-
-  /* Policy copy keeps a readable line length inside the full site frame. */
-  body .legal-page {
-    width: auto;
-    margin-right: var(--public-frame-right);
-    margin-left: var(--public-frame-left);
-  }
 }
 
+/* Keep policy copy readable within the shared frame. */
 body .legal-page > * {max-width: 900px}
 
 /* Match the founder portrait to the full height of the introduction. */
@@ -263,7 +222,7 @@ body .host-photo > img {object-position: right top}
 }
 
 @media (min-width: 701px) and (max-width: 1180px) {
-  body:has(.trip-detail-hero) .trip-overview {
+  body .trip-overview {
     grid-template-columns: 1fr;
     gap: 42px;
   }
@@ -367,11 +326,6 @@ body .footer-credit:focus-visible {outline: 2px solid #3da97f; outline-offset: 3
 }
 
 @media (min-width: 1001px) {
-  body:has(.home-page) {
-    --public-frame-left: max(4%, calc((100% - var(--public-content-max)) / 2));
-    --public-frame-right: var(--public-frame-left);
-  }
-
   .home-page {
     --home-section-gap: clamp(72px, 6vw, 96px);
     display: flex;
@@ -507,8 +461,7 @@ body .footer-wordmark {
     margin-left: var(--public-frame-left);
   }
 
-  body .site-header,
-  body:has(.trip-detail-hero) .site-header {
+  body .site-header {
     padding-right: 12px;
     padding-left: 12px;
   }
