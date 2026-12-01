@@ -788,30 +788,30 @@ body .button__arrow {
 }
 
 @media screen and (prefers-reduced-motion: no-preference) {
-  .home-page [data-home-reveal="pending"]:not(:focus-within) {
+  main [data-scroll-reveal="pending"]:not(:focus-within) {
     opacity: 0;
   }
 
-  .home-page [data-home-reveal="entered"] {
-    animation: home-section-in .85s cubic-bezier(.22,.68,.3,1) var(--reveal-delay) backwards;
+  main [data-scroll-reveal="entered"]:not(:focus-within) {
+    animation: scroll-section-in .85s cubic-bezier(.22,.68,.3,1) var(--reveal-delay) backwards;
   }
 
-  .highlight[data-home-reveal="entered"] > div {
+  .highlight[data-scroll-reveal="entered"] > div {
     animation: home-hero-slide-in .7s ease-out calc(var(--reveal-delay) + 100ms) backwards;
   }
 
-  .highlight[data-home-reveal="entered"] .rating-stars {
+  .highlight[data-scroll-reveal="entered"] .rating-stars {
     animation: highlight-stars-in .85s ease-out calc(var(--reveal-delay) + 250ms) backwards;
   }
 
-  .highlight--dark[data-home-reveal="entered"] > img,
-  .highlight--whatsapp[data-home-reveal="entered"] .highlight__whatsapp-icon,
-  .highlight--orange[data-home-reveal="entered"] > span {
+  .highlight--dark[data-scroll-reveal="entered"] > img,
+  .highlight--whatsapp[data-scroll-reveal="entered"] .highlight__whatsapp-icon,
+  .highlight--orange[data-scroll-reveal="entered"] > span {
     animation: highlight-icon-in .7s cubic-bezier(.24,.7,.3,1) calc(var(--reveal-delay) + 160ms) backwards;
   }
 }
 
-@keyframes home-section-in {
+@keyframes scroll-section-in {
   from {opacity: 0; translate: 0 22px}
   to {opacity: 1; translate: 0 0}
 }

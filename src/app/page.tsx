@@ -3,7 +3,6 @@ import Image from "next/image";
 import Link from "next/link";
 import {ButtonLink, SectionEyebrow} from "@/components/button-link";
 import {FaqSection} from "@/components/faq-section";
-import {HomeScrollReveals} from "@/components/home-scroll-reveals";
 import {MarketingShell, publicHeroImageSizes} from "@/components/marketing-shell";
 import {MobileHeroVideo} from "@/components/mobile-hero-video";
 import {StructuredData} from "@/components/structured-data";
@@ -73,7 +72,6 @@ export default async function HomePage() {
   const priceSummary = ["Multi-day safaris from €200/pp/day", lowestDayTripPrice !== undefined ? `day trips from $${lowestDayTripPrice}/pp` : undefined].filter(Boolean).join("; ");
   const organization = {"@context": "https://schema.org", "@type": "TravelAgency", name: "Golden Dream Safaris", url: siteOrigin, email: contactDetails.email, telephone: contactDetails.phoneDisplay, address: {"@type": "PostalAddress", addressLocality: "Arusha", addressCountry: "TZ"}, areaServed: "Tanzania"};
   return <MarketingShell mainClassName="home-page">
-    <HomeScrollReveals/>
     <StructuredData data={[organization, {"@context": "https://schema.org", "@type": "WebSite", name: "Golden Dream Safaris", url: siteOrigin}]}/>
     <section className="home-top">
       <div className="home-hero">
