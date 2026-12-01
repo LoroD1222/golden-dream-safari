@@ -79,7 +79,7 @@ export default async function HomePage() {
       <div className="home-hero">
         <picture>
           <source media="(max-width: 700px)" srcSet={mobileHeroPoster}/>
-          <Image className="home-hero__image" src="/images/figma/home-hero.png" alt="" fill loading="eager" quality={90} sizes="(max-width: 900px) 100vw, 1366px"/>
+          <Image className="home-hero__image" src="/images/figma/home-hero.png" alt="" fill loading="eager" quality={90} sizes="(max-width: 1000px) 100vw, min(92vw, 1600px)"/>
         </picture>
         <MobileHeroVideo poster={mobileHeroPoster}/>
         <div className="home-hero__overlay"/>

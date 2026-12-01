@@ -1,6 +1,6 @@
 /* Shared gutters for public page content and navigation. */
 :root {
-  --public-content-max: 1240px;
+  --public-content-max: 1600px;
   --public-frame-left: 34px;
   --public-frame-right: 40px;
 }
