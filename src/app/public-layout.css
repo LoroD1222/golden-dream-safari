@@ -293,6 +293,53 @@ body .host-photo > img {object-position: right top}
    stacked Figma composition before its long planning label can be squeezed. */
 body .footer-cta > div {flex: 1 1 auto; min-width: 0}
 body .footer-cta > .button {flex: 0 0 auto}
+
+.footer-columns .footer-column {
+  display: block;
+  min-width: 0;
+  border-top: 1px solid #51483d;
+}
+
+.footer-column summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  color: var(--orange);
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  list-style: none;
+  cursor: pointer;
+}
+
+.footer-column summary::-webkit-details-marker {display: none}
+.footer-column summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  margin-right: 4px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+}
+.footer-column[open] summary::after {transform: rotate(225deg)}
+.footer-column ul {margin: 0; padding: 0 0 12px; list-style: none}
+.footer-column li a {display: block; padding: 5px 0}
+.footer-column a:is(:hover, :focus-visible) {text-decoration: underline; text-underline-offset: 3px}
+
+@media (max-width: 1000px) {
+  .site-footer .footer-columns {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    border-bottom: 1px solid #51483d;
+  }
+  .footer-column summary {min-height: 54px; color: white; font-size: 17px; letter-spacing: normal; text-transform: none}
+  .footer-column summary::after {color: var(--orange)}
+  .footer-column li a {display: flex; align-items: center; min-height: 44px; padding-inline: 12px}
+}
 body .download-button {white-space: nowrap}
 
 /* Compact, accessible studio credit aligned with the footer's legal row. */
@@ -337,6 +384,8 @@ body .footer-credit:focus-visible {outline: 2px solid #3da97f; outline-offset: 3
 .home-page .included {
   min-height: 0;
 }
+
+.home-highlights .highlight--orange > span {flex-shrink: 0}
 
 .home-page .included-copy > p:last-child {
   margin: 20px 0 0;
@@ -405,8 +454,37 @@ body .footer-credit:focus-visible {outline: 2px solid #3da97f; outline-offset: 3
 }
 
 @media (max-width: 1000px) {
-  .home-page .included {grid-template-columns: minmax(0, 1fr)}
-  .home-page .included-collage {aspect-ratio: 4 / 3}
+  .home-page .included {
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 0;
+    overflow-anchor: none;
+  }
+
+  .home-page .included-copy,
+  .home-page .included-list {display: contents}
+
+  .home-page .included-list > li {order: 3; margin-top: 8px; transition-property: none}
+  .home-page .included-list > li[data-before-preview] {order: 1}
+
+  .home-page .included-collage {
+    order: 2;
+    height: clamp(140px, min(58vw, 42svh), 360px);
+    margin-block: 20px 4px;
+    scroll-margin-top: 16px;
+  }
+
+  .home-page .included-copy > p:last-child {order: 4}
+
+  .home-highlights .highlight--orange {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 36px;
+    align-items: start;
+    gap: 14px;
+  }
+
+  .home-highlights .highlight--orange > div {max-width: 60ch}
+  .home-highlights .highlight--orange > span {width: 36px; height: 36px}
+  .home-highlights .highlight--orange > span img {max-width: 20px; max-height: 20px}
 }
 
 @media (min-width: 1001px) {

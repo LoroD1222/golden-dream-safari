@@ -2,12 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {contactDetails, socialLinks} from "@/data/site";
 import {FigmaIcon} from "@/components/figma-icon";
-
-const columns = [
-  {title: "Trips", links: [["Wildlife safaris", "/trips"], ["Kilimanjaro trekking", "/kilimanjaro"], ["Mount Meru trekking", "/trips?category=mount-meru"], ["Zanzibar", "/trips?category=zanzibar"], ["Day trips", "/trips?category=day-trips"], ["Custom trips", "/contact#quote"]]},
-  {title: "Plan", links: [["What to expect", "/#included"], ["The parks", "/trips"], ["Weather & seasons", "/contact#faq"], ["FAQ", "/contact#faq"], ["Gallery", "/reviews"]]},
-  {title: "Company", links: [["About us", "/about"], ["Reviews", "/reviews"], ["Contact", "/contact"], ["Get a free quote", "/contact#quote"]]},
-];
+import {FooterNavigation} from "@/components/footer-navigation";
 
 const footerSocials = [
   {label: "Golden Dream Safaris on Tripadvisor", href: socialLinks.tripadvisor, icon: "footer-tripadvisor" as const},
@@ -30,9 +25,9 @@ export function SiteFooter() {
         </address>
         <nav className="social-links" aria-label="Golden Dream Safaris social links">{footerSocials.map(({label,href,icon}) => <a href={href} aria-label={label} title={label} target="_blank" rel="noopener noreferrer" key={label}><FigmaIcon name={icon} width={22}/></a>)}</nav>
       </div>
-      <div className="footer-columns">{columns.map(column => <div className="footer-column" key={column.title}><h2>{column.title}</h2>{column.links.map(([label, href]) => <Link href={href} key={label}>{label}</Link>)}</div>)}</div>
+      <FooterNavigation/>
     </div>
-    <div className="footer-cta"><div><h2>You&apos;ve Dreamed of Tanzania. Now Let&apos;s Make It Yours.</h2><p>Imagine your first sunrise in the Serengeti, standing above the clouds on Kilimanjaro or watching the sun disappear over Zanzibar&apos;s turquoise waters. Whatever brings you to Tanzania, our local experts are here to turn your dreams into a personally crafted adventure. Let us share our home with you. Your journey begins with a conversation.</p></div><Link className="button button--orange" href="/contact#quote">Plan My Tanzania Adventure<span className="button__arrow" aria-hidden><FigmaIcon name="arrow-footer" width={24}/></span></Link></div>
+    <div className="footer-cta"><div><h2>You&apos;ve Dreamed of Tanzania. Now Let&apos;s Make It Yours.</h2><p>Tell our Arusha team where you’d like to go.</p></div><Link className="button button--orange" href="/contact#quote">Plan My Tanzania Adventure<span className="button__arrow" aria-hidden><FigmaIcon name="arrow-footer" width={24}/></span></Link></div>
     <div className="footer-wordmark">GOLDEN DREAM</div>
     <div className="footer-bottom">
       <div className="footer-bottom__meta">

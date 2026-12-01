@@ -114,7 +114,7 @@ export default async function HomePage() {
             <strong>Fair, route-specific prices</strong>
             <small>{priceSummary}. Open an itinerary for its confirmed starting rate and inclusions.</small>
           </div>
-          <span><FigmaIcon name="arrow-highlight" width={28}/></span>
+          <span aria-hidden="true"><FigmaIcon name="arrow-highlight" width={28}/></span>
         </Link>
       </div>
     </section>

@@ -9,7 +9,7 @@ const revealTargets = [
   ".home-about__statement, .home-about__photos > figure, .stat-card",
   ".popular-card, .rating-bar, .home-review-grid > article",
   ".booking-grid > div:first-child, .booking-step, .booking-actions",
-  ".included-copy, .included-collage, .host > div",
+  ".included-copy h2, .included-list > li, .included-collage, .host > div",
   ".faq-intro, .faq-list > details",
 ].join(", ");
 
