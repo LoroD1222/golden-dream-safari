@@ -176,7 +176,7 @@ main,section,article,aside,nav,header,footer,div {min-width: 0}
   .site-nav__mobile-cta {justify-content: space-between}
 
   .home-top .home-hero {min-height: 650px; padding: 38px 24px; border-radius: 22px}
-  .home-top .home-hero>img {object-position: 57% center}
+  .home-top .home-hero__image {object-position: 57% center}
   .home-top .home-hero__copy {gap: 16px}
   .home-top .home-hero__copy h1 {font-size: clamp(38px,11.1vw,44px); line-height: 1.04}
   .home-top .home-hero__copy>p {font-size: 16px; line-height: 1.48}

@@ -3,7 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import {ButtonLink, SectionEyebrow} from "@/components/button-link";
 import {FaqSection} from "@/components/faq-section";
+import {HomeHighlights} from "@/components/home-highlights";
 import {MarketingShell} from "@/components/marketing-shell";
+import {MobileHeroVideo} from "@/components/mobile-hero-video";
 import {StructuredData} from "@/components/structured-data";
 import {FigmaIcon, RatingStars} from "@/components/figma-icon";
 import {IncludedExperience} from "@/components/included-experience";
@@ -14,6 +16,8 @@ import {formatItineraryDuration, formatItineraryPrice} from "@/features/itinerar
 import {getPublicItineraryRepository} from "@/features/itinerary/storage";
 
 export const dynamic = "force-dynamic";
+
+const mobileHeroPoster = "/images/serengeti-giraffes-mobile.webp";
 
 export const metadata: Metadata = {
   title: "Tanzania Safaris & Kilimanjaro Climbs | Golden Dream Safaris",
@@ -72,17 +76,46 @@ export default async function HomePage() {
     <StructuredData data={[organization, {"@context": "https://schema.org", "@type": "WebSite", name: "Golden Dream Safaris", url: siteOrigin}]}/>
     <section className="home-top">
       <div className="home-hero">
-        <Image src="/images/figma/home-hero.png" alt="Zebra and antelope beneath an acacia tree at sunset" fill loading="eager" quality={90} sizes="(max-width: 900px) 100vw, 1366px"/>
+        <picture>
+          <source media="(max-width: 700px)" srcSet={mobileHeroPoster}/>
+          <Image className="home-hero__image" src="/images/figma/home-hero.png" alt="" fill loading="eager" quality={90} sizes="(max-width: 900px) 100vw, 1366px"/>
+        </picture>
+        <MobileHeroVideo poster={mobileHeroPoster}/>
         <div className="home-hero__overlay"/>
         <div className="home-hero__copy">
           <SectionEyebrow>Your trusted local Tanzania tour operator</SectionEyebrow>
           <h1><span>Tanzania Safaris &amp; </span><span>Kilimanjaro Adventures, </span><span><em>Personally Crafted.</em></span></h1>
           <p className="home-hero__lead">From the legendary Serengeti plains to the summit of Mount Kilimanjaro and the pristine beaches of Zanzibar, discover Tanzania with experienced local guides who call it home.</p>
+          <p className="home-hero__lead home-hero__lead--mobile">Explore the Serengeti, climb Kilimanjaro or unwind in Zanzibar with experienced local guides.</p>
           <p className="home-hero__support">Private and group adventures, exceptional value and genuine Tanzanian hospitality. Your dream. Our expertise. Your Tanzania.</p>
-          <div className="hero-actions"><ButtonLink href="/contact#quote" variant="light">Plan Your Tanzania Adventure</ButtonLink><a className="whatsapp-text-link whatsapp-text-link--light" href={settings.company.whatsapp}><WhatsAppIcon/>WhatsApp Victor</a></div>
+          <div className="hero-actions"><ButtonLink href="/contact#quote" variant="light"><span>Plan Your<span className="home-hero__action-destination"> Tanzania</span> Adventure</span></ButtonLink><a className="whatsapp-text-link whatsapp-text-link--light" href={settings.company.whatsapp}><WhatsAppIcon/>WhatsApp Victor</a></div>
         </div>
       </div>
-      <div className="home-highlights"><a className="highlight highlight--dark" href={reviewSettings.sourceUrl}><Image src="/images/figma/tripadvisor-highlight.png" alt={reviewSettings.sourceName} width={64} height={64}/><div><RatingStars compact/><strong>{reviewSettings.aggregateRating} rated on {reviewSettings.sourceName}</strong><small>Based on {reviewSettings.aggregateCount} reviews</small></div></a><a className="highlight highlight--whatsapp" href={settings.company.whatsapp}><span className="highlight__whatsapp-icon"><FigmaIcon name="footer-whatsapp" width={26}/></span><div><small>Talk to Victor directly</small><strong>{settings.company.phone}</strong><span>Chat on WhatsApp →</span></div></a><Link className="highlight highlight--orange" href="/contact#quote"><div><strong>Fair, route-specific prices</strong><small>{priceSummary}. Open an itinerary for its confirmed starting rate and inclusions.</small></div><span><FigmaIcon name="arrow-highlight" width={28}/></span></Link></div>
+      <HomeHighlights>
+        <a className="highlight highlight--dark" href={reviewSettings.sourceUrl}>
+          <Image src="/images/figma/tripadvisor-highlight.png" alt={reviewSettings.sourceName} width={64} height={64}/>
+          <div>
+            <RatingStars compact/>
+            <strong>{reviewSettings.aggregateRating} rated on {reviewSettings.sourceName}</strong>
+            <small>Based on {reviewSettings.aggregateCount} reviews</small>
+          </div>
+        </a>
+        <a className="highlight highlight--whatsapp" href={settings.company.whatsapp}>
+          <span className="highlight__whatsapp-icon"><FigmaIcon name="footer-whatsapp" width={26}/></span>
+          <div>
+            <small>Talk to Victor directly</small>
+            <strong>{settings.company.phone}</strong>
+            <span>Chat on WhatsApp →</span>
+          </div>
+        </a>
+        <Link className="highlight highlight--orange" href="/contact#quote">
+          <div>
+            <strong>Fair, route-specific prices</strong>
+            <small>{priceSummary}. Open an itinerary for its confirmed starting rate and inclusions.</small>
+          </div>
+          <span><FigmaIcon name="arrow-highlight" width={28}/></span>
+        </Link>
+      </HomeHighlights>
     </section>
 
     <section className="home-trips section-shell section-pad"><div className="section-heading"><div><SectionEyebrow>Explore Tanzania your way</SectionEyebrow><h2>Extraordinary Places. Remarkable Experiences.</h2></div><p>Explore the Serengeti, climb Kilimanjaro or unwind on Zanzibar’s beaches. Discover Tanzania through expertly guided adventures, tailored to your interests.</p></div><div className="trip-bento">{tripTiles.map(tile => <Link className={`trip-tile ${tile.className}`} href={tile.href} key={tile.title}><Image src={tile.image} alt="" fill sizes="(max-width: 700px) 100vw, 50vw"/>{tile.duration && <span className="trip-tile__duration">{tile.duration}</span>}<span className="trip-tile__arrow"><FigmaIcon name="arrow-up-right" width={22}/></span><div><h3>{tile.title}</h3></div></Link>)}<Link className="trip-mix" href="/contact#quote"><Image src="/images/figma/30025a96-02fc-4c4d-8e81-e3149f6ce292.png" alt="Zebra on the plains" fill sizes="60vw"/><div><SectionEyebrow>Tailor-made Tanzania holidays</SectionEyebrow><h3>Create Your Adventure</h3><p>Combine wildlife, mountains, culture and beach escapes in a personalized journey designed around your interests, budget and travel dates.</p><span className="button button--orange">Create Your Adventure<span className="button__arrow"><FigmaIcon name="arrow-header" width={20}/></span></span></div></Link></div></section>
