@@ -94,11 +94,23 @@
 .booking-grid>div:first-child>p {max-width: 560px; font-size: 18px; line-height: 1.55}
 .booking-grid figure {height: 363px; min-height: 363px; margin-top: 24px; border-radius: 28px}
 .booking-grid figure img {object-position: center 66%}
-.booking-timeline {position: relative}
-.booking-timeline::before {content: none}
-.booking-step {grid-template-columns: 64px 1fr; gap: 0; padding-bottom: 20px}
-.booking-step>span {width: 64px; height: 64px; border-width: 2px; background: var(--orange); font-size: 22px; font-weight: 800}
-.booking-step:not(:last-of-type)::before {content: none}
+.booking-timeline {
+  --booking-marker-size: 64px;
+  --booking-step-gap: 14px;
+  position: relative;
+  gap: var(--booking-step-gap);
+}
+.booking-step {grid-template-columns: var(--booking-marker-size) minmax(0, 1fr); gap: 0; padding-bottom: 20px}
+.booking-step>span {width: var(--booking-marker-size); height: var(--booking-marker-size); border-width: 2px; background: var(--orange); font-size: 22px; font-weight: 800}
+.booking-step:has(+ .booking-step)::before {
+  position: absolute;
+  inset-block: calc(var(--booking-marker-size) / 2) calc(0px - var(--booking-step-gap) - var(--booking-marker-size) / 2);
+  inset-inline-start: calc(var(--booking-marker-size) / 2 - 1px);
+  width: 2px;
+  background: var(--orange);
+  opacity: .65;
+  content: "";
+}
 .booking-step>div {margin-left: 24px; padding: 24px 28px; border-radius: 24px}
 .booking-step h3 {margin-bottom: 10px; font-size: 24px; letter-spacing: -.24px}
 .booking-step p {margin-bottom: 10px; font-size: 17px; line-height: 1.55}
@@ -149,9 +161,8 @@
   .booking-grid {width: 100%; padding: 42px 18px}
   .booking-grid h2 {font-size: 43px}
   .booking-grid figure {height: 300px; min-height: 300px}
-  .booking-step {grid-template-columns: 48px 1fr}
-  .booking-step>span {width: 48px; height: 48px; font-size: 16px}
-  .booking-step:not(:last-of-type)::before {top: 48px; left: 23px; content: ""}
+  .booking-timeline {--booking-marker-size: 48px}
+  .booking-step>span {font-size: 16px}
   .booking-step>div {margin-left: 12px; padding: 20px 18px}
   .booking-actions {margin-left: 60px}
   .included {min-height: 0; margin-top: 48px}
