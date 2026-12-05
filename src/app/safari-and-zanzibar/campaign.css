@@ -94,6 +94,8 @@
 .zanzibar-quote h2 {text-wrap: initial; margin: 0 0 8px; font-size: clamp(29px, 2.7vw, 40px)}
 .zanzibar-quote > p, .zanzibar-quote__success > p {margin: 0 0 20px; color: var(--muted); line-height: 1.4}
 .zanzibar-quote__success .figma-icon {margin-bottom: 14px}
+.zanzibar-quote__actions {display: flex; flex-wrap: wrap; align-items: center; gap: 14px}
+.zanzibar-quote__actions .button {min-height: 44px; padding: 8px 16px; white-space: normal}
 .zanzibar-form {display: grid; gap: 14px}
 .zanzibar-form__row {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px}
 .zanzibar-form label {display: grid; gap: 6px; min-width: 0; font-weight: 730; font-size: 14px}

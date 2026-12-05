@@ -44,7 +44,13 @@ export function CampaignQuoteForm() {
   const [hasTravelDate, setHasTravelDate] = useState(false);
   const [formVisible, setFormVisible] = useState(true);
 
-  useEffect(() => { getCampaignAttribution(); }, []);
+  useEffect(() => {
+    getCampaignAttribution();
+    if (/^(?:#quote){2,}$/.test(window.location.hash)) {
+      window.history.replaceState(window.history.state, "", "#quote");
+      card.current?.scrollIntoView();
+    }
+  }, []);
 
   useEffect(() => {
     const section = card.current;
@@ -57,6 +63,12 @@ export function CampaignQuoteForm() {
   useEffect(() => {
     if (status === "sent") success.current?.focus();
   }, [status]);
+
+  function requestAnotherQuote() {
+    setHasTravelDate(false);
+    setStatus("ready");
+    card.current?.focus();
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -120,7 +132,10 @@ export function CampaignQuoteForm() {
         <FigmaIcon name="quote-success" width={44}/>
         <h2 ref={success} tabIndex={-1} id="campaign-quote-title">Your request is in</h2>
         <p>Our Tanzania team will be in touch to plan your safari and confirm your free Zanzibar day.</p>
-        <CampaignWhatsApp/>
+        <div className="zanzibar-quote__actions">
+          <button type="button" className="button button--orange" onClick={requestAnotherQuote}>Send another request</button>
+          <CampaignWhatsApp/>
+        </div>
       </div> : <>
         <h2 id="campaign-quote-title">Get a free quote</h2>
         <p>Tell us who’s travelling and Victor’s team will send a quote for your dates.</p>
