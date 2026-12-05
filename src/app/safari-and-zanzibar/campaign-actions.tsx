@@ -10,6 +10,24 @@ import {contactDetails} from "@/data/site";
 import {quoteAttributionKeys, safariZanzibarPackage, travelStyleValues} from "@/features/quote/model";
 import {whatsappMessage} from "./campaign";
 const whatsappUrl = `${contactDetails.whatsapp}?text=${encodeURIComponent(whatsappMessage)}`;
+const attributionStorageKey = "safari-and-zanzibar-attribution";
+
+function getCampaignAttribution() {
+  const params = new URLSearchParams(window.location.search);
+  const current = Object.fromEntries(quoteAttributionKeys.flatMap(key => {
+    const value = params.get(key)?.trim();
+    return value ? [[key, value.slice(0, key === "fbclid" ? 500 : 180)]] : [];
+  }));
+
+  try {
+    if (Object.keys(current).length) sessionStorage.setItem(attributionStorageKey, JSON.stringify(current));
+    else return JSON.parse(sessionStorage.getItem(attributionStorageKey) ?? "{}") as typeof current;
+  } catch {
+    // Use the current URL when browser storage is unavailable.
+  }
+
+  return current;
+}
 
 export function CampaignWhatsApp({className = "", label = "WhatsApp Victor", showIcon = true}: {className?: string; label?: string; showIcon?: boolean}) {
   return <a className={`zanzibar-whatsapp ${className}`.trim()} href={whatsappUrl} target="_blank" rel="noreferrer" onClick={() => trackMetaEvent("WhatsAppClick")}>
@@ -25,6 +43,8 @@ export function CampaignQuoteForm() {
   const [error, setError] = useState("");
   const [hasTravelDate, setHasTravelDate] = useState(false);
   const [formVisible, setFormVisible] = useState(true);
+
+  useEffect(() => { getCampaignAttribution(); }, []);
 
   useEffect(() => {
     const section = card.current;
@@ -46,12 +66,9 @@ export function CampaignQuoteForm() {
     setError("");
 
     const form = new FormData(event.currentTarget);
-    const params = new URLSearchParams(window.location.search);
-    const attribution = Object.fromEntries(quoteAttributionKeys.flatMap(key => {
-      const value = params.get(key)?.trim();
-      return value ? [[key, value.slice(0, 180)]] : [];
-    }));
+    const attribution = getCampaignAttribution();
     const whatsapp = String(form.get("whatsapp") || "").trim();
+    let portalDelivered = false;
 
     try {
       const response = await fetch("/api/quote", {
@@ -85,6 +102,7 @@ export function CampaignQuoteForm() {
         setStatus("ready");
         return;
       }
+      portalDelivered = data.delivery === "portal";
     } catch {
       setError("We couldn’t send your request. Please try again or contact Victor on WhatsApp.");
       setStatus("ready");
@@ -93,7 +111,7 @@ export function CampaignQuoteForm() {
       submitting.current = false;
     }
     setStatus("sent");
-    trackMetaEvent("Lead");
+    if (!portalDelivered) trackMetaEvent("Lead");
   }
 
   return <>
@@ -109,7 +127,7 @@ export function CampaignQuoteForm() {
         <form onSubmit={submit} className="zanzibar-form" aria-busy={status === "sending"}>
           <div className="zanzibar-form__row">
             <label>Full name<input name="name" autoComplete="name" minLength={2} maxLength={120} required/></label>
-            <label>Email<input name="email" type="email" autoComplete="email" maxLength={254} required/></label>
+            <label>Email<input name="email" type="email" autoComplete="email" maxLength={200} required/></label>
           </div>
           <div className="zanzibar-form__row zanzibar-form__row--travellers">
             <label>Adults<input name="adults" type="number" min={1} max={40} defaultValue={2} required/></label>

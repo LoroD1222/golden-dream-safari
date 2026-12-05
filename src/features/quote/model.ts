@@ -2,7 +2,7 @@ export const travelStyleValues = ["Group camping", "Mid-range lodge", "Private l
 
 export type TravelStyle = typeof travelStyleValues[number];
 
-export const quoteAttributionKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"] as const;
+export const quoteAttributionKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"] as const;
 
 export const safariZanzibarPackage = {
   title: "8-Day Safari & Zanzibar Escape",

@@ -10,6 +10,7 @@ import {quoteAttributionKeys, safariZanzibarPackage, travelStyleValues} from "@/
 export const runtime = "nodejs";
 
 const RESEND_DELIVERY_EMAIL = "info@golden-dream-safaris.com";
+const PORTAL_INQUIRY_URL = "https://safari-digital-portal.vercel.app/api/inquiries";
 
 const quoteSchema = z.object({
   trips: z.array(z.enum(["Wildlife safari", "Kilimanjaro", "Mount Meru", "Zanzibar", "Day trip", "Not sure yet"])).min(1).max(6),
@@ -35,7 +36,7 @@ const quoteSchema = z.object({
     offer: z.literal(safariZanzibarPackage.offer),
     travelDate: z.iso.date().optional(),
     travelMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
-    attribution: z.partialRecord(z.enum(quoteAttributionKeys), z.string().trim().max(180)),
+    attribution: z.partialRecord(z.enum(quoteAttributionKeys), z.string().trim().max(500)),
   }).optional(),
 }).superRefine((data, context) => {
   if (Boolean(data.arrival) !== Boolean(data.departure)) {
@@ -46,6 +47,9 @@ const quoteSchema = z.object({
   }
   if (data.preferredContact === "WhatsApp" && !data.whatsapp) {
     context.addIssue({code: "custom", path: ["whatsapp"], message: "A WhatsApp number is required when WhatsApp is selected."});
+  }
+  if (data.campaign && data.email.length > 200) {
+    context.addIssue({code: "custom", path: ["email"], message: "The email address must be at most 200 characters."});
   }
   if (data.downloadIntent) {
     if (!data.tripSlug) context.addIssue({code: "custom", path: ["tripSlug"], message: "A trip is required."});
@@ -80,6 +84,43 @@ function row(label: string, value: string) {
   return `<tr><td style="padding:9px 12px;color:#6f675d;border-bottom:1px solid #eee9e2">${escapeHtml(label)}</td><td style="padding:9px 12px;font-weight:600;border-bottom:1px solid #eee9e2">${escapeHtml(value || "—")}</td></tr>`;
 }
 
+type Quote = z.infer<typeof quoteSchema>;
+type CampaignQuote = Quote & {campaign: NonNullable<Quote["campaign"]>};
+
+async function deliverCampaignInquiry(key: string, data: CampaignQuote, request: NextRequest) {
+  const {utm_source, utm_medium, utm_campaign, fbclid} = data.campaign.attribution;
+  try {
+    const response = await fetch(PORTAL_INQUIRY_URL, {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-Portal-Key": key},
+      redirect: "error",
+      signal: AbortSignal.timeout(10_000),
+      body: JSON.stringify({
+        name: data.name,
+        email: data.email,
+        phone: data.whatsapp,
+        interested_in: `${safariZanzibarPackage.title} (one free day in Zanzibar)`,
+        travel_dates: data.campaign.travelDate || data.campaign.travelMonth,
+        travellers: `${data.adults} adults, ${data.children} children`,
+        country: data.country,
+        message: data.message,
+        utm_source,
+        utm_medium,
+        utm_campaign,
+        fbclid,
+        fbc: request.cookies.get("_fbc")?.value.slice(0, 600),
+        fbp: request.cookies.get("_fbp")?.value.slice(0, 200),
+      }),
+    });
+    const result = await response.json().catch(() => null);
+    if (response.ok && result?.ok === true) return true;
+    console.error("Safari Digital did not accept the campaign inquiry", response.status);
+  } catch {
+    console.error("Could not reach Safari Digital for campaign inquiry delivery");
+  }
+  return false;
+}
+
 export async function POST(request: NextRequest) {
   const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "local";
   const now = Date.now();
@@ -103,6 +144,16 @@ export async function POST(request: NextRequest) {
   const fingerprint = createHash("sha256").update(JSON.stringify([data.email, data.name, data.trips, data.arrival, data.message, data.campaign?.offer, data.campaign?.travelDate ?? data.campaign?.travelMonth])).digest("hex");
   const duplicateAt = duplicates.get(fingerprint);
   if (duplicateAt && now - duplicateAt < DUPLICATE_WINDOW) return NextResponse.json({message: "This request was already sent recently."}, {status: 409});
+
+  const portalKey = process.env.SAFARI_DIGITAL_INQUIRY_KEY?.trim();
+  if (data.campaign && !data.downloadIntent && portalKey) {
+    duplicates.set(fingerprint, now);
+    if (await deliverCampaignInquiry(portalKey, {...data, campaign: data.campaign}, request)) {
+      return NextResponse.json({success: true, message: "Your request was sent.", downloadAccess: false, delivery: "portal"});
+    }
+    duplicates.delete(fingerprint);
+    return NextResponse.json({message: "Your request couldn’t be sent. Please try again or contact Victor on WhatsApp."}, {status: 502});
+  }
 
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL?.trim() || `Golden Dream Safaris <${RESEND_DELIVERY_EMAIL}>`;
