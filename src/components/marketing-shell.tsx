@@ -1,4 +1,5 @@
 import type {ReactNode} from "react";
+import {MetaPixel} from "@/components/meta-pixel";
 import {ScrollReveals} from "@/components/scroll-reveals";
 import {SiteFooter} from "@/components/site-footer";
 import {SiteHeader} from "@/components/site-header";
@@ -8,5 +9,5 @@ import {WhatsAppWidget} from "@/components/whatsapp-widget";
 export const publicHeroImageSizes = "(max-width: 1000px) 100vw, min(92vw, 1600px)";
 
 export function MarketingShell({children, mainClassName}: {children: ReactNode; mainClassName?: string}) {
-  return <><SiteHeader/><main className={mainClassName}>{children}<ScrollReveals/></main><SiteFooter/><WhatsAppWidget/></>;
+  return <><MetaPixel/><SiteHeader/><main className={mainClassName}>{children}<ScrollReveals/></main><SiteFooter/><WhatsAppWidget/></>;
 }
