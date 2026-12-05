@@ -1,6 +1,13 @@
 .zanzibar-frame {
-  width: min(calc(100% - clamp(32px, 7vw, 132px)), 1440px);
+  width: calc(100% - clamp(32px, 7vw, 132px));
   margin-inline: auto;
+}
+
+@media (min-width: 761px) {
+  .zanzibar-frame {
+    width: auto;
+    margin-inline: var(--public-frame-left) var(--public-frame-right);
+  }
 }
 
 .zanzibar-header {
@@ -223,7 +230,7 @@ a.zanzibar-trust__item:hover strong {text-decoration: underline; text-underline-
 .zanzibar-landing .trip-review-heading {flex-wrap: wrap; gap: 14px}
 .zanzibar-landing .trip-review-heading h2 {margin: 0; font-size: clamp(36px, 4.1vw, 62px)}
 
-.zanzibar-landing > .faq-section {width: min(calc(100% - clamp(32px, 7vw, 132px)), 1440px); padding-block: var(--campaign-gap)}
+.zanzibar-landing > .faq-section {padding-block: var(--campaign-gap)}
 .zanzibar-final {position: relative; isolation: isolate; overflow: hidden; padding: clamp(32px, 6vw, 92px); margin-bottom: clamp(50px, 6vw, 94px); border-radius: var(--campaign-radius); background: #183431; color: white}
 .zanzibar-final > img {object-position: center 68%; z-index: -2}
 .zanzibar-final::before {z-index: -1; background: linear-gradient(90deg, rgb(13 28 27 / 95%), rgb(13 28 27 / 52%))}
@@ -279,6 +286,7 @@ a.zanzibar-trust__item:hover strong {text-decoration: underline; text-underline-
   .zanzibar-gallery figcaption {font-size: 13px; padding-inline: 10px}
   .zanzibar-guide__photo {min-height: 0; aspect-ratio: 1.35}
   .zanzibar-guide__copy {padding: 0}
+  .zanzibar-landing > .faq-section {width: calc(100% - clamp(32px, 7vw, 132px))}
   .zanzibar-final {padding: 29px 16px}
   .zanzibar-offer .button, .zanzibar-final .button {max-width: 100%; white-space: normal; padding-left: 12px; gap: 8px}
 }

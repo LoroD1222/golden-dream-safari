@@ -5,7 +5,7 @@ import {ButtonLink, SectionEyebrow} from "@/components/button-link";
 import {FaqSection} from "@/components/faq-section";
 import {FigmaIcon, type FigmaIconName} from "@/components/figma-icon";
 import {InteractiveItinerary} from "@/components/interactive-itinerary";
-import {MarketingShell} from "@/components/marketing-shell";
+import {MarketingShell, publicHeroImageSizes} from "@/components/marketing-shell";
 import {TripReviewSection} from "@/components/trip-review-section";
 import {WhatsAppWidget} from "@/components/whatsapp-widget";
 import {getPublicReviewRepository, getPublicSiteSettingsRepository} from "@/features/content/storage";
@@ -206,7 +206,7 @@ export default async function SafariAndZanzibarPage() {
     </header>
   } whatsappWidget={<WhatsAppWidget prefill={whatsappMessage} trackClick/>}>
     <section className="zanzibar-hero zanzibar-frame" aria-labelledby="campaign-title">
-      <div className="zanzibar-hero__scene"><Image src={coast} fill preload sizes="(max-width: 700px) 100vw, min(96vw, 1440px)" alt=""/></div>
+      <div className="zanzibar-hero__scene"><Image src={coast} fill preload sizes={publicHeroImageSizes} alt=""/></div>
       <div className="zanzibar-hero__copy">
         <SectionEyebrow>8-day private safari &amp; beach holiday</SectionEyebrow>
         <h1 id="campaign-title">From the Serengeti <span>to Zanzibar.</span></h1>
@@ -288,13 +288,13 @@ export default async function SafariAndZanzibarPage() {
       <SectionEyebrow>Along the route</SectionEyebrow>
       <h2 id="campaign-gallery">From the plains to the coast</h2>
       <div>{gallery.map((image, index) => <figure key={image.src}>
-        <Image src={image.src} alt={image.alt} fill sizes={index === 0 ? "(max-width: 700px) 95vw, 720px" : "(max-width: 700px) 48vw, 560px"}/>
+        <Image src={image.src} alt={image.alt} fill sizes={index === 0 ? "(max-width: 760px) 95vw, min(51vw, 870px)" : "(max-width: 760px) 48vw, min(42vw, 725px)"}/>
         <figcaption>{image.caption}</figcaption>
       </figure>)}</div>
     </section>
 
     <section className="zanzibar-guide zanzibar-frame" aria-labelledby="campaign-guide">
-      <div className="zanzibar-guide__photo"><Image src="/images/team/victor-costa-ceo.webp" alt="Victor Costa beside a Golden Dream Safaris vehicle" fill sizes="(max-width: 760px) 95vw, 580px"/></div>
+      <div className="zanzibar-guide__photo"><Image src="/images/team/victor-costa-ceo.webp" alt="Victor Costa beside a Golden Dream Safaris vehicle" fill sizes="(max-width: 760px) 95vw, min(44vw, 725px)"/></div>
       <div className="zanzibar-guide__copy">
         <SectionEyebrow>Your local team</SectionEyebrow>
         <h2 id="campaign-guide">Meet Victor Costa</h2>
@@ -308,7 +308,7 @@ export default async function SafariAndZanzibarPage() {
       questionAction={<CampaignWhatsApp className="button button--orange"/>}/>
 
     <section className="zanzibar-final zanzibar-frame" aria-labelledby="campaign-final">
-      <Image src={coast} fill sizes="(max-width: 700px) 100vw, min(96vw, 1440px)" alt=""/>
+      <Image src={coast} fill sizes={publicHeroImageSizes} alt=""/>
       <div className="zanzibar-final__content">
         <SectionEyebrow>One free day in Zanzibar</SectionEyebrow>
         <h2 id="campaign-final">Let’s plan your safari and Zanzibar escape.</h2>
