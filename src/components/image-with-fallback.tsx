@@ -6,10 +6,11 @@ import {useState} from "react";
 type ImageWithFallbackProps = Omit<ImageProps, "src"> & {
   src: string;
   fallbackSrc: string;
+  fallbackAlt?: string;
 };
 
-export function ImageWithFallback({src, fallbackSrc, alt, ...props}: ImageWithFallbackProps) {
+export function ImageWithFallback({src, fallbackSrc, fallbackAlt, alt, ...props}: ImageWithFallbackProps) {
   const [activeSrc, setActiveSrc] = useState(src);
 
-  return <Image {...props} alt={alt} src={activeSrc} onError={() => setActiveSrc(fallbackSrc)}/>;
+  return <Image {...props} alt={activeSrc === src ? alt : fallbackAlt ?? alt} src={activeSrc} onError={() => setActiveSrc(fallbackSrc)}/>;
 }

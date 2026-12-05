@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import {useState} from "react";
+import {useState, type ReactNode} from "react";
 import {FigmaIcon} from "@/components/figma-icon";
 import {ItineraryAccommodation} from "@/components/itinerary-accommodation";
 import {SafariRouteMap} from "@/components/safari-route-map";
@@ -33,6 +33,9 @@ export function InteractiveItinerary({
   quoteHref,
   whatsappHref,
   tripType = "Wildlife safari",
+  quoteCard,
+  highlightedDay,
+  dayPhotoFirst = false,
 }: {
   days: ItineraryDay[];
   routeStops?: ItineraryRouteStop[];
@@ -40,17 +43,28 @@ export function InteractiveItinerary({
   quoteHref: string;
   whatsappHref: string;
   tripType?: string;
+  quoteCard?: {title: string; description: string; questionLink?: ReactNode};
+  highlightedDay?: number;
+  dayPhotoFirst?: boolean;
 }) {
   const isMountainTrek = tripType === "Kilimanjaro trek" || tripType === "Mount Meru trek";
   const isDayTrip = tripType === "Day trip";
   const routeStops = providedRouteStops?.length ? providedRouteStops : northernCircuitRouteStops;
   const [selectedStop, setSelectedStop] = useState(routeStops.length > 1 ? 1 : 0);
-  const [openDays, setOpenDays] = useState<Set<number>>(() => new Set([0]));
+  const [openDays, setOpenDays] = useState(() => new Set(days.flatMap((day, index) => index === 0 || day.dayNumber === highlightedDay ? [index] : [])));
   const activeStop = routeStops[selectedStop];
   const allDaysOpen = days.length > 0 && openDays.size === days.length;
 
-  function selectStop(index: number) {
+  function exploreStop(index: number) {
+    const dayNumber = routeStops[index].dayNumber;
+    const dayIndex = days.findIndex(day => day.dayNumber === dayNumber);
+    if (dayIndex < 0) return;
+
     setSelectedStop(index);
+    setOpenDays(current => current.has(dayIndex) ? current : new Set([...current, dayIndex]));
+    const day = document.getElementById(`day-${dayNumber}`);
+    day?.querySelector("summary")?.focus({preventScroll: true});
+    day?.scrollIntoView({block: "start"});
   }
 
   function toggleDay(index: number) {
@@ -61,15 +75,16 @@ export function InteractiveItinerary({
       return next;
     });
     const stopIndex = routeStops.findIndex(stop => stop.dayNumber === days[index].dayNumber);
-    setSelectedStop(stopIndex >= 0 ? stopIndex : 0);
+    const previousStopIndex = routeStops.findLastIndex(stop => stop.dayNumber < days[index].dayNumber);
+    setSelectedStop(stopIndex >= 0 ? stopIndex : Math.max(previousStopIndex, 0));
   }
 
   return <section className="trip-ref-itinerary section-shell" id="itinerary">
-    <aside aria-label={`Interactive ${isMountainTrek ? "mountain" : isDayTrip ? "day trip" : "safari"} route`}>
+    <aside aria-label="Interactive trip route">
       <div className="trip-ref-itinerary-sticky">
         <div className="trip-route-map-card">
-          <div className="trip-route-map-canvas">
-            <SafariRouteMap stops={routeStops} selectedIndex={selectedStop} onSelect={setSelectedStop} onExplore={selectStop}/>
+          <div className="trip-route-map-canvas" id="itinerary-map">
+            <SafariRouteMap stops={routeStops} selectedIndex={selectedStop} onSelect={setSelectedStop} onExplore={exploreStop}/>
           </div>
           <div className="trip-route-map-stops">
             <p className="trip-route-map-kicker">Your route</p>
@@ -78,7 +93,7 @@ export function InteractiveItinerary({
                 type="button"
                 className={selectedStop === index ? "is-active" : ""}
                 aria-pressed={selectedStop === index}
-                onClick={() => selectStop(index)}
+                onClick={() => setSelectedStop(index)}
               >
                 <span>{String(index + 1).padStart(2, "0")}</span>
                 <strong>{stop.name}</strong>
@@ -88,18 +103,18 @@ export function InteractiveItinerary({
             <div className="trip-route-map-detail" aria-live="polite">
               <strong>{activeStop.name}</strong>
               <p>{activeStop.description}</p>
-              <button type="button" onClick={() => selectStop(selectedStop)}>View on map ↗</button>
+              <a href="#itinerary-map">Back to map ↑</a>
             </div>
           </div>
         </div>
 
         <div className="trip-ref-quote">
           <div className="trip-ref-quote-heading"><TripPlanIcon className="trip-ref-quote-icon"/><span>Plan Trip</span></div>
-          <h3>{isMountainTrek ? "Climb with a local mountain team." : isDayTrip ? "Plan a private day around your Tanzania stay." : "Experience this northern Tanzania safari for yourself."}</h3>
-          <p>{isMountainTrek ? "Tell Victor your preferred route and dates. We’ll confirm the climb, equipment guidance and support around your plans." : isDayTrip ? "Tell Victor your date, hotel and group size. We’ll confirm the timing, pickup and final price." : "Speak with a local planner for a thoughtful first proposal built around your dates and priorities."}</p>
+          <h3>{quoteCard?.title ?? (isMountainTrek ? "Climb with a local mountain team." : isDayTrip ? "Plan a private day around your Tanzania stay." : "Experience this northern Tanzania safari for yourself.")}</h3>
+          <p>{quoteCard?.description ?? (isMountainTrek ? "Tell Victor your preferred route and dates. We’ll confirm the climb, equipment guidance and support around your plans." : isDayTrip ? "Tell Victor your date, hotel and group size. We’ll confirm the timing, pickup and final price." : "Speak with a local planner for a thoughtful first proposal built around your dates and priorities.")}</p>
           <div className="trip-ref-quote-actions">
             <a className="trip-ref-quote-button" href={quoteHref}>Request a quote <span><FigmaIcon name="detail-arrow" width={20}/></span></a>
-            <a className="trip-ref-quote-question" href={whatsappHref}>Ask a question</a>
+            {quoteCard?.questionLink ?? <a className="trip-ref-quote-question" href={whatsappHref}>Ask a question</a>}
           </div>
         </div>
       </div>
@@ -124,10 +139,37 @@ export function InteractiveItinerary({
         });
         const facts = dayFacts(day);
         const summaryAddsContext = normaliseCopy(day.summary) !== normaliseCopy(narrative);
+        const dayContext = <>
+          {summaryAddsContext && <p className="trip-ref-day-summary">{day.summary}</p>}
+          {facts.length > 0 && <dl className="trip-ref-day-facts">
+            {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+          </dl>}
+        </>;
+        const dayPhoto = <figure>
+          <Image
+            src={day.image || fallbackDayImages[index] || fallbackDayImages[0]}
+            alt={day.imageAlt || `${day.title} safari experience`}
+            fill
+            quality={90}
+            sizes="(max-width: 700px) calc(100vw - 24px), (max-width: 900px) calc(100vw - 74px), (max-width: 1200px) calc(100vw - 438px), (max-width: 1446px) calc(100vw - 518px), 928px"
+          />
+        </figure>;
+        const dayCopy = <div className="trip-ref-day-copy">
+          <span>What to expect</span>
+          <p className="trip-ref-day-narrative">{narrative}</p>
+          {activityDetails.length > 0 && <ul>
+            {activityDetails.map(activity => <li key={activity.id}>
+              <strong>{activity.title}</strong>
+              <span>{activity.description}</span>
+            </li>)}
+          </ul>}
+          {day.activities[0]?.location && <small>Day focus: {day.activities[0].location}</small>}
+        </div>;
 
         return <details
           id={`day-${day.dayNumber}`}
           data-itinerary-day={day.dayNumber}
+          className={day.dayNumber === highlightedDay ? "trip-ref-day--highlighted" : undefined}
           open={openDays.has(index)}
           key={day.id}
         >
@@ -138,33 +180,12 @@ export function InteractiveItinerary({
             <Image className="trip-ref-day-chevron" src="/itinerary-assets/itinerary-chevron.svg" alt="" width={50} height={50}/>
           </summary>
           <div className="trip-ref-day-content">
-            {summaryAddsContext && <p className="trip-ref-day-summary">{day.summary}</p>}
-            <dl className="trip-ref-day-facts">
-              {facts.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-            </dl>
+            {!dayPhotoFirst && dayContext}
             <div className="trip-ref-day-experience has-both">
-              <figure>
-                <Image
-                  src={day.image || fallbackDayImages[index] || fallbackDayImages[0]}
-                  alt={day.imageAlt || `${day.title} safari experience`}
-                  fill
-                  quality={90}
-                  sizes="(max-width: 700px) calc(100vw - 24px), (max-width: 900px) calc(100vw - 74px), (max-width: 1200px) calc(100vw - 438px), (max-width: 1446px) calc(100vw - 518px), 928px"
-                />
-              </figure>
-              <div className="trip-ref-day-copy">
-                <span>What to expect</span>
-                <p className="trip-ref-day-narrative">{narrative}</p>
-                {activityDetails.length > 0 && <ul>
-                  {activityDetails.map(activity => <li key={activity.id}>
-                    <strong>{activity.title}</strong>
-                    <span>{activity.description}</span>
-                  </li>)}
-                </ul>}
-                {day.activities[0]?.location && <small>Day focus: {day.activities[0].location}</small>}
-              </div>
+              {dayPhoto}
+              {dayPhotoFirst ? <div className="trip-ref-day-context">{dayContext}{dayCopy}</div> : dayCopy}
             </div>
-            <ItineraryAccommodation day={day} options={staysByDay?.[day.dayNumber] || []} isFinalDay={day.dayNumber === days.length}/>
+            <ItineraryAccommodation day={day} options={staysByDay?.[day.dayNumber] || []} isFinalDay={day.dayNumber === days.length} isMountainTrek={isMountainTrek}/>
             {day.dayNumber === days.length && <p className="trip-ref-dropoff-note">{day.dropOffNote || "No overnight today. This afternoon we drive back to Arusha and drop you at your accommodation."}</p>}
           </div>
         </details>;

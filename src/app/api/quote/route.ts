@@ -5,7 +5,7 @@ import {z} from "zod";
 import {createItineraryAccessToken, itineraryAccessCookieName, itineraryAccessCookieOptions} from "@/features/itinerary/access";
 import {getItineraryDownloadConfig} from "@/features/itinerary/download-config";
 import {getPublicItineraryRepository} from "@/features/itinerary/storage";
-import {travelStyleValues} from "@/features/quote/model";
+import {quoteAttributionKeys, safariZanzibarPackage, travelStyleValues} from "@/features/quote/model";
 
 export const runtime = "nodejs";
 
@@ -31,6 +31,12 @@ const quoteSchema = z.object({
   website: z.string().max(0),
   tripSlug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120).optional(),
   downloadIntent: z.boolean().optional(),
+  campaign: z.object({
+    offer: z.literal(safariZanzibarPackage.offer),
+    travelDate: z.iso.date().optional(),
+    travelMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
+    attribution: z.partialRecord(z.enum(quoteAttributionKeys), z.string().trim().max(180)),
+  }).optional(),
 }).superRefine((data, context) => {
   if (Boolean(data.arrival) !== Boolean(data.departure)) {
     context.addIssue({code: "custom", path: [data.arrival ? "departure" : "arrival"], message: "Provide both dates or leave both blank."});
@@ -94,7 +100,7 @@ export async function POST(request: NextRequest) {
   const itinerary = data.downloadIntent && data.tripSlug ? await getPublicItineraryRepository().get(data.tripSlug) : null;
   if (data.downloadIntent && (!itinerary || itinerary.status !== "published")) return NextResponse.json({message: "This trip is no longer available."}, {status: 404});
   if (itinerary && !getItineraryDownloadConfig(itinerary).enabled) return NextResponse.json({message: "PDF downloads are not available for this trip."}, {status: 403});
-  const fingerprint = createHash("sha256").update(`${data.email}|${data.name}|${data.trips.join(",")}|${data.arrival}|${data.message}`).digest("hex");
+  const fingerprint = createHash("sha256").update(JSON.stringify([data.email, data.name, data.trips, data.arrival, data.message, data.campaign?.offer, data.campaign?.travelDate ?? data.campaign?.travelMonth])).digest("hex");
   const duplicateAt = duplicates.get(fingerprint);
   if (duplicateAt && now - duplicateAt < DUPLICATE_WINDOW) return NextResponse.json({message: "This request was already sent recently."}, {status: 409});
 
@@ -104,28 +110,35 @@ export async function POST(request: NextRequest) {
   if (!apiKey) return NextResponse.json({message: "Email delivery is not configured yet. Please use WhatsApp or email us directly."}, {status: 503});
 
   const resend = new Resend(apiKey);
-  const html = `<div style="font-family:Arial,sans-serif;max-width:680px;margin:auto;color:#141210"><div style="background:#0b0907;color:white;padding:24px 28px;border-radius:18px 18px 0 0"><p style="color:#ef8a33;margin:0 0 8px">Golden Dream Safaris</p><h1 style="margin:0;font-size:28px">New quote request</h1></div><table style="width:100%;border-collapse:collapse;background:#faf9f7">${row("Name", data.name)}${row("Email", data.email)}${row("WhatsApp", data.whatsapp)}${row("Country", data.country)}${row("Trip", data.trips.join(" + "))}${row("Dates", data.arrival && data.departure ? `${data.arrival} to ${data.departure}` : "Flexible")}${row("Length", data.days)}${row("Travellers", `${data.adults} adults, ${data.children} children`)}${row("Travel style", data.travelStyle)}${row("Group type", data.groupType)}${row("Interests", data.interests.join(", "))}${row("Preferred reply", data.preferredContact)}${row("Message", data.message)}</table><p style="padding:18px 24px;color:#6f675d">Submitted from the Golden Dream website quote form.</p></div>`;
+  const fields = [
+    ["Name", data.name], ["Email", data.email], ["WhatsApp", data.whatsapp], ["Country", data.country],
+    ["Trip", data.trips.join(" + ")],
+    ["Dates", data.arrival && data.departure ? `${data.arrival} to ${data.departure}` : "Flexible"],
+    ["Length", data.days],
+    ["Travellers", `${data.adults} adults, ${data.children} children`],
+    ["Travel style", data.campaign ? "To be discussed" : data.travelStyle],
+    ["Group type", data.groupType], ["Interests", data.interests.join(", ")],
+    ["Preferred reply", data.preferredContact], ["Message", data.message],
+  ];
+  if (data.campaign) {
+    fields.push(["Package", safariZanzibarPackage.title], ["Offer", "One free day in Zanzibar"]);
+    fields.push(data.campaign.travelMonth && !data.campaign.travelDate
+      ? ["Preferred travel month", data.campaign.travelMonth]
+      : ["Preferred travel date", data.campaign.travelDate || "Flexible"]);
+    for (const key of quoteAttributionKeys) {
+      const value = data.campaign.attribution[key];
+      if (value) fields.push([key, value]);
+    }
+  }
 
-  const text = [
-    `New quote request from ${data.name}`,
-    `Email: ${data.email}`,
-    `WhatsApp: ${data.whatsapp || "-"}`,
-    `Country: ${data.country || "-"}`,
-    `Trip: ${data.trips.join(" + ")}`,
-    `Dates: ${data.arrival && data.departure ? `${data.arrival} to ${data.departure}` : "Flexible"}`,
-    `Length: ${data.days}`,
-    `Travellers: ${data.adults} adults, ${data.children} children`,
-    `Travel style: ${data.travelStyle}`,
-    `Group type: ${data.groupType}`,
-    `Interests: ${data.interests.join(", ") || "-"}`,
-    `Preferred reply: ${data.preferredContact}`,
-    `Message: ${data.message || "-"}`,
-  ].join("\n");
-  const result = await resend.emails.send({from, to: [to], replyTo: data.email, subject: `Quote request from ${data.name}: ${data.trips.join(" + ")}`, html, text});
-  if (result.error) return NextResponse.json({message: "Email delivery failed. Please try again or contact us directly."}, {status: 502});
+  const html = `<div style="font-family:Arial,sans-serif;max-width:680px;margin:auto;color:#141210"><div style="background:#0b0907;color:white;padding:24px 28px;border-radius:18px 18px 0 0"><p style="color:#ef8a33;margin:0 0 8px">Golden Dream Safaris</p><h1 style="margin:0;font-size:28px">New quote request</h1></div><table style="width:100%;border-collapse:collapse;background:#faf9f7">${fields.map(([label, value]) => row(label, value)).join("")}</table><p style="padding:18px 24px;color:#6f675d">Submitted from the Golden Dream website quote form.</p></div>`;
+  const text = [`New quote request from ${data.name}`, ...fields.slice(1).map(([label, value]) => `${label}: ${value || "-"}`)].join("\n");
+  const subject = data.campaign ? `Safari + Zanzibar offer request from ${data.name}` : `Quote request from ${data.name}: ${data.trips.join(" + ")}`;
+  const result = await resend.emails.send({from, to: [to], replyTo: data.email, subject, html, text});
+  if (result.error || !result.data?.id) return NextResponse.json({message: "Your request couldn’t be sent. Please try again or contact Victor on WhatsApp."}, {status: 502});
 
   duplicates.set(fingerprint, now);
-  const response = NextResponse.json({message: "Your request was sent.", downloadAccess: Boolean(data.downloadIntent)});
+  const response = NextResponse.json({success: true, message: "Your request was sent.", downloadAccess: Boolean(data.downloadIntent)});
   if (data.downloadIntent && data.tripSlug) {
     response.cookies.set(itineraryAccessCookieName(data.tripSlug), createItineraryAccessToken(data.tripSlug, Date.now(), undefined, {
       arrival: data.arrival,

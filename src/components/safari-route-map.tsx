@@ -61,7 +61,7 @@ export function SafariRouteMap({
       }).addTo(instance);
       instance.fitBounds(L.latLngBounds(coordinates).pad(.22), {maxZoom: 7});
 
-      markers.current = stops.slice(0, -1).map((stop, index) => {
+      markers.current = stops.map((stop, index) => {
         const marker = L.circleMarker(coordinates[index], {
           color: "#fff",
           fillColor: index === selectedIndexRef.current ? "#ef8a33" : "#141210",
@@ -90,8 +90,8 @@ export function SafariRouteMap({
         return marker;
       });
 
-      const activeMarker = markers.current[Math.min(selectedIndexRef.current, markers.current.length - 1)];
-      activeMarker?.openPopup();
+      const activeMarker = markers.current[selectedIndexRef.current];
+      activeMarker?.bringToFront().openPopup();
       window.requestAnimationFrame(() => instance.invalidateSize());
     });
 
@@ -107,14 +107,13 @@ export function SafariRouteMap({
   useEffect(() => {
     const instance = map.current;
     if (!instance || !markers.current.length) return;
-    const markerIndex = selectedIndex === stops.length - 1 ? 0 : selectedIndex;
     markers.current.forEach((marker, index) => {
-      marker.setStyle({fillColor: index === markerIndex ? "#ef8a33" : "#141210"});
-      marker.setRadius(index === markerIndex ? 13 : 10);
+      marker.setStyle({fillColor: index === selectedIndex ? "#ef8a33" : "#141210"});
+      marker.setRadius(index === selectedIndex ? 13 : 10);
     });
     const selected = stops[selectedIndex];
     instance.setView([selected.coordinates.lat, selected.coordinates.lng], Math.max(7, instance.getZoom()), {animate: false});
-    markers.current[markerIndex]?.openPopup();
+    markers.current[selectedIndex]?.bringToFront().openPopup();
   }, [selectedIndex, stops]);
 
   return <div

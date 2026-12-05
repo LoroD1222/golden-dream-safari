@@ -8,6 +8,6 @@ import {WhatsAppWidget} from "@/components/whatsapp-widget";
 // Match the desktop gutters and width cap in public-layout.css.
 export const publicHeroImageSizes = "(max-width: 1000px) 100vw, min(92vw, 1600px)";
 
-export function MarketingShell({children, mainClassName}: {children: ReactNode; mainClassName?: string}) {
-  return <><MetaPixel/><SiteHeader/><main className={mainClassName}>{children}<ScrollReveals/></main><SiteFooter/><WhatsAppWidget/></>;
+export function MarketingShell({children, mainClassName, header, whatsappWidget}: {children: ReactNode; mainClassName?: string; header?: ReactNode; whatsappWidget?: ReactNode}) {
+  return <><MetaPixel/>{header ?? <SiteHeader/>}<main className={mainClassName}>{children}<ScrollReveals/></main><SiteFooter/>{whatsappWidget ?? <WhatsAppWidget/>}</>;
 }

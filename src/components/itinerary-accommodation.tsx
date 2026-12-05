@@ -7,7 +7,7 @@ import type {StayOption} from "@/features/itinerary/trip-supplements";
 
 const assetBasePath = "/itinerary-assets";
 
-export function ItineraryAccommodation({day, options, isFinalDay}: {day: ItineraryDay; options: StayOption[]; isFinalDay: boolean}) {
+export function ItineraryAccommodation({day, options, isFinalDay, isMountainTrek}: {day: ItineraryDay; options: StayOption[]; isFinalDay: boolean; isMountainTrek: boolean}) {
   const [selectedOption, setSelectedOption] = useState(0);
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
@@ -39,17 +39,17 @@ export function ItineraryAccommodation({day, options, isFinalDay}: {day: Itinera
   return <>
     <div className="trip-ref-day-meta">
       <span className="trip-ref-accommodation-label"><Image src={`${assetBasePath}/accommodation.svg`} alt="" width={45} height={45}/>Day {day.dayNumber} | {isFinalDay ? "Drop-off" : "Accommodation"}</span>
-      <button
+      {day.meals.length > 0 && <button
         type="button"
         className="trip-ref-meal"
         aria-expanded={mealInfoOpen}
         aria-controls={`meal-plan-note-${day.dayNumber}`}
         onClick={() => setMealInfoOpen(open => !open)}
-      ><Image src={`${assetBasePath}/meal.png`} alt="" width={20} height={20}/>Meal Plan: {day.meals.join(" · ")}<Image src={`${assetBasePath}/meal-info.svg`} alt="Meal-plan information" width={20} height={20}/></button>
+      ><Image src={`${assetBasePath}/meal.png`} alt="" width={20} height={20}/>Meal Plan: {day.meals.join(" · ")}<Image src={`${assetBasePath}/meal-info.svg`} alt="Meal-plan information" width={20} height={20}/></button>}
     </div>
     {mealInfoOpen && <p className="trip-ref-meal-note" id={`meal-plan-note-${day.dayNumber}`}>Meals are prepared during the trip. Please tell us about allergies or dietary requirements when you request your quote.</p>}
     {!isFinalDay && !selected && day.accommodation && <div className="trip-ref-accommodation-text">
-      <span>{day.accommodation.category === "Other" ? "Mountain stay" : day.accommodation.category}</span>
+      <span>{day.accommodation.category === "Other" ? (isMountainTrek ? "Mountain stay" : "Overnight stay") : day.accommodation.category}</span>
       <div><h4>{day.accommodation.name}</h4><p>{day.accommodation.description}</p><small>{day.accommodation.location}</small></div>
     </div>}
     {!isFinalDay && selected && selectedImage && <div className="trip-ref-lodge">
@@ -85,11 +85,11 @@ export function ItineraryAccommodation({day, options, isFinalDay}: {day: Itinera
             sizes="(max-width: 1100px) 100vw, 426px"
           />
           <span className={`trip-ref-lodge-badge trip-ref-lodge-badge--${selected.tier.toLowerCase().replaceAll(" ", "-")}`}>{selected.tier}</span>
-          <span className="trip-ref-lodge-arrows">
+          {selected.images.length > 1 && <span className="trip-ref-lodge-arrows">
             <button type="button" aria-label={`Previous ${selected.tier.toLowerCase()} accommodation`} onClick={() => moveSlide(-1)}>‹</button>
             <span>{slide + 1} / {selected.images.length}</span>
             <button type="button" aria-label={`Next ${selected.tier.toLowerCase()} accommodation`} onClick={() => moveSlide(1)}>›</button>
-          </span>
+          </span>}
         </span>
         <figcaption>{selected.property}</figcaption>
       </figure>

@@ -1,4 +1,6 @@
 /* Golden Dream itinerary presentation, matched to the public-site Figma palette. */
+.trip-review-section article.trip-review-card--text {grid-template-rows: auto 1fr auto auto auto; padding: 24px 20px}
+
 .trip-ref-itinerary {
   --rit-accent: var(--orange);
   --rit-accent-ink: #a4520f;
@@ -33,7 +35,7 @@
   background: var(--rit-cream);
   box-shadow: 0 10px 28px rgba(42,31,20,.08);
 }
-.trip-route-map-canvas {position: relative; z-index: 1; width: 100%; height: 315px; background: #eceae3}
+.trip-route-map-canvas {position: relative; z-index: 1; width: 100%; height: 315px; scroll-margin-top: 24px; background: #eceae3}
 .trip-route-map-canvas>.route-map-canvas {width: 100%; height: 100%}
 .trip-route-map-card .leaflet-control-attribution {font-size: 8px}
 .trip-route-map-card .leaflet-popup-content-wrapper {border-radius: 8px}
@@ -67,8 +69,8 @@
 .trip-route-map-detail {min-height: 62px; color: var(--rit-ink)}
 .trip-route-map-detail>strong {font-size: 13px}
 .trip-route-map-detail>p {margin: 5px 0 0; color: var(--rit-muted); font-size: 11px; line-height: 1.55}
-.trip-route-map-detail>button {display: inline-block; margin-top: 7px; padding: 0; border: 0; background: transparent; color: var(--rit-accent-ink); font: inherit; font-size: 11px; font-weight: 800}
-.trip-route-map-detail>button:hover {text-decoration: underline}
+.trip-route-map-detail>a {display: inline-block; margin-top: 7px; color: var(--rit-accent-ink); font-size: 11px; font-weight: 800}
+.trip-route-map-detail>a:hover {text-decoration: underline}
 
 .trip-ref-quote {
   margin-top: 36px;

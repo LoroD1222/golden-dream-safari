@@ -8,7 +8,8 @@ const pixelId = "1169636945741168";
 type PixelCommand =
   | ["set", "autoConfig", false, string]
   | ["init", string]
-  | ["trackSingle", string, "PageView"];
+  | ["trackSingle", string, "PageView" | "Lead"]
+  | ["trackSingleCustom", string, "WhatsAppClick"];
 
 type Pixel = {
   (...command: PixelCommand): void;
@@ -47,13 +48,19 @@ function loadPixel() {
   return pixel;
 }
 
+export function trackMetaEvent(event: "PageView" | "Lead" | "WhatsAppClick") {
+  const pixel = loadPixel();
+  if (event === "WhatsAppClick") pixel("trackSingleCustom", pixelId, event);
+  else pixel("trackSingle", pixelId, event);
+}
+
 export function MetaPixel() {
   const pathname = usePathname();
   const lastPathname = useRef<string | null>(null);
 
   useEffect(() => {
     if (!pathname || lastPathname.current === pathname) return;
-    loadPixel()("trackSingle", pixelId, "PageView");
+    trackMetaEvent("PageView");
     lastPathname.current = pathname;
   }, [pathname]);
 
