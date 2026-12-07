@@ -44,6 +44,15 @@
     "file": "/images/accommodations/nungwi-dreams-by-mantis.webp",
     "source": "Nungwi Dreams by Mantis resort gallery",
     "sourceUrl": "https://www.nungwidreams.com/destination",
-    "use": "Example Zanzibar stay on the Safari & Zanzibar itinerary"
+    "use": "Nungwi stay on the Safari & Zanzibar itineraries"
+  },
+  {
+    "file": "/images/accommodations/tembo-house-hotel.webp",
+    "source": "Pexels",
+    "sourceUrl": "https://www.pexels.com/photo/a-concrete-and-wooden-hotel-with-swimming-pool-10066893/",
+    "title": "A Concrete and Wooden Hotel with Swimming Pool",
+    "author": "James Francis William",
+    "licenseDisplayed": "Pexels License",
+    "use": "Tembo House Hotel stay on the Safari & Zanzibar itineraries"
   }
 ]

@@ -5,7 +5,7 @@ import {z} from "zod";
 import {createItineraryAccessToken, itineraryAccessCookieName, itineraryAccessCookieOptions} from "@/features/itinerary/access";
 import {getItineraryDownloadConfig} from "@/features/itinerary/download-config";
 import {getPublicItineraryRepository} from "@/features/itinerary/storage";
-import {quoteAttributionKeys, safariZanzibarPackage, travelStyleValues} from "@/features/quote/model";
+import {legacySafariZanzibarOffer, quoteAttributionKeys, safariZanzibarPackageIds, safariZanzibarPackages, travelStyleValues} from "@/features/quote/model";
 
 export const runtime = "nodejs";
 
@@ -33,11 +33,12 @@ const quoteSchema = z.object({
   tripSlug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120).optional(),
   downloadIntent: z.boolean().optional(),
   campaign: z.object({
-    offer: z.literal(safariZanzibarPackage.offer),
+    offer: z.literal(legacySafariZanzibarOffer).optional(),
+    packageId: z.enum(safariZanzibarPackageIds).optional(),
     travelDate: z.iso.date().optional(),
     travelMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
     attribution: z.partialRecord(z.enum(quoteAttributionKeys), z.string().trim().max(500)),
-  }).optional(),
+  }).refine(campaign => Boolean(campaign.packageId || campaign.offer)).optional(),
 }).superRefine((data, context) => {
   if (Boolean(data.arrival) !== Boolean(data.departure)) {
     context.addIssue({code: "custom", path: [data.arrival ? "departure" : "arrival"], message: "Provide both dates or leave both blank."});
@@ -88,7 +89,11 @@ type Quote = z.infer<typeof quoteSchema>;
 type CampaignQuote = Quote & {campaign: NonNullable<Quote["campaign"]>};
 
 async function deliverCampaignInquiry(key: string, data: CampaignQuote, request: NextRequest) {
-  const {utm_source, utm_medium, utm_campaign, fbclid} = data.campaign.attribution;
+  const {packageId, attribution} = data.campaign;
+  const {utm_source, utm_medium, utm_campaign, fbclid} = attribution;
+  const interestedIn = packageId
+    ? safariZanzibarPackages[packageId].title
+    : `${safariZanzibarPackages["8-day"].title} (one free day in Zanzibar)`;
   try {
     const response = await fetch(PORTAL_INQUIRY_URL, {
       method: "POST",
@@ -99,7 +104,7 @@ async function deliverCampaignInquiry(key: string, data: CampaignQuote, request:
         name: data.name,
         email: data.email,
         phone: data.whatsapp,
-        interested_in: `${safariZanzibarPackage.title} (one free day in Zanzibar)`,
+        interested_in: interestedIn,
         travel_dates: data.campaign.travelDate || data.campaign.travelMonth,
         travellers: `${data.adults} adults, ${data.children} children`,
         country: data.country,
@@ -141,7 +146,7 @@ export async function POST(request: NextRequest) {
   const itinerary = data.downloadIntent && data.tripSlug ? await getPublicItineraryRepository().get(data.tripSlug) : null;
   if (data.downloadIntent && (!itinerary || itinerary.status !== "published")) return NextResponse.json({message: "This trip is no longer available."}, {status: 404});
   if (itinerary && !getItineraryDownloadConfig(itinerary).enabled) return NextResponse.json({message: "PDF downloads are not available for this trip."}, {status: 403});
-  const fingerprint = createHash("sha256").update(JSON.stringify([data.email, data.name, data.trips, data.arrival, data.message, data.campaign?.offer, data.campaign?.travelDate ?? data.campaign?.travelMonth])).digest("hex");
+  const fingerprint = createHash("sha256").update(JSON.stringify([data.email, data.name, data.trips, data.arrival, data.message, data.campaign?.packageId ?? data.campaign?.offer, data.campaign?.travelDate ?? data.campaign?.travelMonth])).digest("hex");
   const duplicateAt = duplicates.get(fingerprint);
   if (duplicateAt && now - duplicateAt < DUPLICATE_WINDOW) return NextResponse.json({message: "This request was already sent recently."}, {status: 409});
 
@@ -172,7 +177,8 @@ export async function POST(request: NextRequest) {
     ["Preferred reply", data.preferredContact], ["Message", data.message],
   ];
   if (data.campaign) {
-    fields.push(["Package", safariZanzibarPackage.title], ["Offer", "One free day in Zanzibar"]);
+    fields.push(["Package", safariZanzibarPackages[data.campaign.packageId ?? "8-day"].title]);
+    if (!data.campaign.packageId) fields.push(["Offer", "One free day in Zanzibar"]);
     fields.push(data.campaign.travelMonth && !data.campaign.travelDate
       ? ["Preferred travel month", data.campaign.travelMonth]
       : ["Preferred travel date", data.campaign.travelDate || "Flexible"]);
@@ -184,7 +190,7 @@ export async function POST(request: NextRequest) {
 
   const html = `<div style="font-family:Arial,sans-serif;max-width:680px;margin:auto;color:#141210"><div style="background:#0b0907;color:white;padding:24px 28px;border-radius:18px 18px 0 0"><p style="color:#ef8a33;margin:0 0 8px">Golden Dream Safaris</p><h1 style="margin:0;font-size:28px">New quote request</h1></div><table style="width:100%;border-collapse:collapse;background:#faf9f7">${fields.map(([label, value]) => row(label, value)).join("")}</table><p style="padding:18px 24px;color:#6f675d">Submitted from the Golden Dream website quote form.</p></div>`;
   const text = [`New quote request from ${data.name}`, ...fields.slice(1).map(([label, value]) => `${label}: ${value || "-"}`)].join("\n");
-  const subject = data.campaign ? `Safari + Zanzibar offer request from ${data.name}` : `Quote request from ${data.name}: ${data.trips.join(" + ")}`;
+  const subject = data.campaign ? `Safari + Zanzibar quote request from ${data.name}` : `Quote request from ${data.name}: ${data.trips.join(" + ")}`;
   const result = await resend.emails.send({from, to: [to], replyTo: data.email, subject, html, text});
   if (result.error || !result.data?.id) return NextResponse.json({message: "Your request couldn’t be sent. Please try again or contact Victor on WhatsApp."}, {status: 502});
 

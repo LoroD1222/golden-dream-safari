@@ -7,9 +7,9 @@ import {FigmaIcon} from "@/components/figma-icon";
 import {trackMetaEvent} from "@/components/meta-pixel";
 import {WhatsAppIcon} from "@/components/whatsapp-icon";
 import {contactDetails} from "@/data/site";
-import {quoteAttributionKeys, safariZanzibarPackage, travelStyleValues} from "@/features/quote/model";
-import {whatsappMessage} from "./campaign";
-const whatsappUrl = `${contactDetails.whatsapp}?text=${encodeURIComponent(whatsappMessage)}`;
+import {quoteAttributionKeys, safariZanzibarPackages, safariZanzibarQuoteDuration, travelStyleValues, type SafariZanzibarPackageId} from "@/features/quote/model";
+import {campaignWhatsAppMessage} from "./campaign";
+
 const attributionStorageKey = "safari-and-zanzibar-attribution";
 
 function getCampaignAttribution() {
@@ -29,13 +29,19 @@ function getCampaignAttribution() {
   return current;
 }
 
-export function CampaignWhatsApp({className = "", label = "WhatsApp Victor", showIcon = true}: {className?: string; label?: string; showIcon?: boolean}) {
+export function CampaignWhatsApp({packageId, className = "", label = "WhatsApp Victor", showIcon = true}: {
+  packageId: SafariZanzibarPackageId;
+  className?: string;
+  label?: string;
+  showIcon?: boolean;
+}) {
+  const whatsappUrl = `${contactDetails.whatsapp}?text=${encodeURIComponent(campaignWhatsAppMessage(packageId))}`;
   return <a className={`zanzibar-whatsapp ${className}`.trim()} href={whatsappUrl} target="_blank" rel="noreferrer" onClick={() => trackMetaEvent("WhatsAppClick")}>
     {showIcon && <WhatsAppIcon/>}{label}
   </a>;
 }
 
-export function CampaignQuoteForm() {
+export function CampaignQuoteForm({packageId}: {packageId: SafariZanzibarPackageId}) {
   const card = useRef<HTMLElement>(null);
   const success = useRef<HTMLHeadingElement>(null);
   const submitting = useRef(false);
@@ -90,7 +96,7 @@ export function CampaignQuoteForm() {
           trips: ["Wildlife safari", "Zanzibar"],
           arrival: "",
           departure: "",
-          days: safariZanzibarPackage.duration,
+          days: safariZanzibarQuoteDuration,
           adults: Number(form.get("adults")),
           children: Number(form.get("children")),
           travelStyle: travelStyleValues[1],
@@ -104,7 +110,7 @@ export function CampaignQuoteForm() {
           message: String(form.get("message") || ""),
           consent: form.has("consent"),
           website: String(form.get("website") || ""),
-          campaign: {offer: safariZanzibarPackage.offer, travelDate: form.get("travelDate") || undefined, attribution},
+          campaign: {packageId, travelDate: form.get("travelDate") || undefined, attribution},
         }),
       });
 
@@ -131,14 +137,14 @@ export function CampaignQuoteForm() {
       {status === "sent" ? <div className="zanzibar-quote__success">
         <FigmaIcon name="quote-success" width={44}/>
         <h2 ref={success} tabIndex={-1} id="campaign-quote-title">Your request is in</h2>
-        <p>Our Tanzania team will be in touch to plan your safari and confirm your free Zanzibar day.</p>
+        <p>Victor’s team will be in touch with a quote for your trip.</p>
         <div className="zanzibar-quote__actions">
           <button type="button" className="button button--orange" onClick={requestAnotherQuote}>Send another request</button>
-          <CampaignWhatsApp/>
+          <CampaignWhatsApp packageId={packageId}/>
         </div>
       </div> : <>
         <h2 id="campaign-quote-title">Get a free quote</h2>
-        <p>Tell us who’s travelling and Victor’s team will send a quote for your dates.</p>
+        <p>{safariZanzibarPackages[packageId].title}</p>
         <form onSubmit={submit} className="zanzibar-form" aria-busy={status === "sending"}>
           <div className="zanzibar-form__row">
             <label>Full name<input name="name" autoComplete="name" minLength={2} maxLength={120} required/></label>
