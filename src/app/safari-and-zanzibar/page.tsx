@@ -72,7 +72,7 @@ export default async function SafariAndZanzibarPage({searchParams}: PageProps<"/
   const publishedTrips = new Map(allTrips.filter(trip => trip.status === "published").map(trip => [trip.slug, trip]));
   const relatedTrips = relatedTripSlugs.map(slug => publishedTrips.get(slug)).filter(trip => trip !== undefined);
 
-  return <MarketingShell mainClassName="zanzibar-landing" header={
+  return <MarketingShell mainClassName="zanzibar-landing" scrollRevealKey={packageId} header={
     <header className="zanzibar-header zanzibar-frame">
       <Link className="brand" href="/" aria-label="Golden Dream Safaris home">
         <Image src="/images/figma/brand-mark.png" alt="" width={35} height={35}/>
@@ -86,11 +86,11 @@ export default async function SafariAndZanzibarPage({searchParams}: PageProps<"/
       <div className="zanzibar-hero__scene"><Image src={coast} fill preload sizes={publicHeroImageSizes} alt=""/></div>
       <div className="zanzibar-hero__copy">
         <SectionEyebrow>Private safari &amp; beach holiday</SectionEyebrow>
-        <h1 id="campaign-title">From the Serengeti <span>to Zanzibar.</span></h1>
+        <h1 id="campaign-title"><span>From the Serengeti </span><span>to Zanzibar.</span></h1>
         <p>Track wildlife through Tarangire, the Serengeti and Ngorongoro, then unwind on Zanzibar’s Indian Ocean coast.</p>
         <a href="#packages" className="zanzibar-hero__offer"><FigmaIcon name="booking-plan" width={22}/> Explore 8- and 10-day trips</a>
         <div className="zanzibar-hero__actions">
-          <ButtonLink href="#quote">Get a free quote</ButtonLink>
+          <ButtonLink href="#quote"><span>Get a free quote</span></ButtonLink>
           <CampaignWhatsApp packageId={packageId}/>
         </div>
       </div>

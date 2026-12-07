@@ -17,7 +17,7 @@ const revealTargets = [
   ".trip-review-heading, .trip-review-section article, .related-trips > h2, .related-trips article",
   ".kili-trust article, .kili-routes > header, .kili-route-grid > article, .kili-choose__list > article, .kili-safety > *",
   ".faq-intro, .faq-list > details",
-  ".zanzibar-trust__item, .zanzibar-overview > *, .zanzibar-itinerary__intro, .zanzibar-itinerary details",
+  ".zanzibar-trust__item, .zanzibar-overview > *",
   ".zanzibar-offer > *, .zanzibar-card-heading, .zanzibar-gallery figure, .zanzibar-guide > *, .zanzibar-related-card, .zanzibar-final__content",
 ].join(", ");
 
@@ -31,6 +31,9 @@ export function ScrollReveals() {
     const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
     if (!motion.matches) return;
 
+    const isZanzibarLanding = page.classList.contains("zanzibar-landing");
+    const stagger = isZanzibarLanding ? 75 : 140;
+    const rootMargin = isZanzibarLanding ? "0px 0px -16px 0px" : "0px 0px -40px 0px";
     const targets = page.querySelectorAll<HTMLElement>(revealTargets);
     const observer = new IntersectionObserver(entries => {
       const siblings = new Map<Element, number>();
@@ -42,11 +45,11 @@ export function ScrollReveals() {
         // Only stagger siblings arriving together. A lone card on mobile starts immediately.
         const index = siblings.get(parent) ?? 0;
         siblings.set(parent, index + 1);
-        target.style.setProperty("--reveal-delay", `${Math.min(index, 2) * 140}ms`);
+        target.style.setProperty("--reveal-delay", `${Math.min(index, 2) * stagger}ms`);
         target.dataset.scrollReveal = motion.matches ? "entered" : "settled";
         observer.unobserve(target);
       }
-    }, {rootMargin: "0px 0px -40px 0px"});
+    }, {rootMargin});
 
     function showFocused(event: Event) {
       const target = event.target instanceof Element && event.target.closest<HTMLElement>("[data-scroll-reveal]");

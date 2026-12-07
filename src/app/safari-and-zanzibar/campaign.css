@@ -45,6 +45,7 @@
 }
 
 .zanzibar-landing > section[id],
+.zanzibar-landing #itinerary,
 .zanzibar-quote {scroll-margin-top: 24px}
 .zanzibar-landing h2 {text-wrap: balance}
 .zanzibar-landing .section-eyebrow {margin-bottom: 15px}
@@ -75,7 +76,8 @@
 .zanzibar-hero__copy {color: white}
 .zanzibar-hero .section-eyebrow, .zanzibar-final .section-eyebrow {color: #ffab65}
 .zanzibar-hero h1 {margin: 0 0 20px; font-size: clamp(46px, 5vw, 78px); line-height: 1.03; letter-spacing: -.045em}
-.zanzibar-hero h1 span {display: block; color: #ffab65}
+.zanzibar-hero h1 > span {display: block}
+.zanzibar-hero h1 > span:last-child {color: #ffab65}
 .zanzibar-hero__copy > p {max-width: 36ch; margin: 0 0 22px; color: #fbf6ef; font-size: clamp(18px, 1.65vw, 24px); line-height: 1.45}
 .zanzibar-hero__offer {display: inline-flex; align-items: center; gap: 9px; padding: 7px 14px 7px 8px; border-radius: 999px; background: #fff1db; color: var(--ink); font-size: clamp(14px, 1.4vw, 17px); font-weight: 760}
 .zanzibar-hero__offer:is(:hover, :focus-visible) {background: #ffe2bd}
@@ -88,17 +90,45 @@
 .zanzibar-whatsapp.button svg {color: var(--ink)}
 
 @media (prefers-reduced-motion: no-preference) {
-  .zanzibar-hero__copy > :where(:not(.zanzibar-hero__actions)) {
-    animation: zanzibar-hero-enter 420ms ease-out backwards;
+  .zanzibar-landing [data-scroll-reveal="pending"]:not(:focus-within) {opacity: .4}
+
+  .zanzibar-landing [data-scroll-reveal="entered"]:not(:focus-within) {
+    animation: zanzibar-scroll-in .6s cubic-bezier(.22,.68,.3,1) var(--reveal-delay, 0ms) backwards;
   }
-  .zanzibar-hero__copy > h1 {animation-delay: 45ms}
-  .zanzibar-hero__copy > p {animation-delay: 90ms}
-  .zanzibar-hero__offer {animation-delay: 135ms}
+
+  .zanzibar-hero__copy > :where(.section-eyebrow, p, .zanzibar-hero__offer) {
+    animation: home-hero-item-in .7s ease-out .15s backwards;
+  }
+
+  .zanzibar-hero__copy h1 > span {
+    animation: home-hero-title-in .85s cubic-bezier(.25,.6,.25,1) .4s backwards;
+  }
+
+  .zanzibar-hero__copy h1 > span + span {animation-delay: .6s}
+  .zanzibar-hero__copy > p {animation-delay: .9s}
+  .zanzibar-hero__copy > .zanzibar-hero__offer {animation-delay: 1.05s}
+
+  .zanzibar-hero__actions .button {
+    animation: home-hero-button-open .95s cubic-bezier(.45,0,.25,1) 1.15s backwards;
+  }
+
+  .zanzibar-hero__actions :where(.button > span, .zanzibar-whatsapp) {
+    animation: home-hero-slide-in .65s ease-out 1.37s backwards;
+  }
+
+  .zanzibar-hero__actions .button > .button__arrow {animation-delay: 1.75s}
+  .zanzibar-hero__actions .zanzibar-whatsapp {animation-delay: 1.85s}
+
+  .zanzibar-hero__copy:focus-within * {
+    clip-path: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
 }
 
-@keyframes zanzibar-hero-enter {
-  from {opacity: .75; transform: translateY(8px)}
-  to {opacity: 1; transform: translateY(0)}
+@keyframes zanzibar-scroll-in {
+  from {opacity: .4; translate: 0 14px}
+  to {opacity: 1; translate: 0 0}
 }
 
 .zanzibar-quote {
