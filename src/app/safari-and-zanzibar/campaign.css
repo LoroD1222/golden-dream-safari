@@ -48,7 +48,7 @@
 .zanzibar-quote {scroll-margin-top: 24px}
 .zanzibar-landing h2 {text-wrap: balance}
 .zanzibar-landing .section-eyebrow {margin-bottom: 15px}
-.zanzibar-overview h2, .zanzibar-offer h2, .zanzibar-gallery h2, .zanzibar-guide h2, .zanzibar-final h2 {
+.zanzibar-overview h2, .zanzibar-offer h2, .zanzibar-gallery h2, .zanzibar-guide h2, .zanzibar-related h2, .zanzibar-final h2 {
   margin: 0 0 18px;
   font-size: clamp(36px, 4.1vw, 62px);
 }
@@ -85,6 +85,20 @@
 .zanzibar-whatsapp:hover {text-decoration: underline; text-underline-offset: 4px}
 .zanzibar-whatsapp.button {padding: 10px 16px}
 .zanzibar-whatsapp.button svg {color: var(--ink)}
+
+@media (prefers-reduced-motion: no-preference) {
+  .zanzibar-hero__copy > :where(:not(.zanzibar-hero__actions)) {
+    animation: zanzibar-hero-enter 420ms ease-out backwards;
+  }
+  .zanzibar-hero__copy > h1 {animation-delay: 45ms}
+  .zanzibar-hero__copy > p {animation-delay: 90ms}
+  .zanzibar-hero__offer {animation-delay: 135ms}
+}
+
+@keyframes zanzibar-hero-enter {
+  from {opacity: .75; transform: translateY(8px)}
+  to {opacity: 1; transform: translateY(0)}
+}
 
 .zanzibar-quote {
   align-self: center;
@@ -142,19 +156,44 @@
 .zanzibar-sticky {display: none}
 
 .zanzibar-trust {
+  --trust-icon-size: 46px;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   margin-top: 18px;
-  padding: 16px clamp(12px, 3vw, 50px);
+  padding-block: 16px;
   border-radius: 16px;
   background: var(--cream);
 }
-.zanzibar-trust__item {display: flex; align-items: center; gap: 13px; min-width: 0; padding: 8px 14px; justify-content: center}
-.zanzibar-trust__item + .zanzibar-trust__item {border-left: 1px solid var(--line)}
-.zanzibar-trust__item > img {flex: none; border-radius: 8px}
+.zanzibar-trust__item {
+  display: grid;
+  grid-template-columns: var(--trust-icon-size) minmax(0, 1fr);
+  align-items: start;
+  gap: 12px;
+  padding: 8px clamp(14px, 2.5vw, 40px);
+}
+.zanzibar-trust__item + .zanzibar-trust__item {box-shadow: inset 1px 0 var(--line)}
+.zanzibar-trust__icon {
+  display: grid;
+  place-items: center;
+  width: var(--trust-icon-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fae7d4;
+  color: #a9500d;
+}
+.zanzibar-trust__icon::before {
+  content: "";
+  width: 24px;
+  aspect-ratio: 1;
+  background: currentColor;
+  mask: var(--trust-glyph) center / contain no-repeat;
+}
+.zanzibar-trust__icon--reviews {--trust-glyph: url("/icons/figma/footer-tripadvisor.svg")}
+.zanzibar-trust__icon--local {--trust-glyph: url("/icons/figma/value-local.svg")}
+.zanzibar-trust__icon--route {--trust-glyph: url("/icons/figma/booking-plan.svg")}
 .zanzibar-trust__item strong, .zanzibar-trust__item small {display: block}
 .zanzibar-trust__item small {color: var(--muted); font-size: 14px}
-a.zanzibar-trust__item:hover strong {text-decoration: underline; text-underline-offset: 3px}
+a.zanzibar-trust__item:is(:hover, :focus-visible) strong {text-decoration: underline; text-underline-offset: 3px}
 
 .zanzibar-overview {
   display: grid;
@@ -185,7 +224,7 @@ a.zanzibar-trust__item:hover strong {text-decoration: underline; text-underline-
 .zanzibar-itinerary {background: var(--cream)}
 .zanzibar-itinerary .trip-ref-itinerary {padding-block: clamp(52px, 6vw, 95px); --rit-line: #d9d3c8}
 .zanzibar-itinerary .trip-ref-itinerary-sticky {padding: 0}
-.zanzibar-gallery img, .zanzibar-guide__photo img {object-fit: cover}
+.zanzibar-card-photo img, .zanzibar-guide__photo img, .zanzibar-offer__photo img {object-fit: cover}
 .zanzibar-itinerary .trip-ref-day-context {padding: clamp(16px, 2.2vw, 30px)}
 .zanzibar-itinerary .trip-ref-day-summary {margin: 0 0 10px; font-weight: 680; line-height: 1.4}
 .zanzibar-itinerary .trip-ref-day-facts {display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 17px}
@@ -208,18 +247,31 @@ a.zanzibar-trust__item:hover strong {text-decoration: underline; text-underline-
   background: #f9eddd;
 }
 .zanzibar-offer__lead > p {max-width: 48ch; margin-bottom: 22px; color: #574536; font-size: 18px}
-.zanzibar-offer__details {padding: clamp(18px, 2.7vw, 36px); border-radius: 17px; background: #fffdf9}
+.zanzibar-offer__details {overflow: hidden; border-radius: 17px; background: #fffdf9}
+.zanzibar-offer__photo {position: relative; aspect-ratio: 2.35; background: var(--cream)}
+.zanzibar-offer__photo img {object-position: center 58%}
+.zanzibar-offer__inclusions {padding: clamp(18px, 2.7vw, 36px)}
 .zanzibar-offer__details h3 {margin-bottom: 15px; font-size: clamp(22px, 2vw, 28px)}
 .zanzibar-offer__details ul {display: grid; gap: 12px; margin: 0; padding: 0; list-style: none}
 .zanzibar-offer__details li {display: flex; gap: 10px; align-items: flex-start; font-weight: 650}
 .zanzibar-offer__details li img {flex: none}
 
-.zanzibar-gallery {margin-bottom: var(--campaign-gap)}
-.zanzibar-gallery > div {display: grid; grid-template-columns: 1.2fr 1fr; grid-template-rows: repeat(2, clamp(160px, 20vw, 280px)); gap: 12px}
-.zanzibar-gallery figure {position: relative; isolation: isolate; overflow: hidden; margin: 0; border-radius: 18px; background: #254344}
-.zanzibar-gallery figure:first-child {grid-row: span 2}
-.zanzibar-gallery figure img {z-index: -1}
-.zanzibar-gallery figcaption {position: absolute; inset: auto 0 0; padding: 32px 16px 14px; background: linear-gradient(transparent, rgb(0 0 0 / 78%)); color: white; font-weight: 700}
+.zanzibar-gallery, .zanzibar-related {margin-bottom: var(--campaign-gap)}
+.zanzibar-card-heading {display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px; margin-bottom: clamp(18px, 2.5vw, 32px)}
+.zanzibar-card-heading h2 {margin: 0}
+.zanzibar-destination-grid, .zanzibar-related-grid {display: grid; gap: clamp(12px, 1.6vw, 24px)}
+.zanzibar-destination-grid {grid-template-columns: repeat(4, minmax(0, 1fr))}
+.zanzibar-related-grid {grid-template-columns: repeat(3, minmax(0, 1fr))}
+.zanzibar-destination-grid figure, .zanzibar-related-card {overflow: hidden; margin: 0; border: 1px solid var(--line); border-radius: 18px; background: white}
+.zanzibar-card-photo {position: relative; aspect-ratio: 16 / 10; background: var(--cream)}
+.zanzibar-destination-grid figcaption, .zanzibar-related-card__body {display: grid; gap: 8px; padding: clamp(15px, 1.7vw, 26px)}
+.zanzibar-destination-grid small, .zanzibar-related-card small {color: #98450d; font-size: 13px; font-weight: 750}
+.zanzibar-destination-grid h3, .zanzibar-related-card h3 {margin: 0; font-size: clamp(20px, 1.9vw, 29px); line-height: 1.12}
+.zanzibar-destination-grid p {margin: 0; color: var(--muted)}
+.zanzibar-related-card {display: grid; grid-template-rows: auto 1fr; height: 100%}
+.zanzibar-related-card__body {grid-template-rows: auto 1fr auto}
+.zanzibar-related-card__footer {display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-top: 8px}
+.zanzibar-related-card:is(:hover, :focus-visible) h3 {text-decoration: underline; text-underline-offset: 4px}
 
 .zanzibar-guide {display: grid; grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr); align-items: center; gap: clamp(25px, 5vw, 84px)}
 .zanzibar-guide__photo {position: relative; min-height: 350px; overflow: hidden; border-radius: var(--campaign-radius); background: var(--cream)}
@@ -248,47 +300,73 @@ a.zanzibar-trust__item:hover strong {text-decoration: underline; text-underline-
   .zanzibar-header nav {display: none}
   .zanzibar-hero {gap: 24px; padding: 25px}
   .zanzibar-hero h1 {font-size: clamp(39px, 5.4vw, 56px)}
+  .zanzibar-destination-grid {grid-template-columns: repeat(2, minmax(0, 1fr))}
 }
 
 @media (max-width: 760px) {
+  :is(.zanzibar-frame, .zanzibar-landing) {--campaign-mobile-gutter: clamp(20px, 5.5vw, 32px)}
+  .zanzibar-frame,
+  .zanzibar-landing > :is(.trip-review-section, .faq-section),
+  .zanzibar-itinerary .trip-ref-itinerary {
+    width: auto;
+    margin-inline: var(--campaign-mobile-gutter);
+  }
   .zanzibar-landing {--campaign-gap: 65px; --campaign-radius: 20px}
-  .zanzibar-header {min-height: 66px; gap: 8px}
+  .zanzibar-header {min-height: 72px; gap: 8px}
   .zanzibar-header .brand {font-size: clamp(15px, 4vw, 18px); gap: 7px; white-space: nowrap}
   .zanzibar-header .brand img {width: 29px; height: 29px}
-  .zanzibar-header .button {min-height: 38px; padding: 6px 10px; font-size: 13px}
+  .zanzibar-header .button {min-height: 44px; padding: 6px 10px; font-size: 13px}
   .zanzibar-header .button__arrow {display: none}
   .zanzibar-hero {grid-template-columns: minmax(0, 1fr); gap: 0; min-height: 0; overflow: visible; padding: 0; background: none}
-  .zanzibar-hero__copy {position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: end; min-height: clamp(350px, 72vw, 440px); padding: 24px 17px; border-radius: var(--campaign-radius); overflow: hidden}
+  .zanzibar-hero__copy {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: end;
+    min-height: clamp(370px, 72vw, 440px);
+    padding: clamp(28px, 7vw, 46px) clamp(22px, 6vw, 38px);
+    border-radius: var(--campaign-radius);
+    overflow: hidden;
+  }
   .zanzibar-hero__scene {grid-area: 1 / 1 / 2 / 2; border-radius: var(--campaign-radius)}
   .zanzibar-hero__scene::after {background: linear-gradient(180deg, rgb(13 30 30 / 12%), rgb(11 25 24 / 65%) 38%, #111f1e 100%)}
-  .zanzibar-hero__copy .section-eyebrow {margin-bottom: 10px}
-  .zanzibar-hero h1 {font-size: clamp(36px, 9vw, 58px); margin-bottom: 12px}
-  .zanzibar-hero__copy > p {font-size: 17px; margin-bottom: 14px}
-  .zanzibar-hero__actions {margin-top: 14px; gap: 11px; font-size: 14px}
-  .zanzibar-hero__actions .button {min-height: 43px; padding-left: 11px; gap: 8px}
+  .zanzibar-hero__copy .section-eyebrow {margin-bottom: 12px}
+  .zanzibar-hero h1 {font-size: clamp(36px, 9vw, 58px); margin-bottom: 16px}
+  .zanzibar-hero__copy > p {font-size: 17px; margin-bottom: 18px}
+  .zanzibar-hero__actions {margin-top: 18px; gap: 12px; font-size: 14px}
+  .zanzibar-hero__actions .button {min-height: 44px; padding-left: 11px; gap: 8px}
   .zanzibar-hero__actions .button__arrow {width: 27px; height: 27px}
   .zanzibar-hero__actions .button__arrow img {width: 15px !important; height: 15px !important}
-  .zanzibar-quote {justify-self: stretch; max-width: none; margin-top: 12px; border: 1px solid var(--line); box-shadow: none}
-  .zanzibar-sticky {display: block; position: fixed; z-index: 41; bottom: max(17px, env(safe-area-inset-bottom)); left: 16px; max-width: calc(100% - 100px)}
+  .zanzibar-quote {
+    justify-self: stretch;
+    max-width: none;
+    margin-top: 16px;
+    padding: clamp(22px, 5.8vw, 32px);
+    border: 1px solid var(--line);
+    box-shadow: none;
+  }
+  .zanzibar-sticky {display: block; position: fixed; z-index: 41; bottom: max(17px, env(safe-area-inset-bottom)); left: var(--campaign-mobile-gutter); max-width: calc(100% - 100px)}
   .zanzibar-sticky .button {justify-content: space-between; min-height: 46px; padding: 5px 5px 5px 14px; box-shadow: 0 5px 20px #19130e28}
   .zanzibar-sticky .button__arrow {width: 34px; height: 34px}
-  .zanzibar-trust {grid-template-columns: minmax(0, 1fr); padding: 4px 14px}
-  .zanzibar-trust__item {justify-content: start; gap: 10px; min-height: 60px; padding-inline: 3px}
-  .zanzibar-trust__item + .zanzibar-trust__item {border-left: 0; border-top: 1px solid var(--line)}
-  .zanzibar-trust__item > img {width: 34px !important; height: 34px !important}
+  .zanzibar-trust {--trust-icon-size: 40px; grid-template-columns: minmax(0, 1fr); padding: 6px clamp(16px, 5vw, 26px)}
+  .zanzibar-trust__item {align-items: center; min-height: 66px; padding-inline: 0}
+  .zanzibar-trust__item + .zanzibar-trust__item {box-shadow: inset 0 1px var(--line)}
+  .zanzibar-trust__icon::before {width: 22px}
   .zanzibar-overview, .zanzibar-offer, .zanzibar-guide {grid-template-columns: minmax(0, 1fr); gap: 18px}
   .zanzibar-overview h2 {margin-bottom: 12px}
   .zanzibar-trip-facts > div {grid-template-columns: minmax(108px, .75fr) minmax(0, 1.25fr); gap: 9px}
   .zanzibar-itinerary .trip-route-map-canvas {height: 280px}
-  .zanzibar-offer {padding: 23px 16px}
-  .zanzibar-gallery > div {grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: 220px 135px; gap: 8px}
-  .zanzibar-gallery figure:first-child {grid-row: auto; grid-column: 1 / -1}
-  .zanzibar-gallery figcaption {font-size: 13px; padding-inline: 10px}
+  .zanzibar-offer {padding: 27px 22px}
+  .zanzibar-related-grid {grid-template-columns: repeat(2, minmax(0, 1fr))}
   .zanzibar-guide__photo {min-height: 0; aspect-ratio: 1.35}
   .zanzibar-guide__copy {padding: 0}
-  .zanzibar-landing > .faq-section {width: calc(100% - clamp(32px, 7vw, 132px))}
-  .zanzibar-final {padding: 29px 16px}
+  .zanzibar-final {padding: 32px 22px}
   .zanzibar-offer .button, .zanzibar-final .button {max-width: 100%; white-space: normal; padding-left: 12px; gap: 8px}
+}
+
+@media (max-width: 520px) {
+  .zanzibar-destination-grid, .zanzibar-related-grid {grid-template-columns: minmax(0, 1fr)}
 }
 
 @media (max-width: 480px) {
@@ -296,4 +374,10 @@ a.zanzibar-trust__item:hover strong {text-decoration: underline; text-underline-
   .zanzibar-prices dl {grid-template-columns: minmax(0, 1fr)}
   .zanzibar-prices dl > div {grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center}
   .zanzibar-prices dd {text-align: right}
+}
+
+@media (max-width: 360px) {
+  .zanzibar-header .brand {font-size: 14px; gap: 6px}
+  .zanzibar-header .brand img {width: 27px; height: 27px}
+  .zanzibar-header .button {padding-inline: 8px; font-size: 12px}
 }

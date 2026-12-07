@@ -17,7 +17,8 @@ const revealTargets = [
   ".trip-review-heading, .trip-review-section article, .related-trips > h2, .related-trips article",
   ".kili-trust article, .kili-routes > header, .kili-route-grid > article, .kili-choose__list > article, .kili-safety > *",
   ".faq-intro, .faq-list > details",
-  ".zanzibar-overview > *, .zanzibar-itinerary__intro, .zanzibar-itinerary details, .zanzibar-gallery figure, .zanzibar-guide > *, .zanzibar-final__content",
+  ".zanzibar-trust__item, .zanzibar-overview > *, .zanzibar-itinerary__intro, .zanzibar-itinerary details",
+  ".zanzibar-offer > *, .zanzibar-card-heading, .zanzibar-gallery figure, .zanzibar-guide > *, .zanzibar-related-card, .zanzibar-final__content",
 ].join(", ");
 
 export function ScrollReveals() {

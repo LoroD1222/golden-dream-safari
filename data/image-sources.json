@@ -27,5 +27,23 @@
       "height": 1920
     },
     "use": "Mobile homepage hero video and poster frame"
+  },
+  {
+    "file": "/images/accommodations/farm-of-dream-lodge-karatu.webp",
+    "source": "Farm of Dream Lodge gallery",
+    "sourceUrl": "https://farmofdreamslodge.com/gallery/",
+    "use": "Example Karatu stay on the Safari & Zanzibar itinerary"
+  },
+  {
+    "file": "/images/accommodations/tukaone-weavers-camp.webp",
+    "source": "Tukaone Camps accommodation gallery",
+    "sourceUrl": "https://tukaonecamps.com/accommodation-tukaone-weavers-camp/",
+    "use": "Example Central Serengeti stay on the Safari & Zanzibar itinerary"
+  },
+  {
+    "file": "/images/accommodations/nungwi-dreams-by-mantis.webp",
+    "source": "Nungwi Dreams by Mantis resort gallery",
+    "sourceUrl": "https://www.nungwidreams.com/destination",
+    "use": "Example Zanzibar stay on the Safari & Zanzibar itinerary"
   }
 ]

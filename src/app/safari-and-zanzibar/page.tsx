@@ -10,6 +10,7 @@ import {TripReviewSection} from "@/components/trip-review-section";
 import {WhatsAppWidget} from "@/components/whatsapp-widget";
 import {getPublicReviewRepository, getPublicSiteSettingsRepository} from "@/features/content/storage";
 import type {Accommodation, ItineraryDay, ItineraryRouteStop} from "@/features/itinerary/model";
+import {formatItineraryDuration, formatItineraryPrice} from "@/features/itinerary/presentation";
 import {getPublicItineraryRepository} from "@/features/itinerary/storage";
 import {getTripSupplement} from "@/features/itinerary/trip-supplements";
 import {safariZanzibarPackage} from "@/features/quote/model";
@@ -21,6 +22,9 @@ export const dynamic = "force-dynamic";
 
 // Envato, kzaravisual: Zanzibar Island, Tanzania, Africa (6f8c961c-bbe6-46a6-8366-050123346245).
 const coast = "/images/campaigns/zanzibar-island-aerial.webp";
+const beachHotelPhoto = "/images/accommodations/nungwi-dreams-by-mantis.webp";
+const zanzibarTripSlug = "7-days-zanzibar-nungwi-seawalk-holiday";
+const relatedTripSlugs = ["tarangire-serengeti-ngorongoro", "5-days-zanzibar-mnemba-beach-holiday", zanzibarTripSlug];
 const quoteLabel = "Get My Safari & Zanzibar Quote";
 
 export const metadata: Metadata = {
@@ -36,17 +40,19 @@ export const metadata: Metadata = {
 };
 
 const beachStay: Accommodation = {
-  name: "Beach hotel in Zanzibar",
+  name: "Nungwi Dreams by Mantis",
   category: "Other",
-  location: "Zanzibar",
-  description: "Your written quote will confirm the beach hotel, room type and nights based on your flight schedule and preferences.",
+  location: "Nungwi, Zanzibar",
+  description: "An example of your beach stay. Your written quote will confirm the hotel, room type and dates.",
+  image: beachHotelPhoto,
 };
 
 const arrivalStay: Accommodation = {
   name: "Zanzibar beach hotel or an overnight near Arusha",
   category: "Other",
-  location: "Subject to the evening flight schedule",
-  description: "If an evening flight works with the crater drive, you’ll check in on Zanzibar. Otherwise, your planner will adjust the overnight and island transfer.",
+  location: "Zanzibar or Arusha, depending on flights",
+  description: "Nungwi Dreams by Mantis is shown as an example for a Zanzibar arrival. If the evening flight timing doesn’t work, your planner will arrange a stay near Arusha.",
+  image: beachHotelPhoto,
 };
 
 const itinerary: ItineraryDay[] = [
@@ -59,8 +65,9 @@ const itinerary: ItineraryDay[] = [
       {id: "tarangire-game-drive", title: "Game drive in Tarangire", description: "Watch for elephants moving between the trees and the river. Your guide can pause for photographs and help you spot wildlife farther from the road."},
       {id: "karatu-evening", title: "Evening in Karatu", description: "Leave the park after your game drive and head into the cooler highlands to check in for the night."},
     ], accommodation: {
-      name: "Safari lodge near Karatu", category: "Other", location: "Karatu",
-      description: "An overnight in the highlands after the game drive. Your planner will confirm the lodge in your quote.",
+      name: "Farm of Dream Lodge", category: "Other", location: "Karatu",
+      description: "An example of a highland lodge for your first night. Your quote will confirm the property.",
+      image: "/images/accommodations/farm-of-dream-lodge-karatu.webp",
     },
   },
   {
@@ -72,8 +79,9 @@ const itinerary: ItineraryDay[] = [
       {id: "serengeti-afternoon-drive", title: "Afternoon on the plains", description: "Your guide will look for herds in the open grassland and scan rocky outcrops for big cats. The exact game-drive route follows the day’s sightings."},
       {id: "serengeti-camp", title: "Night in a tented camp", description: "Settle into camp in Central Serengeti after the drive and spend the evening inside the park."},
     ], accommodation: {
-      name: "Tented camp in Central Serengeti", category: "Other", location: "Central Serengeti",
-      description: "Your planner will suggest a tented camp suited to your travel dates and comfort preferences.",
+      name: "Tukaone Weavers Camp", category: "Other", location: "Central Serengeti",
+      description: "An example of a tented camp in the park. Your planner will confirm the camp for your dates.",
+      image: "/images/accommodations/tukaone-weavers-camp.webp",
     },
   },
   {
@@ -174,26 +182,25 @@ const highlights: {icon: FigmaIconName; label: string; detail: string}[] = [
   {icon: "detail-start", label: "Island stay", detail: "Zanzibar’s Indian Ocean coast"},
 ];
 
-const gallery = [
-  {src: "/images/itineraries/swt/zanzibar-indian-ocean-coastline.jpg", alt: "Aerial view of the Zanzibar coastline and a pier over turquoise waters", caption: "Indian Ocean, Zanzibar"},
-  {src: "/images/itineraries/swt/lion-pride-resting-serengeti.jpg", alt: "Lions resting on the Serengeti plains", caption: "Serengeti National Park"},
-  {src: "/images/itineraries/swt/zanzibar-stone-town7.jpg", alt: "Stone Town in Zanzibar", caption: "Stone Town, Zanzibar"},
+const destinations = [
+  {name: "Tarangire National Park", days: "Day 1", image: "/images/itineraries/envato/tarangire-elephant-landscape.webp", description: "Look for elephants among the baobabs on your first game drive."},
+  {name: "Central Serengeti", days: "Days 2–3", image: "/images/itineraries/swt/lion-pride-resting-serengeti.jpg", description: "Explore open plains and rocky outcrops, with a night under canvas."},
+  {name: "Ngorongoro Crater", days: "Days 3–4", image: "/images/itineraries/swt/ngorongoro-viewpoint.jpeg", description: "Stay in the highlands before descending into the crater for a game drive."},
+  {name: "Zanzibar", days: "Days 4–8", image: "/images/itineraries/swt/zanzibar-indian-ocean-coastline.jpg", description: "Spend time on the coast, with an optional visit to Stone Town."},
 ];
 
 export default async function SafariAndZanzibarPage() {
-  const [reviews, settings, zanzibarTrip] = await Promise.all([
+  const [reviews, settings, allTrips] = await Promise.all([
     getPublicReviewRepository().list(),
     getPublicSiteSettingsRepository().get(),
-    getPublicItineraryRepository().get("7-days-zanzibar-nungwi-seawalk-holiday"),
+    getPublicItineraryRepository().list(),
   ]);
   const published = reviews.filter(review => review.status === "published");
   const featured = published.filter(review => review.featuredOnTripPages);
   const guestReviews = (featured.length ? featured : published).slice(0, 3);
   const rating = settings.reviews;
-  const beachExample = zanzibarTrip?.status === "published" ? zanzibarTrip.days.find(day => day.accommodation?.location === "Nungwi")?.accommodation : undefined;
-  const days = itinerary.map(day => beachExample && day.accommodation === beachStay ? {
-    ...day, accommodation: {...beachStay, name: beachExample.name, location: beachExample.location},
-  } : day);
+  const publishedTrips = new Map(allTrips.filter(trip => trip.status === "published").map(trip => [trip.slug, trip]));
+  const relatedTrips = relatedTripSlugs.map(slug => publishedTrips.get(slug)).filter(trip => trip !== undefined);
 
   return <MarketingShell mainClassName="zanzibar-landing" header={
     <header className="zanzibar-header zanzibar-frame">
@@ -222,11 +229,17 @@ export default async function SafariAndZanzibarPage() {
 
     <section className="zanzibar-trust zanzibar-frame" aria-label="Why book with Golden Dream Safaris">
       <a href="#trip-reviews" className="zanzibar-trust__item">
-        <Image src="/images/figma/tripadvisor-highlight.png" width={42} height={42} alt=""/>
+        <span className="zanzibar-trust__icon zanzibar-trust__icon--reviews" aria-hidden="true"/>
         <span><strong>{rating.aggregateRating} on {rating.sourceName}</strong><small>{rating.aggregateCount} guest reviews</small></span>
       </a>
-      <div className="zanzibar-trust__item"><FigmaIcon name="value-local" width={34}/><span><strong>Locally owned in Tanzania</strong><small>Plan directly with our Arusha team</small></span></div>
-      <div className="zanzibar-trust__item"><FigmaIcon name="booking-plan" width={34}/><span><strong>A trip built around you</strong><small>Tailored route and written quote</small></span></div>
+      <div className="zanzibar-trust__item">
+        <span className="zanzibar-trust__icon zanzibar-trust__icon--local" aria-hidden="true"/>
+        <span><strong>Locally owned in Tanzania</strong><small>Plan directly with our Arusha team</small></span>
+      </div>
+      <div className="zanzibar-trust__item">
+        <span className="zanzibar-trust__icon zanzibar-trust__icon--route" aria-hidden="true"/>
+        <span><strong>A trip built around you</strong><small>Tailored route and written quote</small></span>
+      </div>
     </section>
 
     <section className="zanzibar-overview zanzibar-frame" aria-labelledby="campaign-overview">
@@ -254,7 +267,7 @@ export default async function SafariAndZanzibarPage() {
 
     <div className="zanzibar-itinerary">
       <InteractiveItinerary
-        days={days}
+        days={itinerary}
         routeStops={routeStops}
         staysByDay={{3: ngorongoroStays}}
         highlightedDay={7}
@@ -277,19 +290,32 @@ export default async function SafariAndZanzibarPage() {
         <ButtonLink href="#quote">{quoteLabel}</ButtonLink>
       </div>
       <div className="zanzibar-offer__details">
-        <h3>What your quote will cover</h3>
-        <ul>
-          {["Four-day private safari with your local guide", "Safari lodging and a Zanzibar beach hotel", "Domestic transfer and flight to Zanzibar, included in the estimate", "Your free Zanzibar day and any optional activities"].map(item => <li key={item}><FigmaIcon name="included-check" width={22}/>{item}</li>)}
-        </ul>
+        <div className="zanzibar-offer__photo">
+          <Image src="/images/itineraries/swt/zanzibar-safari-blue.jpg" alt="Boats on the water off Zanzibar" fill sizes="(max-width: 760px) 92vw, min(40vw, 620px)"/>
+        </div>
+        <div className="zanzibar-offer__inclusions">
+          <h3>What your quote will cover</h3>
+          <ul>
+            {["Four-day private safari with your local guide", "Safari lodging and a Zanzibar beach hotel", "Domestic transfer and flight to Zanzibar, included in the estimate", "Your free Zanzibar day and any optional activities"].map(item => <li key={item}><FigmaIcon name="included-check" width={22}/>{item}</li>)}
+          </ul>
+        </div>
       </div>
     </section>
 
-    <section className="zanzibar-gallery zanzibar-frame" aria-labelledby="campaign-gallery">
-      <SectionEyebrow>Along the route</SectionEyebrow>
-      <h2 id="campaign-gallery">From the plains to the coast</h2>
-      <div>{gallery.map((image, index) => <figure key={image.src}>
-        <Image src={image.src} alt={image.alt} fill sizes={index === 0 ? "(max-width: 760px) 95vw, min(51vw, 870px)" : "(max-width: 760px) 48vw, min(42vw, 725px)"}/>
-        <figcaption>{image.caption}</figcaption>
+    <section className="zanzibar-gallery zanzibar-frame" id="destinations" aria-labelledby="campaign-gallery">
+      <header className="zanzibar-card-heading">
+        <div><SectionEyebrow>Along the route</SectionEyebrow><h2 id="campaign-gallery">Places you’ll visit</h2></div>
+        <ButtonLink href="#itinerary-map" variant="outline">See the route map</ButtonLink>
+      </header>
+      <div className="zanzibar-destination-grid">{destinations.map(destination => <figure key={destination.name}>
+        <div className="zanzibar-card-photo">
+          <Image src={destination.image} alt="" fill sizes="(max-width: 520px) 92vw, (max-width: 1000px) 46vw, min(23vw, 392px)"/>
+        </div>
+        <figcaption>
+          <small>{destination.days}</small>
+          <h3>{destination.name}</h3>
+          <p>{destination.description}</p>
+        </figcaption>
       </figure>)}</div>
     </section>
 
@@ -306,6 +332,27 @@ export default async function SafariAndZanzibarPage() {
     <FaqSection compact items={questions} title="Before you book" intro="A few details about the trip and your free Zanzibar day."
       questionTitle="Talk to our local team" questionCopy="Victor can help with your route, dates and the island stay."
       questionAction={<CampaignWhatsApp className="button button--orange"/>}/>
+
+    {relatedTrips.length > 0 && <section className="zanzibar-related zanzibar-frame" id="related-trips" aria-labelledby="campaign-related">
+      <header className="zanzibar-card-heading">
+        <h2 id="campaign-related">Related trips</h2>
+        <ButtonLink href="/trips" variant="outline">Browse all trips</ButtonLink>
+      </header>
+      <div className="zanzibar-related-grid">{relatedTrips.map(trip => <article key={trip.slug}>
+        <Link className="zanzibar-related-card" href={`/trips/${trip.slug}`}>
+          <div className="zanzibar-card-photo">
+            <Image src={trip.heroImage || coast} alt="" fill sizes="(max-width: 520px) 92vw, (max-width: 760px) 46vw, min(31vw, 525px)"/>
+          </div>
+          <div className="zanzibar-related-card__body">
+            <small>{formatItineraryDuration(trip)}</small>
+            <h3>{trip.title}</h3>
+            <div className="zanzibar-related-card__footer">
+              <strong>{formatItineraryPrice(trip)}</strong><FigmaIcon name="arrow-card" width={18}/>
+            </div>
+          </div>
+        </Link>
+      </article>)}</div>
+    </section>}
 
     <section className="zanzibar-final zanzibar-frame" aria-labelledby="campaign-final">
       <Image src={coast} fill sizes={publicHeroImageSizes} alt=""/>
