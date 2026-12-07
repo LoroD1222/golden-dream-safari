@@ -70,9 +70,9 @@
 
 .zanzibar-hero__scene {position: absolute; inset: 0; z-index: -1; overflow: hidden; background: #172f30}
 .zanzibar-hero__scene img, .zanzibar-final > img {object-fit: cover}
-.zanzibar-hero__scene img {object-position: center 42%}
+.zanzibar-hero__scene img {object-position: center 20%}
 .zanzibar-hero__scene::after, .zanzibar-final::before {content: ""; position: absolute; inset: 0}
-.zanzibar-hero__scene::after {background: linear-gradient(90deg, rgb(8 20 20 / 96%), rgb(9 24 24 / 84%) 29%, rgb(10 25 25 / 35%) 65%, rgb(10 25 25 / 10%))}
+.zanzibar-hero__scene::after {background: linear-gradient(90deg, rgb(6 24 38 / 92%), rgb(6 24 38 / 84%) 30%, rgb(6 24 38 / 39%) 62%, rgb(6 24 38 / 8%))}
 .zanzibar-hero__copy {color: white}
 .zanzibar-hero .section-eyebrow, .zanzibar-final .section-eyebrow {color: #ffab65}
 .zanzibar-hero h1 {margin: 0 0 20px; font-size: clamp(46px, 5vw, 78px); line-height: 1.03; letter-spacing: -.045em}
@@ -383,7 +383,8 @@ a.zanzibar-trust__item:is(:hover, :focus-visible) strong {text-decoration: under
     overflow: hidden;
   }
   .zanzibar-hero__scene {grid-area: 1 / 1 / 2 / 2; border-radius: var(--campaign-radius)}
-  .zanzibar-hero__scene::after {background: linear-gradient(180deg, rgb(13 30 30 / 12%), rgb(11 25 24 / 65%) 38%, #111f1e 100%)}
+  .zanzibar-hero__scene img {object-position: 34% center}
+  .zanzibar-hero__scene::after {background: linear-gradient(180deg, rgb(8 23 37 / 44%), rgb(8 23 37 / 58%) 35%, rgb(8 23 37 / 92%))}
   .zanzibar-hero__copy .section-eyebrow {margin-bottom: 12px}
   .zanzibar-hero h1 {font-size: clamp(36px, 9vw, 58px); margin-bottom: 16px}
   .zanzibar-hero__copy > p {font-size: 17px; margin-bottom: 18px}

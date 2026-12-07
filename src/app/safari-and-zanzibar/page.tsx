@@ -19,6 +19,7 @@ import "./campaign.css";
 
 export const dynamic = "force-dynamic";
 
+const heroPhoto = "/images/campaigns/zanzibar-island-shoreline.webp";
 const relatedTripSlugs = [
   "tarangire-serengeti-ngorongoro",
   "5-days-zanzibar-mnemba-beach-holiday",
@@ -36,7 +37,7 @@ export const metadata: Metadata = {
     title: "8- and 10-Day Tanzania Safaris & Zanzibar Holidays",
     description: "Choose a private safari and Zanzibar beach holiday with a stay in Stone Town and an included Safari Blue excursion.",
     url: "/safari-and-zanzibar",
-    images: [{url: coast, alt: "Turquoise Indian Ocean off Zanzibar"}],
+    images: [{url: heroPhoto, alt: "Aerial view of a white-sand shoreline and turquoise water in Zanzibar"}],
   },
 };
 
@@ -83,7 +84,9 @@ export default async function SafariAndZanzibarPage({searchParams}: PageProps<"/
     </header>
   } whatsappWidget={<WhatsAppWidget prefill={campaignWhatsAppMessage(packageId)} trackClick/>}>
     <section className="zanzibar-hero zanzibar-frame" aria-labelledby="campaign-title">
-      <div className="zanzibar-hero__scene"><Image src={coast} fill preload sizes={publicHeroImageSizes} alt=""/></div>
+      <div className="zanzibar-hero__scene">
+        <Image src={heroPhoto} fill preload sizes="(max-width: 480px) 640px, (max-width: 1000px) 92vw, min(92vw, 1600px)" alt=""/>
+      </div>
       <div className="zanzibar-hero__copy">
         <SectionEyebrow>Private safari &amp; beach holiday</SectionEyebrow>
         <h1 id="campaign-title"><span>From the Serengeti </span><span>to Zanzibar.</span></h1>
