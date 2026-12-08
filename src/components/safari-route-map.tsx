@@ -10,11 +10,13 @@ export function SafariRouteMap({
   selectedIndex,
   onSelect,
   onExplore,
+  mode = "inline",
 }: {
   stops: SafariRouteStop[];
   selectedIndex: number;
   onSelect: (index: number) => void;
   onExplore: (index: number) => void;
+  mode?: "inline" | "preview" | "expanded";
 }) {
   const canvas = useRef<HTMLDivElement>(null);
   const map = useRef<LeafletMap | null>(null);
@@ -23,6 +25,8 @@ export function SafariRouteMap({
   const onSelectRef = useRef(onSelect);
   const onExploreRef = useRef(onExplore);
   const selectedIndexRef = useRef(selectedIndex);
+  const isPreview = mode === "preview";
+  const isExpanded = mode === "expanded";
 
   useEffect(() => {
     onSelectRef.current = onSelect;
@@ -40,10 +44,13 @@ export function SafariRouteMap({
       const coordinates = stops.map(stop => [stop.coordinates.lat, stop.coordinates.lng] as [number, number]);
       const instance = L.map(canvas.current, {
         attributionControl: true,
-        dragging: true,
+        dragging: !isPreview,
+        keyboard: !isPreview,
+        doubleClickZoom: !isPreview,
+        boxZoom: !isPreview,
         scrollWheelZoom: false,
-        touchZoom: true,
-        zoomControl: true,
+        touchZoom: !isPreview,
+        zoomControl: !isPreview,
       });
       map.current = instance;
 
@@ -66,9 +73,11 @@ export function SafariRouteMap({
           color: "#fff",
           fillColor: index === selectedIndexRef.current ? "#ef8a33" : "#141210",
           fillOpacity: 1,
+          interactive: !isPreview,
           radius: index === selectedIndexRef.current ? 13 : 10,
           weight: 3,
         }).addTo(instance);
+        if (isPreview) return marker;
         const popup = document.createElement("div");
         const title = document.createElement("strong");
         title.textContent = `${String(index + 1).padStart(2, "0")}. ${stop.name}`;
@@ -80,10 +89,10 @@ export function SafariRouteMap({
         action.addEventListener("click", () => onExploreRef.current(index));
         popup.append(title, description, action);
         marker.bindPopup(popup, {
-          autoPan: false,
-          closeButton: false,
-          maxWidth: 285,
-          minWidth: 245,
+          autoPan: isExpanded,
+          closeButton: isExpanded,
+          maxWidth: isExpanded ? 235 : 285,
+          minWidth: isExpanded ? 150 : 245,
           offset: [0, -4],
         });
         marker.on("click", () => onSelectRef.current(index));
@@ -91,8 +100,8 @@ export function SafariRouteMap({
       });
 
       const activeMarker = markers.current[selectedIndexRef.current];
-      activeMarker?.bringToFront().openPopup();
-      window.requestAnimationFrame(() => instance.invalidateSize());
+      activeMarker?.bringToFront();
+      if (mode === "inline") activeMarker?.openPopup();
     });
 
     return () => {
@@ -102,7 +111,7 @@ export function SafariRouteMap({
       markers.current = [];
       route.current = null;
     };
-  }, [stops]);
+  }, [isExpanded, isPreview, mode, stops]);
 
   useEffect(() => {
     const instance = map.current;
@@ -111,15 +120,18 @@ export function SafariRouteMap({
       marker.setStyle({fillColor: index === selectedIndex ? "#ef8a33" : "#141210"});
       marker.setRadius(index === selectedIndex ? 13 : 10);
     });
+    const activeMarker = markers.current[selectedIndex];
+    activeMarker?.bringToFront();
+    if (isPreview) return;
     const selected = stops[selectedIndex];
     instance.setView([selected.coordinates.lat, selected.coordinates.lng], Math.max(7, instance.getZoom()), {animate: false});
-    markers.current[selectedIndex]?.bringToFront().openPopup();
-  }, [selectedIndex, stops]);
+    activeMarker?.openPopup();
+  }, [isPreview, selectedIndex, stops]);
 
   return <div
     ref={canvas}
     className="route-map-canvas"
-    role="application"
-    aria-label="Interactive trip route map"
+    role={isPreview ? undefined : "application"}
+    aria-label={isPreview ? undefined : "Interactive trip route map"}
   />;
 }

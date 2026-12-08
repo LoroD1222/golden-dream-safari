@@ -151,6 +151,7 @@ export default async function SafariAndZanzibarPage({searchParams}: PageProps<"/
         days={days}
         routeStops={routeStops}
         dayPhotoFirst
+        expandRouteMap
         quoteHref="#quote"
         whatsappHref={settings.company.whatsapp}
         quoteCard={{

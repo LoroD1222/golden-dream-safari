@@ -54,7 +54,7 @@ const highlands: CampaignDay = {
   id: "campaign-ngorongoro-highlands", title: "Serengeti to Ngorongoro", driveTime: "Central Serengeti → Ngorongoro Conservation Area",
   summary: "Spend the morning on the Serengeti plains, then travel into the Ngorongoro highlands.",
   narrative: "Start with a morning game drive in the Serengeti and look for big cats and other wildlife across the plains. After lunch, leave the park and climb into the cooler Ngorongoro Conservation Area, where you’ll spend the night ahead of the crater drive.",
-  image: "/images/serengeti-giraffes-mobile.webp", imageAlt: "A giraffe among green bushes in the Serengeti",
+  image: "/images/itineraries/swt/serengeti-wildebeest-herd-with-calves.jpeg", imageAlt: "Wildebeest and their calves on the Serengeti plains",
   meals: safariMeals, activities: [],
   accommodation: {
     name: "Ngorongoro Wild Camp", category: "Other", location: "Ngorongoro Conservation Area",
@@ -66,7 +66,7 @@ const stoneTown: CampaignDay = {
   id: "campaign-crater-zanzibar", title: "Ngorongoro Crater and flight to Zanzibar", driveTime: "Ngorongoro Crater → Arusha → Stone Town",
   summary: "Explore Ngorongoro Crater before flying to Zanzibar for a night in Stone Town.",
   narrative: "Start early and descend into the crater for a game drive. Look for lions, elephants, buffaloes, hippos and black rhinos. After lunch, return to Arusha for your flight. A local representative will meet you at Zanzibar Airport and take you to Tembo House Hotel in historic Stone Town.",
-  image: "/images/itineraries/swt/ngorongoro-viewpoint.jpeg", imageAlt: "View across the Ngorongoro Crater from the rim",
+  image: "/images/itineraries/swt/ngorongoro-viewpoint.jpeg", imageAlt: "Safari guests at the viewpoint overlooking Ngorongoro Crater",
   meals: breakfastAndLunch, activities: [
     {id: "arusha-zanzibar-connection", title: "Arusha to Zanzibar flight", description: "The same-day flight after the crater drive depends on flight schedules. Your itinerary may be adjusted if needed."},
   ],

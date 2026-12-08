@@ -285,6 +285,8 @@ a.zanzibar-trust__item:is(:hover, :focus-visible) strong {text-decoration: under
 .zanzibar-itinerary .trip-ref-day-facts dd {margin: 0; font-size: 14px}
 .zanzibar-itinerary .trip-ref-day-copy {max-width: 78ch; margin: 0; padding: 0}
 .zanzibar-itinerary .trip-ref-day-experience figure {aspect-ratio: 16 / 9; max-height: 340px}
+.zanzibar-itinerary .trip-ref-day-experience [data-day-photo="campaign-crater-zanzibar"] {aspect-ratio: 8 / 5; max-height: 510px}
+.zanzibar-itinerary [data-day-photo="campaign-crater-zanzibar"] img {object-position: center 90%}
 
 .zanzibar-offer {
   display: grid;
