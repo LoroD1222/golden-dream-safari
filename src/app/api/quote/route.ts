@@ -1,7 +1,9 @@
 import {createHash} from "node:crypto";
-import {NextRequest, NextResponse} from "next/server";
+import {after, NextRequest, NextResponse} from "next/server";
 import {Resend} from "resend";
 import {z} from "zod";
+import {siteOrigin} from "@/data/site";
+import {sendMetaWebsiteLead} from "@/features/analytics/meta-lead";
 import {createItineraryAccessToken, itineraryAccessCookieName, itineraryAccessCookieOptions} from "@/features/itinerary/access";
 import {getItineraryDownloadConfig} from "@/features/itinerary/download-config";
 import {getPublicItineraryRepository} from "@/features/itinerary/storage";
@@ -191,11 +193,27 @@ export async function POST(request: NextRequest) {
   const html = `<div style="font-family:Arial,sans-serif;max-width:680px;margin:auto;color:#141210"><div style="background:#0b0907;color:white;padding:24px 28px;border-radius:18px 18px 0 0"><p style="color:#ef8a33;margin:0 0 8px">Golden Dream Safaris</p><h1 style="margin:0;font-size:28px">New quote request</h1></div><table style="width:100%;border-collapse:collapse;background:#faf9f7">${fields.map(([label, value]) => row(label, value)).join("")}</table><p style="padding:18px 24px;color:#6f675d">Submitted from the Golden Dream website quote form.</p></div>`;
   const text = [`New quote request from ${data.name}`, ...fields.slice(1).map(([label, value]) => `${label}: ${value || "-"}`)].join("\n");
   const subject = data.campaign ? `Safari + Zanzibar quote request from ${data.name}` : `Quote request from ${data.name}: ${data.trips.join(" + ")}`;
-  const result = await resend.emails.send({from, to: [to], replyTo: data.email, subject, html, text});
-  if (result.error || !result.data?.id) return NextResponse.json({message: "Your request couldn’t be sent. Please try again or contact Victor on WhatsApp."}, {status: 502});
-
   duplicates.set(fingerprint, now);
-  const response = NextResponse.json({success: true, message: "Your request was sent.", downloadAccess: Boolean(data.downloadIntent)});
+  const result = await resend.emails.send({from, to: [to], replyTo: data.email, subject, html, text}).catch(() => null);
+  if (!result || result.error || !result.data?.id) {
+    duplicates.delete(fingerprint);
+    return NextResponse.json({message: "Your request couldn’t be sent. Please try again or contact Victor on WhatsApp."}, {status: 502});
+  }
+
+  const leadEventId = !data.campaign && !data.downloadIntent ? `contact-quote:${result.data.id}` : undefined;
+  if (leadEventId) {
+    const lead = {
+      eventId: leadEventId,
+      eventTime: Math.floor(Date.now() / 1000),
+      sourceUrl: `${siteOrigin}/contact`,
+      email: data.email,
+      userAgent: request.headers.get("user-agent")?.slice(0, 1000),
+      fbc: request.cookies.get("_fbc")?.value.slice(0, 600),
+      fbp: request.cookies.get("_fbp")?.value.slice(0, 200),
+    };
+    after(() => sendMetaWebsiteLead(lead));
+  }
+  const response = NextResponse.json({success: true, message: "Your request was sent.", downloadAccess: Boolean(data.downloadIntent), leadEventId});
   if (data.downloadIntent && data.tripSlug) {
     response.cookies.set(itineraryAccessCookieName(data.tripSlug), createItineraryAccessToken(data.tripSlug, Date.now(), undefined, {
       arrival: data.arrival,

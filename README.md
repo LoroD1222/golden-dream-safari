@@ -64,6 +64,7 @@ Copy `.env.example` to `.env.local` and set only the values needed for the selec
 | `RESEND_FROM_EMAIL` | Optional verified sender override. Defaults to `Golden Dream Safaris <info@golden-dream-safaris.com>`. |
 | `RESEND_TO_EMAIL` | Optional recipient override. Defaults to `info@golden-dream-safaris.com`. |
 | `SAFARI_DIGITAL_INQUIRY_KEY` | Server-only form key for sending Safari & Zanzibar campaign inquiries to the Safari Digital portal. |
+| `META_SYSTEM_USER_TOKEN` | Optional server-only Conversions API token with access to the website Pixel's dataset. Used for successful Contact quote submissions. |
 | `ITINERARY_ADMIN_USER` | HTTP Basic Auth username for the editor and itinerary APIs. |
 | `ITINERARY_ADMIN_PASSWORD` | HTTP Basic Auth password for the editor and itinerary APIs. |
 
@@ -74,6 +75,8 @@ Keep the Resend and Safari Digital keys and admin credentials in server-only var
 `POST /api/quote` validates every payload on the server. `RESEND_API_KEY` is the only required email variable; sender and recipient default to the verified `info@golden-dream-safaris.com` address. Without an API key, the API intentionally returns `503` with a clear email/WhatsApp fallback and never pretends that a request was sent. Set sender or recipient overrides only when the replacement sender domain is verified in Resend.
 
 With `SAFARI_DIGITAL_INQUIRY_KEY` configured, Safari & Zanzibar campaign inquiries go to the portal. It handles client notifications and sends the Meta Lead event when the client’s dataset is configured. Other quote forms continue to use Resend.
+
+Successful Contact quotes send a browser `Lead` and, when `META_SYSTEM_USER_TOKEN` is configured in the website's Vercel project, a server `Lead` to the same dataset. Both use the same event ID so Meta can deduplicate them.
 
 ## Itinerary storage and editor
 

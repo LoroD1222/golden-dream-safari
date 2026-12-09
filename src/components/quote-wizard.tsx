@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {FormEvent, useEffect, useId, useMemo, useRef, useState} from "react";
 import {FigmaIcon} from "@/components/figma-icon";
+import {trackMetaEvent} from "@/components/meta-pixel";
 import type {TravelStyle} from "@/features/quote/model";
 
 const tripChoices = [
@@ -107,15 +108,19 @@ export function QuoteWizard({initialTrip, initialArrival, initialDeparture, init
     if (data.preferredContact === "WhatsApp" && !data.whatsapp.trim()) {setStatus("error"); setMessage("Add your WhatsApp number, or choose email as your reply method."); return;}
     if (data.arrival && data.departure && data.departure < data.arrival) {setStatus("error"); setMessage("Your departure date must be on or after your arrival date."); return;}
     setStatus("sending"); setMessage("");
+    let leadEventId: string | undefined;
     try {
       const response = await fetch("/api/quote", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(data)});
-      const payload = await response.json() as {message?: string};
-      if (!response.ok) throw new Error(payload.message || "Your request could not be sent.");
+      const payload = await response.json() as {success?: boolean; message?: string; leadEventId?: string};
+      if (!response.ok || payload.success !== true) throw new Error(payload.message || "Your request could not be sent.");
+      leadEventId = payload.leadEventId;
       setStatus("sent");
     } catch (error) {
       setStatus("error");
       setMessage(error instanceof Error ? error.message : "Your request could not be sent.");
+      return;
     }
+    if (leadEventId) trackMetaEvent("Lead", leadEventId);
   }
 
   if (status === "sent") return <div className="quote-sent" id="quote" role="status"><span aria-hidden><FigmaIcon name="quote-success" width={40}/></span><h2>Asante! Your request is on its way.</h2><p>Victor will look at your dates and reply with a proposal and a price. Want to talk sooner? Send him a message on WhatsApp.</p><a className="button button--dark" href="https://wa.me/255763571646">Message Victor on WhatsApp</a></div>;

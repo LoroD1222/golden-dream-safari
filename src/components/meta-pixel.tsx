@@ -3,12 +3,13 @@
 import {useEffect, useRef} from "react";
 import {usePathname} from "next/navigation";
 
-const pixelId = "1148297664779290";
+import {metaPixelId as pixelId} from "@/features/analytics/meta-pixel-id";
 
 type PixelCommand =
   | ["set", "autoConfig", false, string]
   | ["init", string]
   | ["trackSingle", string, "PageView" | "Lead"]
+  | ["trackSingle", string, "Lead", Record<string, never>, {eventID: string}]
   | ["trackSingleCustom", string, "WhatsAppClick"];
 
 type Pixel = {
@@ -48,9 +49,10 @@ function loadPixel() {
   return pixel;
 }
 
-export function trackMetaEvent(event: "PageView" | "Lead" | "WhatsAppClick") {
+export function trackMetaEvent(event: "PageView" | "Lead" | "WhatsAppClick", eventId?: string) {
   const pixel = loadPixel();
   if (event === "WhatsAppClick") pixel("trackSingleCustom", pixelId, event);
+  else if (event === "Lead" && eventId) pixel("trackSingle", pixelId, event, {}, {eventID: eventId});
   else pixel("trackSingle", pixelId, event);
 }
 
