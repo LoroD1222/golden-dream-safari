@@ -29,6 +29,7 @@ const tarangire: CampaignDay = {
   accommodation: {
     name: "Ngare Lodge", category: "Other", location: "Northern Tanzania",
     description: "Dinner and your first overnight stay after the Tarangire game drive.",
+    image: "/images/accommodations/ngare-lodge.webp",
   },
 };
 
@@ -59,6 +60,7 @@ const highlands: CampaignDay = {
   accommodation: {
     name: "Ngorongoro Wild Camp", category: "Other", location: "Ngorongoro Conservation Area",
     description: "An overnight in the highlands before your early start for the crater.",
+    image: "/images/accommodations/ngorongoro-wild-camp.webp",
   },
 };
 
