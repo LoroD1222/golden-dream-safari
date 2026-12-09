@@ -3,7 +3,7 @@
 import {useEffect, useRef} from "react";
 import {usePathname} from "next/navigation";
 
-const pixelId = "1169636945741168";
+const pixelId = "1148297664779290";
 
 type PixelCommand =
   | ["set", "autoConfig", false, string]
