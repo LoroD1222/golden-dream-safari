@@ -41,6 +41,24 @@ const trustReasons = [
   "Professional Safari & Mountain Guides",
 ];
 
+const aboutPhotos = [
+  {
+    src: "/images/itineraries/envato/tarangire-elephant-landscape.webp",
+    label: "Tarangire National Park",
+    alt: "An elephant beneath acacia trees in Tarangire National Park",
+  },
+  {
+    src: "/images/itineraries/swt/ngorongoro-crater-rhino-family-safari.jpg",
+    label: "Ngorongoro Crater",
+    alt: "Three rhinos in the grasslands of Ngorongoro Crater",
+  },
+  {
+    src: "/images/itineraries/swt/mara-river-crossing-wildebeest-serengeti-safari.jpg",
+    label: "Serengeti",
+    alt: "Wildebeest crossing the Mara River in the northern Serengeti",
+  },
+];
+
 const popularDefinitions = [
   {slug: "5-days-northern-tanzania-joining-safari", title: "5-Day Tanzania Group Joining Safari"},
   {slug: "8-days-lemosho-route", title: "8-Day Kilimanjaro Lemosho Route"},
@@ -119,7 +137,12 @@ export default async function HomePage() {
 
     <section className="home-trips section-shell section-pad"><div className="section-heading"><div><SectionEyebrow>Explore Tanzania your way</SectionEyebrow><h2>Extraordinary Places. Remarkable Experiences.</h2></div><p>Explore the Serengeti, climb Kilimanjaro or unwind on Zanzibar’s beaches. Discover Tanzania through expertly guided adventures, tailored to your interests.</p></div><div className="trip-bento">{tripTiles.map(tile => <Link className={`trip-tile ${tile.className}`} href={tile.href} key={tile.title}><Image src={tile.image} alt="" fill sizes="(max-width: 700px) 100vw, 50vw"/>{tile.duration && <span className="trip-tile__duration">{tile.duration}</span>}<span className="trip-tile__arrow"><FigmaIcon name="arrow-up-right" width={22}/></span><div><h3>{tile.title}</h3></div></Link>)}<Link className="trip-mix" href="/contact#quote"><Image src="/images/figma/30025a96-02fc-4c4d-8e81-e3149f6ce292.png" alt="Zebra on the plains" fill sizes="60vw"/><div><SectionEyebrow>Tailor-made Tanzania holidays</SectionEyebrow><h3>Create Your Adventure</h3><p>Combine wildlife, mountains, culture and beach escapes in a personalized journey designed around your interests, budget and travel dates.</p><span className="button button--orange">Create Your Adventure<span className="button__arrow"><FigmaIcon name="arrow-header" width={20}/></span></span></div></Link></div></section>
 
-    <section className="home-about"><div className="section-shell"><div className="home-about__statement"><SectionEyebrow>Why choose us</SectionEyebrow><h2>Your Tanzania Adventure, In Expert Hands</h2><p>From wildlife safaris to Kilimanjaro expeditions, we combine local expertise, exceptional service and genuine Tanzanian hospitality.</p><div className="home-about__reasons">{trustReasons.map(title => <article key={title}><FigmaIcon name="check" width={32}/><div><h3>{title}</h3></div></article>)}</div></div><div className="home-about__photos">{[["/images/figma/c831b544-2b93-4b2a-82f8-dbffbac229f0.png","Our guests"],["/images/figma/c709c3ab-d64a-4463-9049-a810508bb337.png","Ngorongoro Crater"],["/images/figma/6eaf5518-1f23-476a-9bd4-f7fc9b439d7e.png","Serengeti"]].map(([src,label]) => <figure key={label}><Image src={src} alt={label} fill quality={90} sizes="(max-width: 700px) calc(100vw - 56px), (max-width: 1100px) calc(50vw - 56px), 33vw"/><figcaption><FigmaIcon name="orange-dot" width={6}/>{label}</figcaption></figure>)}</div><div className="stat-grid">{[["60+","groups a year","Taken on safari every year.","stat-groups.svg"],[reviewSettings.aggregateRating,`on ${reviewSettings.sourceName}`,`From ${reviewSettings.aggregateCount} guest reviews.`,"stat-rating.svg"],["5","parks we visit","Serengeti, Ngorongoro, Tarangire, Manyara and Arusha.","stat-parks.svg"],["2","mountains","Kilimanjaro and Mount Meru.","stat-mountains.svg"]].map(([number,label,copy,icon]) => <div className="stat-card" key={label}><div className="stat-card__number"><i><Image src={`/icons/figma/${icon}`} alt="" width={24} height={24}/></i><strong>{number}</strong></div><h3>{label}</h3><p>{copy}</p></div>)}</div></div></section>
+    <section className="home-about"><div className="section-shell"><div className="home-about__statement"><SectionEyebrow>Why choose us</SectionEyebrow><h2>Your Tanzania Adventure, In Expert Hands</h2><p>From wildlife safaris to Kilimanjaro expeditions, we combine local expertise, exceptional service and genuine Tanzanian hospitality.</p><div className="home-about__reasons">{trustReasons.map(title => <article key={title}><FigmaIcon name="check" width={32}/><div><h3>{title}</h3></div></article>)}</div></div><div className="home-about__photos">
+      {aboutPhotos.map(({src, label, alt}) => <figure key={label}>
+        <Image src={src} alt={alt} fill quality={90} sizes="(max-width: 700px) calc(100vw - 56px), (max-width: 1100px) calc(50vw - 56px), 33vw"/>
+        <figcaption><FigmaIcon name="orange-dot" width={6}/>{label}</figcaption>
+      </figure>)}
+    </div><div className="stat-grid">{[["60+","groups a year","Taken on safari every year.","stat-groups.svg"],[reviewSettings.aggregateRating,`on ${reviewSettings.sourceName}`,`From ${reviewSettings.aggregateCount} guest reviews.`,"stat-rating.svg"],["5","parks we visit","Serengeti, Ngorongoro, Tarangire, Manyara and Arusha.","stat-parks.svg"],["2","mountains","Kilimanjaro and Mount Meru.","stat-mountains.svg"]].map(([number,label,copy,icon]) => <div className="stat-card" key={label}><div className="stat-card__number"><i><Image src={`/icons/figma/${icon}`} alt="" width={24} height={24}/></i><strong>{number}</strong></div><h3>{label}</h3><p>{copy}</p></div>)}</div></div></section>
 
     <section className="popular-safaris section-shell section-pad">
       <div className="center-heading"><SectionEyebrow>Popular adventures</SectionEyebrow><h2>Our Most Popular Tanzania Adventures</h2><p>Discover our handpicked Tanzania safaris and Kilimanjaro expeditions, combining extraordinary wildlife, breathtaking landscapes and exceptional local guiding.</p></div>
