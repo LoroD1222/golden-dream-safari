@@ -8100,7 +8100,7 @@
       "Materuni Village",
       "Materuni Waterfall"
     ],
-    "startingPrice": 95,
+    "startingPrice": 110,
     "currency": "USD",
     "status": "published",
     "days": [
@@ -8176,13 +8176,13 @@
     "priceTiers": [
       {
         "name": "From Moshi",
-        "price": "$95",
+        "price": "$110",
         "suffix": "/pp",
         "description": "Private day trip from the most practical starting point."
       },
       {
         "name": "From Arusha",
-        "price": "$110",
+        "price": "$185",
         "suffix": "/pp",
         "description": "Private day trip with the longer transfer from Arusha."
       }

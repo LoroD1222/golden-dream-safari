@@ -112,7 +112,7 @@ const trips = [
     summary: "Walk through the green Kilimanjaro foothills to Materuni Waterfall, then learn how a local Chagga family grows, roasts and prepares coffee.",
     routeFamily: "Materuni Village · Kilimanjaro foothills",
     destinations: ["Materuni Village", "Materuni Waterfall"],
-    startingPrice: 95,
+    startingPrice: 110,
     heroImage: "/images/figma/11ffad81-69bd-4121-89c9-46d4c84274a3.png",
     galleryImages: [
       {src: "/images/figma/11ffad81-69bd-4121-89c9-46d4c84274a3.png", alt: "Materuni Waterfall in the green Kilimanjaro foothills"},
@@ -135,8 +135,8 @@ const trips = [
       ["Return to your hotel", "Drive back to Moshi or Arusha in the afternoon, with timing adjusted to your hotel and onward plans."],
     ],
     priceTiers: [
-      {name: "From Moshi", price: "$95", suffix: "/pp", description: "Private day trip from the most practical starting point."},
-      {name: "From Arusha", price: "$110", suffix: "/pp", description: "Private day trip with the longer transfer from Arusha."},
+      {name: "From Moshi", price: "$110", suffix: "/pp", description: "Private day trip from the most practical starting point."},
+      {name: "From Arusha", price: "$185", suffix: "/pp", description: "Private day trip with the longer transfer from Arusha."},
     ],
     practicalInformation: ["Wear hiking shoes with good grip; the waterfall trail can be muddy and slippery after rain.", "Bring a light rain layer, sun protection and a small day bag.", "Spare socks or a light change of clothes can be useful."],
     faqs: [
