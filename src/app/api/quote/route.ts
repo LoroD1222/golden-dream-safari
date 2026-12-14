@@ -184,7 +184,8 @@ export async function POST(request: NextRequest) {
 
   const apiKey = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM_EMAIL?.trim() || `Golden Dream Safaris <${RESEND_DELIVERY_EMAIL}>`;
-  const to = process.env.RESEND_TO_EMAIL?.trim() || RESEND_DELIVERY_EMAIL;
+  const recipients = process.env.RESEND_TO_EMAIL?.split(",").map(email => email.trim()).filter(Boolean);
+  const to = recipients?.length ? recipients : [RESEND_DELIVERY_EMAIL];
   if (!apiKey) return NextResponse.json({message: "Email delivery is not configured yet. Please use WhatsApp or email us directly."}, {status: 503});
 
   const resend = new Resend(apiKey);
@@ -214,7 +215,7 @@ export async function POST(request: NextRequest) {
   const text = [`New quote request from ${data.name}`, ...fields.slice(1).map(([label, value]) => `${label}: ${value || "-"}`)].join("\n");
   const subject = data.campaign ? `Safari + Zanzibar quote request from ${data.name}` : `Quote request from ${data.name}: ${data.trips.join(" + ")}`;
   duplicates.set(fingerprint, now);
-  const result = await resend.emails.send({from, to: [to], replyTo: data.email, subject, html, text}).catch(() => null);
+  const result = await resend.emails.send({from, to, replyTo: data.email, subject, html, text}).catch(() => null);
   if (!result || result.error || !result.data?.id) {
     duplicates.delete(fingerprint);
     return NextResponse.json({message: "Your request couldn’t be sent. Please try again or contact Victor on WhatsApp."}, {status: 502});
