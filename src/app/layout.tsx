@@ -4,6 +4,7 @@ import "./home-revision.css";
 import "./trip-reference.css";
 import "./public-layout.css";
 import "./kilimanjaro.css";
+import { Analytics } from "@vercel/analytics/next";
 import type {Metadata, Viewport} from "next";
 import {siteOrigin} from "@/data/site";
 
@@ -19,5 +20,5 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
-  return <html lang="en" data-scroll-behavior="smooth"><body>{children}</body></html>;
+  return <html lang="en" data-scroll-behavior="smooth"><body>{children}<Analytics /></body></html>;
 }
