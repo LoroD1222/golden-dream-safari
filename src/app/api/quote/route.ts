@@ -1,8 +1,10 @@
 import {createHash} from "node:crypto";
+import {isIP} from "node:net";
 import {after, NextRequest, NextResponse} from "next/server";
 import {Resend} from "resend";
 import {z} from "zod";
 import {siteOrigin} from "@/data/site";
+import {formatMetaClickCookie, metaClickCookieName, readMetaClickCookie, readMetaClickId} from "@/features/analytics/meta-click";
 import {sendMetaWebsiteLead} from "@/features/analytics/meta-lead";
 import {createItineraryAccessToken, itineraryAccessCookieName, itineraryAccessCookieOptions} from "@/features/itinerary/access";
 import {getItineraryDownloadConfig} from "@/features/itinerary/download-config";
@@ -32,6 +34,7 @@ const quoteSchema = z.object({
   message: z.string().trim().max(3000),
   consent: z.literal(true),
   website: z.string().max(0),
+  fbclid: z.string().optional(),
   tripSlug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120).optional(),
   downloadIntent: z.boolean().optional(),
   campaign: z.object({
@@ -90,9 +93,23 @@ function row(label: string, value: string) {
 type Quote = z.infer<typeof quoteSchema>;
 type CampaignQuote = Quote & {campaign: NonNullable<Quote["campaign"]>};
 
-async function deliverCampaignInquiry(key: string, data: CampaignQuote, request: NextRequest) {
+function quoteMetaAttribution(request: NextRequest, quote: Quote, observedAt: number) {
+  const fbclid = readMetaClickId(quote.campaign?.attribution.fbclid ?? quote.fbclid);
+  const clickCookie = readMetaClickCookie(request.cookies.get(metaClickCookieName)?.value);
+  const forwardedFor = request.headers.get("x-vercel-forwarded-for") ?? request.headers.get("x-forwarded-for");
+  const ip = forwardedFor?.split(",", 1)[0]?.trim();
+  return {
+    fbclid,
+    fbc: clickCookie ?? (fbclid ? formatMetaClickCookie(fbclid, observedAt) : undefined),
+    fbp: request.cookies.get("_fbp")?.value.slice(0, 200),
+    clientIp: ip && isIP(ip) ? ip : undefined,
+    userAgent: request.headers.get("user-agent")?.slice(0, 1000),
+  };
+}
+
+async function deliverCampaignInquiry(key: string, data: CampaignQuote, meta: ReturnType<typeof quoteMetaAttribution>) {
   const {packageId, attribution} = data.campaign;
-  const {utm_source, utm_medium, utm_campaign, fbclid} = attribution;
+  const {utm_source, utm_medium, utm_campaign} = attribution;
   const interestedIn = packageId
     ? safariZanzibarPackages[packageId].title
     : `${safariZanzibarPackages["8-day"].title} (one free day in Zanzibar)`;
@@ -114,9 +131,11 @@ async function deliverCampaignInquiry(key: string, data: CampaignQuote, request:
         utm_source,
         utm_medium,
         utm_campaign,
-        fbclid,
-        fbc: request.cookies.get("_fbc")?.value.slice(0, 600),
-        fbp: request.cookies.get("_fbp")?.value.slice(0, 200),
+        fbclid: meta.fbclid,
+        fbc: meta.fbc,
+        fbp: meta.fbp,
+        client_ip_address: meta.clientIp,
+        client_user_agent: meta.userAgent,
       }),
     });
     const result = await response.json().catch(() => null);
@@ -153,9 +172,10 @@ export async function POST(request: NextRequest) {
   if (duplicateAt && now - duplicateAt < DUPLICATE_WINDOW) return NextResponse.json({message: "This request was already sent recently."}, {status: 409});
 
   const portalKey = process.env.SAFARI_DIGITAL_INQUIRY_KEY?.trim();
+  const meta = quoteMetaAttribution(request, data, now);
   if (data.campaign && !data.downloadIntent && portalKey) {
     duplicates.set(fingerprint, now);
-    if (await deliverCampaignInquiry(portalKey, {...data, campaign: data.campaign}, request)) {
+    if (await deliverCampaignInquiry(portalKey, {...data, campaign: data.campaign}, meta)) {
       return NextResponse.json({success: true, message: "Your request was sent.", downloadAccess: false, delivery: "portal"});
     }
     duplicates.delete(fingerprint);
@@ -200,16 +220,17 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({message: "Your request couldn’t be sent. Please try again or contact Victor on WhatsApp."}, {status: 502});
   }
 
-  const leadEventId = !data.campaign && !data.downloadIntent ? `contact-quote:${result.data.id}` : undefined;
+  const leadEventId = data.downloadIntent ? undefined : `${data.campaign ? "campaign" : "contact"}-quote:${result.data.id}`;
   if (leadEventId) {
     const lead = {
       eventId: leadEventId,
       eventTime: Math.floor(Date.now() / 1000),
-      sourceUrl: `${siteOrigin}/contact`,
+      sourceUrl: `${siteOrigin}${data.campaign ? "/safari-and-zanzibar" : "/contact"}`,
       email: data.email,
-      userAgent: request.headers.get("user-agent")?.slice(0, 1000),
-      fbc: request.cookies.get("_fbc")?.value.slice(0, 600),
-      fbp: request.cookies.get("_fbp")?.value.slice(0, 200),
+      userAgent: meta.userAgent,
+      clientIp: meta.clientIp,
+      fbc: meta.fbc,
+      fbp: meta.fbp,
     };
     after(() => sendMetaWebsiteLead(lead));
   }

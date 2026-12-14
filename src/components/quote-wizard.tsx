@@ -5,6 +5,7 @@ import Link from "next/link";
 import {FormEvent, useEffect, useId, useMemo, useRef, useState} from "react";
 import {FigmaIcon} from "@/components/figma-icon";
 import {trackMetaEvent} from "@/components/meta-pixel";
+import {readMetaClickId} from "@/features/analytics/meta-click";
 import type {TravelStyle} from "@/features/quote/model";
 
 const tripChoices = [
@@ -110,7 +111,8 @@ export function QuoteWizard({initialTrip, initialArrival, initialDeparture, init
     setStatus("sending"); setMessage("");
     let leadEventId: string | undefined;
     try {
-      const response = await fetch("/api/quote", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify(data)});
+      const fbclid = readMetaClickId(new URLSearchParams(window.location.search).get("fbclid"));
+      const response = await fetch("/api/quote", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({...data, fbclid})});
       const payload = await response.json() as {success?: boolean; message?: string; leadEventId?: string};
       if (!response.ok || payload.success !== true) throw new Error(payload.message || "Your request could not be sent.");
       leadEventId = payload.leadEventId;

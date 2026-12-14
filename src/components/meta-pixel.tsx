@@ -8,7 +8,7 @@ import {metaPixelId as pixelId} from "@/features/analytics/meta-pixel-id";
 type PixelCommand =
   | ["set", "autoConfig", false, string]
   | ["init", string]
-  | ["trackSingle", string, "PageView" | "Lead"]
+  | ["trackSingle", string, "PageView"]
   | ["trackSingle", string, "Lead", Record<string, never>, {eventID: string}]
   | ["trackSingleCustom", string, "WhatsAppClick"];
 
@@ -49,10 +49,10 @@ function loadPixel() {
   return pixel;
 }
 
-export function trackMetaEvent(event: "PageView" | "Lead" | "WhatsAppClick", eventId?: string) {
+export function trackMetaEvent(...[event, eventId]: ["Lead", string] | ["PageView" | "WhatsAppClick"]) {
   const pixel = loadPixel();
   if (event === "WhatsAppClick") pixel("trackSingleCustom", pixelId, event);
-  else if (event === "Lead" && eventId) pixel("trackSingle", pixelId, event, {}, {eventID: eventId});
+  else if (event === "Lead") pixel("trackSingle", pixelId, event, {}, {eventID: eventId});
   else pixel("trackSingle", pixelId, event);
 }
 

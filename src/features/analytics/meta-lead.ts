@@ -9,6 +9,7 @@ type WebsiteLead = {
   sourceUrl: string;
   email: string;
   userAgent?: string;
+  clientIp?: string;
   fbc?: string;
   fbp?: string;
 };
@@ -34,6 +35,7 @@ export async function sendMetaWebsiteLead(lead: WebsiteLead) {
         event_source_url: lead.sourceUrl,
         user_data: {
           em: [createHash("sha256").update(lead.email.trim().toLowerCase()).digest("hex")],
+          client_ip_address: lead.clientIp,
           client_user_agent: lead.userAgent,
           fbc: lead.fbc,
           fbp: lead.fbp,

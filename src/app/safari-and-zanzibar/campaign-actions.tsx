@@ -86,7 +86,7 @@ export function CampaignQuoteForm({packageId}: {packageId: SafariZanzibarPackage
     const form = new FormData(event.currentTarget);
     const attribution = getCampaignAttribution();
     const whatsapp = String(form.get("whatsapp") || "").trim();
-    let portalDelivered = false;
+    let leadEventId: string | undefined;
 
     try {
       const response = await fetch("/api/quote", {
@@ -120,7 +120,7 @@ export function CampaignQuoteForm({packageId}: {packageId: SafariZanzibarPackage
         setStatus("ready");
         return;
       }
-      portalDelivered = data.delivery === "portal";
+      leadEventId = data.leadEventId;
     } catch {
       setError("We couldn’t send your request. Please try again or contact Victor on WhatsApp.");
       setStatus("ready");
@@ -129,7 +129,7 @@ export function CampaignQuoteForm({packageId}: {packageId: SafariZanzibarPackage
       submitting.current = false;
     }
     setStatus("sent");
-    if (!portalDelivered) trackMetaEvent("Lead");
+    if (leadEventId) trackMetaEvent("Lead", leadEventId);
   }
 
   return <>
