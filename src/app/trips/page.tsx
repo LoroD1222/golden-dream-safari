@@ -11,7 +11,8 @@ export const dynamic = "force-dynamic";
 
 export async function generateMetadata({searchParams}: {searchParams: Promise<SafariSearch>}): Promise<Metadata> {
   const query = await searchParams;
-  const filtered = Object.keys(readSafariFilters(query)).length > 0 || (typeof query.category === "string" && getSafariCategory(query.category));
+  const filtered = Object.keys(readSafariFilters(query)).length > 0 || (typeof query.category === "string" &&
+    (getSafariCategory(query.category) || Object.hasOwn(categoryLabels, query.category)));
   return {
     title: directoryTitle,
     description: directoryDescription,

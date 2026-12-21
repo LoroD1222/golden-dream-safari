@@ -147,4 +147,4 @@ export const commonFaqs = [
   {question: "Is Golden Dream Safaris a local Tanzanian tour operator?", answer: "Yes. Golden Dream Safaris is a locally owned tour operator based in Arusha, Tanzania, founded by professionally trained wildlife guide Victor Costa."},
 ];
 
-export const siteOrigin = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/+$/, "");
+export const siteOrigin = (process.env.NEXT_PUBLIC_SITE_URL || "https://www.golden-dream-safaris.com").replace(/\/+$/, "");

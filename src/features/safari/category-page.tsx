@@ -100,7 +100,7 @@ export async function SafariCategoryPage({slug, searchParams, preview = false}: 
     {Boolean(category.relatedSlugs?.length || category.links?.length) && <section className="section-shell safari-category__content">
       <h2>Keep exploring</h2>
       <ul>{categories.filter(item => category.relatedSlugs?.includes(item.slug)).map(item => <li key={item.slug}><Link href={`${prefix}/${item.slug}`} prefetch={preview ? false : undefined}>{item.title}</Link></li>)}
-        {(category.links ?? []).filter(link => internalPath(link.href)).map(link => <li key={link.href}><Link href={link.href}>{link.label}</Link></li>)}</ul>
+        {(category.links ?? []).filter(link => internalPath(link.href)).map(link => <li key={link.href}><Link href={preview && link.href === "/trips" ? allTripsHref : link.href} prefetch={preview ? false : undefined}>{link.label}</Link></li>)}</ul>
     </section>}
   </MarketingShell>;
 }

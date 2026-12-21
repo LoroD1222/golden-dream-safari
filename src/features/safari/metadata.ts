@@ -9,7 +9,7 @@ export function websiteMetadata(
   const name = seo?.title || title;
   const summary = seo?.description || description;
   const socialImage = seo?.socialImage?.src ? seo.socialImage : image;
-  const absoluteTitle = name.endsWith(" | Golden Dream Safaris") ? {absolute: name} : name;
+  const pageTitle = seo?.title ? {absolute: seo.title} : title;
   let canonical = path;
   if (seo?.canonical) {
     try {
@@ -17,7 +17,7 @@ export function websiteMetadata(
     } catch { /* Use the canonical route for malformed overrides. */ }
   }
   return {
-    title: absoluteTitle,
+    title: pageTitle,
     description: summary,
     alternates: {canonical},
     robots: preview || seo?.index === false ? {index: false, follow: false} : undefined,

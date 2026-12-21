@@ -16,6 +16,7 @@ import {FigmaIcon, RatingStars} from "@/components/figma-icon";
 import {InteractiveItinerary} from "@/components/interactive-itinerary";
 import {TripOverviewGallery} from "@/components/trip-overview-gallery";
 import {TripReviewSection} from "@/components/trip-review-section";
+import {TripSectionNav} from "@/components/trip-section-nav";
 import {WhatsAppIcon} from "@/components/whatsapp-icon";
 import {ItineraryDownloadControl} from "@/components/itinerary-download";
 import {getItineraryDownloadConfig} from "@/features/itinerary/download-config";
@@ -52,6 +53,9 @@ export async function WebsiteTripPage({slug, preview = false}: {slug: string; pr
   const category = getSafariCategory(itinerary.catalog?.category || "");
   const quoteHref = preview ? "#price" : `/contact?trip=${itinerary.slug}#quote`;
   const quoteLabel = itinerary.catalog?.cta || "Get a free quote";
+  const ratesProposed = itinerary.catalog?.ratesProposed === true;
+  const startingPrice = ratesProposed && !preview ? undefined : itinerary.startingPrice;
+  const hasStartingPrice = typeof startingPrice === "number";
   const isMountainTrek = itinerary.tripType === "Kilimanjaro trek" || itinerary.tripType === "Mount Meru trek";
   const isMountMeru = itinerary.tripType === "Mount Meru trek";
   const isDayTrip = itinerary.tripType === "Day trip";
@@ -68,18 +72,36 @@ export async function WebsiteTripPage({slug, preview = false}: {slug: string; pr
   const relatedSlugs = itinerary.relatedTripSlugs || [];
   const relatedCandidates = itineraryItems.filter(item => (preview || item.status === "published") && item.slug !== itinerary.slug && item.tripType === itinerary.tripType);
   const relatedItineraries = [...relatedSlugs.map(slug => relatedCandidates.find(item => item.slug === slug)).filter((item): item is NonNullable<typeof item> => Boolean(item)), ...relatedCandidates.filter(item => !relatedSlugs.includes(item.slug))].slice(0, 3);
-  const relatedTrips = relatedItineraries.map(item => ({slug: item.slug, title: item.title, image: item.heroImage || "/images/figma/0c4e4185-aa73-4852-8df9-372bce86de7b.png", duration: formatItineraryDuration(item), price: formatItineraryPrice(item, {prefix: "from", unavailable: "Price on request"})}));
+  const relatedTrips = relatedItineraries.map(item => ({
+    slug: item.slug, title: item.title,
+    image: item.heroImage || "/images/figma/0c4e4185-aa73-4852-8df9-372bce86de7b.png",
+    duration: formatItineraryDuration(item),
+    price: item.catalog?.ratesProposed ? "Price on request" : formatItineraryPrice(item, {prefix: "from", unavailable: "Price on request"}),
+  }));
   const factItems: Array<["detail-duration" | "detail-start" | "detail-parks" | "detail-group" | "detail-best", string, string]> = isMountainTrek
     ? [["detail-duration", "Mountain days", `${itinerary.durationDays} days`], ["detail-start", "Starts & ends", isMountMeru ? "Arusha or Moshi" : "Moshi"], ["detail-parks", "Route", itinerary.routeFamily || itinerary.destinations[0] || (isMountMeru ? "Mount Meru" : "Mount Kilimanjaro")], ["detail-group", "Accommodation", itinerary.travelStyle?.includes("hut") ? "Mountain huts" : "Mountain camping"], ["detail-best", "Highest point", isMountMeru ? "Socialist Peak · 4,566 m" : "Uhuru Peak · 5,895 m"]]
     : isDayTrip
       ? [["detail-duration", "Duration", "Full day"], ["detail-start", "Pickup", "Moshi or Arusha"], ["detail-parks", "Experience", itinerary.routeFamily || itinerary.destinations.join(" · ")], ["detail-group", "Travel style", "Private day trip"], ["detail-best", "Meals", "Lunch included"]]
       : [["detail-duration", "Duration", formatItineraryDuration(itinerary)], ["detail-start", "Starts & ends", itinerary.catalog?.start && itinerary.catalog.finish ? `${itinerary.catalog.start} → ${itinerary.catalog.finish}` : tripDefaults.startEnd], ["detail-parks", "Parks", itinerary.destinations.map(value => value.replace(" National Park", "").replace(" Crater", "")).join(" · ")], ["detail-group", "Travel style", itinerary.catalog ? itinerary.travelStyle || tripDefaults.groupStyle : tripDefaults.groupStyle], ["detail-best", "Best for", tripDefaults.bestFor]];
-  const touristTrip = {"@context": "https://schema.org", "@type": "TouristTrip", name: itinerary.title, description: itinerary.summary, touristType: isMountMeru ? "Mount Meru trekkers" : isMountainTrek ? "Kilimanjaro climbers" : isDayTrip ? "Private day-trip travellers" : "Safari travellers", itinerary: itinerary.destinations.join(", "), provider: {"@type": "TravelAgency", name: "Golden Dream Safaris", url: siteOrigin}, offers: !itinerary.catalog?.ratesProposed && itinerary.startingPrice ? {"@type": "Offer", price: itinerary.startingPrice, priceCurrency: itinerary.currency, url: `${siteOrigin}/contact?trip=${itinerary.slug}#quote`} : undefined};
+  const touristTrip = {
+    "@context": "https://schema.org", "@type": "TouristTrip", name: itinerary.title, description: itinerary.summary,
+    touristType: isMountMeru ? "Mount Meru trekkers" : isMountainTrek ? "Kilimanjaro climbers" : isDayTrip ? "Private day-trip travellers" : "Safari travellers",
+    itinerary: itinerary.destinations.length ? {
+      "@type": "ItemList",
+      itemListElement: itinerary.destinations.map((name, index) => ({
+        "@type": "ListItem", position: index + 1, item: {"@type": "Place", name},
+      })),
+    } : undefined,
+    provider: {"@type": "TravelAgency", name: "Golden Dream Safaris", url: siteOrigin},
+    offers: !ratesProposed && hasStartingPrice ? {
+      "@type": "Offer", price: startingPrice, priceCurrency: itinerary.currency, url: `${siteOrigin}/contact?trip=${itinerary.slug}#quote`,
+    } : undefined,
+  };
   const breadcrumb = {"@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [{"@type": "ListItem", position: 1, name: "Home", item: siteOrigin}, {"@type": "ListItem", position: 2, name: "Trips", item: `${siteOrigin}/trips`}, {"@type": "ListItem", position: 3, name: itinerary.title, item: `${siteOrigin}/trips/${itinerary.slug}`}]};
   return <MarketingShell preview={preview}><StructuredData data={[touristTrip, breadcrumb]}/>
-    <section className="trip-detail-hero section-shell"><Image src={itinerary.heroImage || "/images/figma/9ee0aacc-baa1-43b0-90d6-54526abb5973.png"} alt={heroAlt} fill loading="eager" quality={90} sizes={publicHeroImageSizes}/><div className="trip-detail-hero__shade"/><div className="trip-detail-hero__content"><div className="trip-detail-hero__copy"><p><Link href={preview ? "/preview" : "/"}>Home</Link>&nbsp; / &nbsp;{category ? <Link href={`${pathPrefix}/${category.slug}`}>{category.title}</Link> : isMountMeru ? "Mount Meru" : isMountainTrek ? "Kilimanjaro" : isDayTrip ? "Day trips" : "Safaris"}&nbsp; / &nbsp;{isDayTrip ? "Full-day trip" : `${itinerary.durationDays}-day ${isMountainTrek ? "climb" : "safari"}`}</p><SectionEyebrow>{isDayTrip ? `Full day · ${itinerary.routeFamily || "Private experience"}` : `${itinerary.durationDays} days · ${isMountainTrek ? itinerary.routeFamily || "Mountain trek" : `${itinerary.durationDays - 1} ${itinerary.durationDays - 1 === 1 ? "night" : "nights"} · ${itinerary.catalog ? itinerary.travelStyle || tripDefaults.groupStyle : tripDefaults.groupStyle}`}`}</SectionEyebrow><h1>{itinerary.title}</h1><p>{itinerary.summary}{isMountainTrek || isDayTrip || itinerary.catalog ? "" : ` ${tripDefaults.startEnd}.`}</p><div><ButtonLink href={quoteHref} variant="light">{quoteLabel}</ButtonLink><a className="whatsapp-text-link whatsapp-text-link--light" href={settings.company.whatsapp}><WhatsAppIcon/>WhatsApp Victor</a></div></div><aside><small>{typeof itinerary.startingPrice === "number" ? "All-inclusive from" : "Pricing"}</small><strong>{typeof itinerary.startingPrice === "number" ? new Intl.NumberFormat("en-US", {style: "currency", currency: itinerary.currency, maximumFractionDigits: 0}).format(itinerary.startingPrice) : "On request"}{typeof itinerary.startingPrice === "number" && <span>{itineraryPriceSuffix()}</span>}</strong><p>{itinerary.priceIntroduction || tripDefaults.priceNote}</p><hr/><a href={reviewSettings.sourceUrl}><Image src="/images/figma/dd62734c-273a-42c3-a2f7-2bbb8ccf331d.png" alt={reviewSettings.sourceName} width={40} height={40}/><span><b>{reviewSettings.aggregateRating} <RatingStars compact/></b><small>{reviewSettings.aggregateCount} reviews on {reviewSettings.sourceName}</small></span></a></aside></div></section>
+    <section className="trip-detail-hero section-shell"><Image src={itinerary.heroImage || "/images/figma/9ee0aacc-baa1-43b0-90d6-54526abb5973.png"} alt={heroAlt} fill loading="eager" quality={90} sizes={publicHeroImageSizes}/><div className="trip-detail-hero__shade"/><div className="trip-detail-hero__content"><div className="trip-detail-hero__copy"><p><Link href={preview ? "/preview" : "/"}>Home</Link>&nbsp; / &nbsp;{category ? <Link href={`${pathPrefix}/${category.slug}`}>{category.title}</Link> : isMountMeru ? "Mount Meru" : isMountainTrek ? "Kilimanjaro" : isDayTrip ? "Day trips" : "Safaris"}&nbsp; / &nbsp;{isDayTrip ? "Full-day trip" : `${itinerary.durationDays}-day ${isMountainTrek ? "climb" : "safari"}`}</p><SectionEyebrow>{isDayTrip ? `Full day · ${itinerary.routeFamily || "Private experience"}` : `${itinerary.durationDays} days · ${isMountainTrek ? itinerary.routeFamily || "Mountain trek" : `${itinerary.durationDays - 1} ${itinerary.durationDays - 1 === 1 ? "night" : "nights"} · ${itinerary.catalog ? itinerary.travelStyle || tripDefaults.groupStyle : tripDefaults.groupStyle}`}`}</SectionEyebrow><h1>{itinerary.title}</h1><p>{itinerary.summary}{isMountainTrek || isDayTrip || itinerary.catalog ? "" : ` ${tripDefaults.startEnd}.`}</p><div><ButtonLink href={quoteHref} variant="light">{quoteLabel}</ButtonLink><a className="whatsapp-text-link whatsapp-text-link--light" href={settings.company.whatsapp}><WhatsAppIcon/>WhatsApp Victor</a></div></div><aside><small>{hasStartingPrice ? (ratesProposed ? "Proposed from" : "All-inclusive from") : "Pricing"}</small><strong>{hasStartingPrice ? new Intl.NumberFormat("en-US", {style: "currency", currency: itinerary.currency, maximumFractionDigits: 0}).format(startingPrice) : "On request"}{hasStartingPrice && <span>{itineraryPriceSuffix()}</span>}</strong><p>{itinerary.priceIntroduction || tripDefaults.priceNote}</p><hr/><a href={reviewSettings.sourceUrl}><Image src="/images/figma/dd62734c-273a-42c3-a2f7-2bbb8ccf331d.png" alt={reviewSettings.sourceName} width={40} height={40}/><span><b>{reviewSettings.aggregateRating} <RatingStars compact/></b><small>{reviewSettings.aggregateCount} reviews on {reviewSettings.sourceName}</small></span></a></aside></div></section>
     <section className="trip-facts section-shell">{factItems.map(([icon,label,value]) => <div key={label}><span className="trip-fact__icon"><FigmaIcon name={icon} width={22}/></span><span><small>{label}</small><strong>{value}</strong></span></div>)}</section>
-    <nav className="trip-section-nav" aria-label="Trip sections"><div className="section-shell"><div><a href="#overview">Overview</a><a href="#itinerary">Itinerary</a><a href="#included">What&apos;s included</a><a href="#price">Price</a><a href="#trip-reviews">Reviews</a><a href="#faq">FAQ</a></div><div><ItineraryDownloadControl slug={itinerary.slug} config={downloadConfig} placement="desktop"/><ButtonLink href={quoteHref}>{quoteLabel}</ButtonLink></div></div></nav>
+    <TripSectionNav key={itinerary.slug}><ItineraryDownloadControl slug={itinerary.slug} config={downloadConfig} placement="desktop"/><ButtonLink href={quoteHref}>{quoteLabel}</ButtonLink></TripSectionNav>
     <ItineraryDownloadControl slug={itinerary.slug} config={downloadConfig} placement="mobile"/>
     <section className="trip-overview section-shell section-pad" id="overview"><div><SectionEyebrow>Overview</SectionEyebrow><h2>{itinerary.overviewTitle || (isMountainTrek ? "About this climb" : isDayTrip ? "About this day trip" : "About this safari")}</h2>{(itinerary.overviewParagraphs?.length ? itinerary.overviewParagraphs : [itinerary.summary]).map(paragraph => <p key={paragraph}>{paragraph}</p>)}<h3>Highlights</h3><ul>{(itinerary.highlights?.length ? itinerary.highlights : fallbackHighlights).map(highlight => <li key={highlight}><FigmaIcon name="check" width={20}/>{highlight}</li>)}</ul></div><TripOverviewGallery images={itinerary.galleryImages}/></section>
     <InteractiveItinerary days={itinerary.days} routeStops={itinerary.routeStops} staysByDay={staysByDay} quoteHref={quoteHref} whatsappHref={settings.company.whatsapp} tripType={itinerary.tripType}/>
@@ -92,7 +114,7 @@ export async function WebsiteTripPage({slug, preview = false}: {slug: string; pr
           <p>{itinerary.priceIntroduction || "Park fees, accommodation, meals and transport are always included. Your exact price depends on group size, season and trip length."}</p>
         </header>
 
-        {itinerary.catalog?.ratesProposed && !preview ? <p>Request a quote for confirmed rates and availability.</p> : itinerary.catalog ? <div className="trip-price__tier-grid">
+        {ratesProposed && !preview ? <p>Request a quote for confirmed rates and availability.</p> : itinerary.catalog ? <div className="trip-price__tier-grid">
           {(itinerary.priceTiers ?? []).map(tier => <article key={tier.name}><h4>{tier.name}</h4><strong>{tier.price}{tier.suffix}</strong><p>{tier.description}</p></article>)}
         </div> : isDayTrip ? <>
           <div className="trip-price__choice-heading">

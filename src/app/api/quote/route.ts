@@ -13,7 +13,9 @@ import {legacySafariZanzibarOffer, quoteAttributionKeys, safariZanzibarPackageId
 
 export const runtime = "nodejs";
 
-const RESEND_DELIVERY_EMAIL = "info@golden-dream-safaris.com";
+const RESEND_DEFAULT_SENDER = "Golden Dream Safaris <info@golden-dream-safaris.com>";
+const RESEND_DEFAULT_RECIPIENT = "goldendreamsafaris@gmail.com";
+const RETIRED_QUOTE_RECIPIENT = "info@golden-dream-safaris.com";
 const PORTAL_INQUIRY_URL = "https://safari-digital-portal.vercel.app/api/inquiries";
 
 const quoteSchema = z.object({
@@ -183,9 +185,10 @@ export async function POST(request: NextRequest) {
   }
 
   const apiKey = process.env.RESEND_API_KEY;
-  const from = process.env.RESEND_FROM_EMAIL?.trim() || `Golden Dream Safaris <${RESEND_DELIVERY_EMAIL}>`;
-  const recipients = process.env.RESEND_TO_EMAIL?.split(",").map(email => email.trim()).filter(Boolean);
-  const to = recipients?.length ? recipients : [RESEND_DELIVERY_EMAIL];
+  const from = process.env.RESEND_FROM_EMAIL?.trim() || RESEND_DEFAULT_SENDER;
+  const recipients = process.env.RESEND_TO_EMAIL?.split(",").map(email => email.trim())
+    .filter(email => email && email.toLowerCase() !== RETIRED_QUOTE_RECIPIENT);
+  const to = recipients?.length ? recipients : [RESEND_DEFAULT_RECIPIENT];
   if (!apiKey) return NextResponse.json({message: "Email delivery is not configured yet. Please use WhatsApp or email us directly."}, {status: 503});
 
   const resend = new Resend(apiKey);
