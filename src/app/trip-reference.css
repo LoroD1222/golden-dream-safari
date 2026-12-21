@@ -235,7 +235,7 @@ html:has(.trip-route-map-dialog[open]) {overflow: hidden}
 .trip-ref-lodge-option:focus-visible,
 .trip-ref-lodge-arrows button:focus-visible {outline: 2px solid var(--rit-accent); outline-offset: 2px}
 
-.trip-ref-itinerary details {scroll-margin-top: 112px; border-top: 1px solid var(--rit-line)}
+.trip-ref-itinerary details {scroll-margin-top: var(--trip-section-offset,112px); border-top: 1px solid var(--rit-line)}
 .trip-ref-itinerary details:last-of-type {border-bottom: 1px solid var(--rit-line)}
 .trip-ref-itinerary summary {
   display: flex;

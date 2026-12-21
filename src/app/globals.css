@@ -1000,6 +1000,14 @@ body .trip-detail-hero__content>aside hr {width: 100%; margin: 0; border: 0; bor
 .trip-section-nav>.section-shell>div:last-child {gap: 12px}
 .trip-section-nav .download-button {padding: 14px 22px 14px 20px; border-width: 1.5px}
 
+@media (min-width: 1101px) {
+  .trip-section-nav>.section-shell {flex-wrap: wrap; gap: 8px 20px}
+  .trip-section-nav>.section-shell>div {min-width: 0; max-width: 100%}
+  .trip-section-nav>.section-shell>div:first-child a {padding-inline: clamp(12px,1.25vw,18px)}
+  .trip-section-nav>.section-shell>div:last-child {flex-wrap: wrap; justify-content: flex-end; margin-inline-start: auto}
+  .trip-section-nav>.section-shell>div:last-child>a {max-width: 100%; white-space: normal}
+}
+
 @media (max-width: 1000px) {
 }
 

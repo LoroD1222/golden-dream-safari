@@ -56,7 +56,7 @@ export function InteractiveItinerary({
   const [mapExpanded, setMapExpanded] = useState(false);
   const mapDialog = useRef<HTMLDialogElement>(null);
   const mapDialogId = useId();
-  const [openDays, setOpenDays] = useState(() => new Set(days.flatMap((day, index) => index === 0 || day.dayNumber === highlightedDay ? [index] : [])));
+  const [openDays, setOpenDays] = useState(() => new Set(days.keys()));
   const activeStop = routeStops[selectedStop];
   const allDaysOpen = days.length > 0 && openDays.size === days.length;
   const stopList = <ol>{routeStops.map((stop, index) => <li key={`${stop.name}-${stop.label}-${index}`}>
@@ -144,7 +144,7 @@ export function InteractiveItinerary({
           className="trip-ref-itinerary-toggle"
           type="button"
           aria-expanded={allDaysOpen}
-          onClick={() => setOpenDays(allDaysOpen ? new Set() : new Set(days.map((_, index) => index)))}
+          onClick={() => setOpenDays(allDaysOpen ? new Set() : new Set(days.keys()))}
         >{allDaysOpen ? "Collapse All Days" : "Show All Days"}</button>
       </div>
 
