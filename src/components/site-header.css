@@ -67,11 +67,39 @@
 }
 
 @media (max-width: 1000px) {
-  .site-header--preview .site-nav {
-    position: absolute;
-    inset: 100% 0 auto;
-    height: calc(100dvh - 104px);
-    transform: none;
+  html:has(.site-header--menu-open) {overflow: hidden}
+
+  body .site-header.site-header--menu-open {
+    --menu-bar-padding: 20px;
+    position: fixed;
+    z-index: 100;
+    inset: 0;
+    height: 100dvh;
+    min-height: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    padding: 0;
+  }
+
+  .site-header--menu-open .brand {
+    margin-block: var(--menu-bar-padding);
+    margin-inline-start: var(--public-frame-left);
+  }
+
+  .site-header--menu-open .menu-toggle {
+    margin-block: var(--menu-bar-padding);
+    margin-inline-end: var(--public-frame-right);
+  }
+
+  .site-header--menu-open .site-nav {
+    position: static;
+    display: flex;
+    grid-column: 1 / -1;
+    grid-row: 2;
+    align-self: stretch;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overscroll-behavior-y: contain;
   }
 
   .site-nav__safaris-toggle {
@@ -101,4 +129,8 @@
     content: "";
     mask: url("/icons/figma/arrow-up-right.svg") center / 24px 24px no-repeat;
   }
+}
+
+@media (max-width: 700px) {
+  body .site-header.site-header--menu-open {--menu-bar-padding: 13px}
 }
