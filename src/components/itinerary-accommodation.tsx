@@ -45,9 +45,13 @@ export function ItineraryAccommodation({day, options, isFinalDay, isMountainTrek
         aria-expanded={mealInfoOpen}
         aria-controls={`meal-plan-note-${day.dayNumber}`}
         onClick={() => setMealInfoOpen(open => !open)}
-      ><Image src={`${assetBasePath}/meal.png`} alt="" width={20} height={20}/>Meal Plan: {day.meals.join(" · ")}<Image src={`${assetBasePath}/meal-info.svg`} alt="Meal-plan information" width={20} height={20}/></button>}
+      >
+        <Image src={`${assetBasePath}/meal.png`} alt="" width={18} height={18}/>
+        <span><strong>Meal plan</strong> <span aria-hidden="true">·</span> {day.meals.join(" · ")}</span>
+        <Image src={`${assetBasePath}/meal-info.svg`} alt="" width={17} height={17}/>
+      </button>}
     </div>
-    {mealInfoOpen && <p className="trip-ref-meal-note" id={`meal-plan-note-${day.dayNumber}`}>Meals are prepared during the trip. Please tell us about allergies or dietary requirements when you request your quote.</p>}
+    {day.meals.length > 0 && <p className="trip-ref-meal-note" id={`meal-plan-note-${day.dayNumber}`} hidden={!mealInfoOpen}>Meals are prepared during the trip. Please tell us about allergies or dietary requirements when you request your quote.</p>}
     {!isFinalDay && !selected && day.accommodation && <div className={`trip-ref-accommodation-text${day.accommodation.image ? " has-photo" : ""}`}>
       {day.accommodation.image && <div className="trip-ref-accommodation-photo">
         <Image src={day.accommodation.image} alt="" fill sizes="(max-width: 600px) 95vw, (max-width: 900px) 36vw, min(27vw, 440px)"/>

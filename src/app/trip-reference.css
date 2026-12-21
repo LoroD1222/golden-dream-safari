@@ -275,13 +275,31 @@ html:has(.trip-route-map-dialog[open]) {overflow: hidden}
 .trip-ref-day-copy li strong {color: var(--rit-ink); font-size: 14px}
 .trip-ref-day-copy>small {display: block; margin-top: 18px; color: var(--rit-muted); font-size: 12px; font-weight: 650; line-height: 1.45}
 
-.trip-ref-day-meta {display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px 0 28px; border-top: 1px solid var(--rit-line)}
-.trip-ref-accommodation-label {display: inline-flex; align-items: center; gap: 15px; color: var(--rit-ink); font-size: 20px; font-weight: 500; line-height: 28px}
-.trip-ref-accommodation-label img {flex: none; width: 45px; height: 45px}
-.trip-ref-meal {display: inline-flex; min-height: 45px; max-width: 100%; align-items: center; gap: 7px; padding: 8px 15px; border: 0; border-radius: 30px; background: #fff; box-shadow: 0 2px 5px rgba(42,31,20,.1); color: var(--rit-ink); font-family: inherit; font-size: 20px; font-weight: 500; line-height: 28px; text-align: left; cursor: pointer; transition: box-shadow .2s,transform .2s}
-.trip-ref-meal:hover,.trip-ref-meal:focus-visible {box-shadow: 0 3px 10px rgba(0,0,0,.18); transform: translateY(-1px)}
-.trip-ref-meal img {flex: none; width: 20px; height: 20px}
-.trip-ref-meal>svg {display: block; flex: none; width: 21px; height: 21px; color: #a4520f}
+.trip-ref-day-meta {display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; padding: 20px 0 28px; border-top: 1px solid var(--rit-line)}
+.trip-ref-accommodation-label {display: inline-flex; align-items: center; gap: 12px; color: var(--rit-ink); font-size: 18px; font-weight: 650; line-height: 1.35}
+.trip-ref-accommodation-label img {flex: none; width: 40px; height: 40px}
+.trip-ref-meal {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 8px 12px;
+  border: 1px solid var(--rit-line);
+  border-radius: 14px;
+  background: #fff;
+  color: var(--rit-ink);
+  font-size: 14px;
+  line-height: 1.4;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color .2s,border-color .2s;
+}
+.trip-ref-meal:hover,.trip-ref-meal[aria-expanded="true"] {border-color: var(--rit-accent); background: var(--rit-cream)}
+.trip-ref-meal img {flex: none}
+.trip-ref-meal>span {min-width: 0; overflow-wrap: anywhere}
+.trip-ref-meal strong {font-weight: 750}
 .trip-ref-meal-note {max-width: 500px; margin: -13px 0 22px; color: var(--rit-muted); font-size: 13px; font-weight: 400; line-height: 1.65}
 .trip-ref-accommodation-text {display: grid; grid-template-columns: auto 1fr; gap: 18px; margin: -4px 0 35px; padding: 22px 24px; border: 1px solid var(--rit-line); border-left: 4px solid var(--rit-accent); border-radius: 16px; background: var(--rit-cream)}
 .trip-ref-accommodation-details {display: contents}
@@ -328,7 +346,6 @@ html:has(.trip-route-map-dialog[open]) {overflow: hidden}
 @media(max-width:1100px) {
   .trip-ref-lodge {grid-template-columns: 1fr; gap: 12px}
   .trip-ref-lodge figure {max-width: 520px}
-  .trip-ref-day-meta {flex-wrap: wrap; gap: 12px}
 }
 
 @media(max-width:900px) {
@@ -353,11 +370,11 @@ html:has(.trip-route-map-dialog[open]) {overflow: hidden}
   .trip-ref-day-chevron {width: 42px; height: 42px}
   .trip-ref-day-summary {font-size: 16px}
   .trip-ref-day-facts {grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px}
-  .trip-ref-day-meta {flex-wrap: wrap; gap: 8px 18px}
+  .trip-ref-day-meta {gap: 8px 18px}
   .trip-ref-day-experience {border-radius: 13px}
   .trip-ref-day-copy {padding: 20px}
   .trip-ref-day-narrative {font-size: 14px; line-height: 1.7}
-  .trip-ref-accommodation-label,.trip-ref-meal {font-size: 16px; line-height: 1.4}
+  .trip-ref-accommodation-label {font-size: 16px; line-height: 1.4}
   .trip-ref-lodge-tier {font-size: 16px}
   .trip-ref-lodge-photo {--trip-ref-lodge-photo-height:260px}
   .trip-ref-accommodation-text {grid-template-columns: 1fr; padding: 18px}
