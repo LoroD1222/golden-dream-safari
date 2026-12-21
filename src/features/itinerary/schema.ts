@@ -96,6 +96,7 @@ export const itineraryInputSchema = z.object({
   title: z.string().trim().min(2).max(180),
   summary: text,
   heroImage: z.string().trim().max(500).optional(),
+  heroImageAlt: z.string().trim().max(180).optional(),
   overviewTitle: z.string().trim().max(180).optional(),
   overviewParagraphs: z.array(text).max(8).optional(),
   highlights: z.array(z.string().trim().min(1).max(300)).max(20).optional(),

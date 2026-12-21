@@ -1,23 +1,29 @@
 import "server-only";
 
+import {cache} from "react";
 import type {Itinerary} from "@/features/itinerary/model";
 import {localItineraryRepository} from "@/features/itinerary/storage/local-json";
 import {listSanityItineraries} from "@/sanity/content";
 
-async function list(): Promise<Itinerary[]> {
-  const localItems = await localItineraryRepository.list();
+const list = cache(async (): Promise<Itinerary[]> => {
+  let sanityItems: Itinerary[] | undefined;
   try {
-    const sanityItems = await listSanityItineraries();
-    if (sanityItems.length > 0) {
-      const bySlug = new Map<string, Itinerary>(sanityItems.map(item => [item.slug, item]));
-      localItems.forEach(item => bySlug.set(item.slug, item));
-      return [...bySlug.values()].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-    }
+    sanityItems = await listSanityItineraries();
   } catch (error) {
     console.error("Sanity trip read failed; using the local fallback.", error);
   }
-  return localItems;
-}
+
+  if (sanityItems && process.env.ITINERARY_CONTENT_SOURCE === "sanity") {
+    return sanityItems.filter(item => item.status === "published");
+  }
+
+  const localItems = await localItineraryRepository.list();
+  const bySlug = new Map((sanityItems ?? []).map(item => [item.slug, item]));
+  for (const item of localItems) bySlug.set(item.slug, item);
+  return [...bySlug.values()]
+    .filter(item => item.status === "published")
+    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
+});
 
 export const publicItineraryRepository = {
   list,

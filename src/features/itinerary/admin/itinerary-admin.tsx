@@ -86,6 +86,7 @@ export function ItineraryAdmin({initialItems, initialAccommodations, storageLabe
         <label className="span-2">Summary<textarea value={draft.summary} onChange={e => setDraft({...draft, summary: e.target.value})}/></label>
         <label>Destinations (comma-separated)<input value={draft.destinations.join(", ")} onChange={e => setDraft({...draft, destinations: e.target.value.split(",").map(value => value.trim()).filter(Boolean)})}/></label>
         <label>Hero image path<input value={draft.heroImage || ""} onChange={e => setDraft({...draft, heroImage: e.target.value || undefined})}/></label>
+        <label>Hero image alt text<input value={draft.heroImageAlt || ""} onChange={e => setDraft({...draft, heroImageAlt: e.target.value || undefined})} maxLength={180}/></label>
         <label>Starting price<input type="number" min="0" value={draft.startingPrice ?? ""} onChange={e => setDraft({...draft, startingPrice: e.target.value ? Number(e.target.value) : undefined})}/></label>
         <label>Trip type<select value={draft.tripType || ""} onChange={e => setDraft({...draft, tripType: e.target.value ? e.target.value as ItineraryInput["tripType"] : undefined})}><option value="">Choose a type</option><option>Wildlife safari</option><option>Kilimanjaro trek</option><option>Mount Meru trek</option><option>Zanzibar stay</option><option>Day trip</option></select></label>
         <label>Route family<input value={draft.routeFamily || ""} onChange={e => setDraft({...draft, routeFamily: e.target.value || undefined})} placeholder="Lemosho Route"/></label>

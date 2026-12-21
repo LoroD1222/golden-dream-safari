@@ -1,5 +1,6 @@
 import type {Metadata} from "next";
 import Image from "next/image";
+import Link from "next/link";
 import {MarketingShell, publicHeroImageSizes} from "@/components/marketing-shell";
 import {StructuredData} from "@/components/structured-data";
 import {TripsDirectory} from "@/components/trips-directory";
@@ -7,6 +8,10 @@ import {SectionEyebrow} from "@/components/button-link";
 import {siteOrigin} from "@/data/site";
 import {formatItineraryDuration, formatItineraryPrice} from "@/features/itinerary/presentation";
 import {getPublicItineraryRepository} from "@/features/itinerary/storage";
+import {getSafariCategory} from "@/features/safari/catalog";
+import {readSafariCategories} from "@/features/safari/server";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Safaris, treks and Zanzibar",
@@ -27,8 +32,8 @@ const categoryLabels: Record<string, string> = {
 };
 
 export default async function TripsPage({searchParams}: {searchParams: Promise<{category?: string}>}) {
-  const query = await searchParams;
-  const itineraries = (await getPublicItineraryRepository().list()).filter(item => item.status === "published");
+  const [query, itineraries, categories] = await Promise.all([searchParams, getPublicItineraryRepository().list(), readSafariCategories()]);
+  const safariCategories = categories.filter(item => getSafariCategory(item.slug));
   const kilimanjaroTrips = itineraries
     .filter(item => item.status === "published" && item.tripType === "Kilimanjaro trek")
     .map(item => ({slug: item.slug, title: item.title.replace(" Kilimanjaro Climb", "").replace(" Kilimanjaro Hut Climb", ""), category: "Trek" as const, locations: item.routeFamily || "Mount Kilimanjaro", duration: formatItineraryDuration(item), price: formatItineraryPrice(item, {prefix: "from", unavailable: "Price on request"}), image: item.heroImage || "/images/kilimanjaro-packages/8-days-lemosho-route-kilimanjaro-scenic-climb.jpg"}));
@@ -42,5 +47,5 @@ export default async function TripsPage({searchParams}: {searchParams: Promise<{
     .filter(item => item.tripType === "Zanzibar stay")
     .map(item => ({slug: item.slug, title: item.title, category: "Island" as const, locations: item.destinations.join(" · "), duration: formatItineraryDuration(item), price: formatItineraryPrice(item, {prefix: "from", unavailable: "Price on request"}), image: item.heroImage || "/images/figma/37543361-a611-4b4f-9167-4a63269c4632.png", routeFamily: item.routeFamily}));
   const initialCategory = query.category ? categoryLabels[query.category] || "All trips" : "All trips";
-  return <MarketingShell><StructuredData data={{"@context": "https://schema.org", "@type": "CollectionPage", name: "Safaris, treks and Zanzibar", url: `${siteOrigin}/trips`}}/><section className="trips-intro section-shell"><Image src="/images/figma/trips-hero-figma.png" alt="Zebras crossing the Tanzanian plains" fill loading="eager" quality={90} sizes={publicHeroImageSizes}/><div><p>Home&nbsp; / &nbsp;Our trips</p><SectionEyebrow>Our trips</SectionEyebrow><h1>Safaris, treks and Zanzibar</h1><p>All our safaris start and end at your accommodation in Arusha. Accommodation, meals, transport and drinking water are included. These are our most popular trips, and every one can be customised.</p><div><span>Route-specific prices</span><span>Join a group or go private</span><span>Park fees included</span></div></div></section><TripsDirectory key={initialCategory} initialCategory={initialCategory} kilimanjaroTrips={kilimanjaroTrips} mountMeruTrips={mountMeruTrips} zanzibarTrips={zanzibarTrips} safariItineraryTrips={safariItineraryTrips} itinerarySlugs={itineraries.map(item => item.slug)}/></MarketingShell>;
+  return <MarketingShell><StructuredData data={{"@context": "https://schema.org", "@type": "CollectionPage", name: "Safaris, treks and Zanzibar", url: `${siteOrigin}/trips`}}/><section className="trips-intro section-shell"><Image src="/images/figma/trips-hero-figma.png" alt="Zebras crossing the Tanzanian plains" fill loading="eager" quality={90} sizes={publicHeroImageSizes}/><div><p>Home&nbsp; / &nbsp;Our trips</p><SectionEyebrow>Our trips</SectionEyebrow><h1>Safaris, treks and Zanzibar</h1><p>All our safaris start and end at your accommodation in Arusha. Accommodation, meals, transport and drinking water are included. These are our most popular trips, and every one can be customised.</p><div><span>Route-specific prices</span><span>Join a group or go private</span><span>Park fees included</span></div></div></section>{safariCategories.length ? <nav className="section-shell section-pad" aria-label="Safari categories"><h2>Browse by safari category</h2><ul>{safariCategories.map(item => <li key={item.slug}><Link href={`/${item.slug}`}>{item.title}</Link></li>)}</ul></nav> : null}<TripsDirectory key={initialCategory} initialCategory={initialCategory} kilimanjaroTrips={kilimanjaroTrips} mountMeruTrips={mountMeruTrips} zanzibarTrips={zanzibarTrips} safariItineraryTrips={safariItineraryTrips} itinerarySlugs={itineraries.map(item => item.slug)}/></MarketingShell>;
 }

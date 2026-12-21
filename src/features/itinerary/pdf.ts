@@ -71,6 +71,7 @@ async function loadImageBytes(source: string) {
   url.searchParams.set("w", "1600");
   url.searchParams.set("fit", "max");
   url.searchParams.set("q", "82");
+  if (!/\.(?:jpe?g|png)$/i.test(url.pathname)) url.searchParams.set("fm", "jpg");
   const response = await fetch(url, {signal: AbortSignal.timeout(8_000)});
   if (!response.ok) return null;
   const bytes = new Uint8Array(await response.arrayBuffer());

@@ -14,6 +14,7 @@ export const structure: StructureResolver = (S) =>
         .icon(CogIcon)
         .child(S.document().schemaType('goldenDreamSettings').documentId('goldenDreamSettings').title('Trip Settings')),
       S.documentTypeListItem('goldenDreamItinerary').title('Trips').icon(EarthGlobeIcon),
+      S.documentTypeListItem('goldenDreamSafariCategory').title('Safari categories').icon(TagIcon),
       S.documentTypeListItem('goldenDreamAccommodation').title('Accommodations').icon(HomeIcon),
       S.divider(),
       S.documentTypeListItem('goldenDreamReview').title('Reviews').icon(StarIcon),

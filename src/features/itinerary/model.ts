@@ -1,3 +1,5 @@
+import type {TripCatalogDetails, WebsiteSeo} from "../safari/catalog";
+
 export type Activity = {
   id: string;
   title: string;
@@ -94,6 +96,9 @@ export type Itinerary = {
   title: string;
   summary: string;
   heroImage?: string;
+  heroImageAlt?: string;
+  seo?: WebsiteSeo;
+  catalog?: TripCatalogDetails;
   overviewTitle?: string;
   overviewParagraphs?: string[];
   highlights?: string[];

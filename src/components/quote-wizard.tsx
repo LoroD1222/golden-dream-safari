@@ -5,6 +5,7 @@ import Link from "next/link";
 import {FormEvent, useEffect, useId, useMemo, useRef, useState} from "react";
 import {FigmaIcon} from "@/components/figma-icon";
 import {trackMetaEvent} from "@/components/meta-pixel";
+import {trackGoogleEvent} from "@/features/analytics/google-events";
 import {readMetaClickId} from "@/features/analytics/meta-click";
 import type {TravelStyle} from "@/features/quote/model";
 
@@ -123,6 +124,7 @@ export function QuoteWizard({initialTrip, initialArrival, initialDeparture, init
       return;
     }
     if (leadEventId) trackMetaEvent("Lead", leadEventId);
+    trackGoogleEvent("generate_lead");
   }
 
   if (status === "sent") return <div className="quote-sent" id="quote" role="status"><span aria-hidden><FigmaIcon name="quote-success" width={40}/></span><h2>Asante! Your request is on its way.</h2><p>Victor will look at your dates and reply with a proposal and a price. Want to talk sooner? Send him a message on WhatsApp.</p><a className="button button--dark" href="https://wa.me/255763571646">Message Victor on WhatsApp</a></div>;

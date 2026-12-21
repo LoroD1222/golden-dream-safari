@@ -5,6 +5,7 @@ import Link from "next/link";
 import {ButtonLink} from "@/components/button-link";
 import {FigmaIcon} from "@/components/figma-icon";
 import {trackMetaEvent} from "@/components/meta-pixel";
+import {trackGoogleEvent} from "@/features/analytics/google-events";
 import {WhatsAppIcon} from "@/components/whatsapp-icon";
 import {contactDetails} from "@/data/site";
 import {quoteAttributionKeys, safariZanzibarPackages, safariZanzibarQuoteDuration, travelStyleValues, type SafariZanzibarPackageId} from "@/features/quote/model";
@@ -130,6 +131,7 @@ export function CampaignQuoteForm({packageId}: {packageId: SafariZanzibarPackage
     }
     setStatus("sent");
     if (leadEventId) trackMetaEvent("Lead", leadEventId);
+    trackGoogleEvent("generate_lead");
   }
 
   return <>

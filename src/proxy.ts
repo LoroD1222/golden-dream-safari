@@ -1,5 +1,6 @@
 import {NextRequest, NextResponse} from "next/server";
 import {formatMetaClickCookie, metaClickCookieMaxAge, metaClickCookieName, readMetaClickCookie, readMetaClickId} from "./features/analytics/meta-click";
+import {previewAccess} from "./features/safari/preview-access";
 
 function captureMetaClick(request: NextRequest) {
   const response = NextResponse.next();
@@ -21,6 +22,7 @@ function captureMetaClick(request: NextRequest) {
 
 export function proxy(request: NextRequest) {
   const {pathname} = request.nextUrl;
+  if (/^\/preview(?:\/|$)/i.test(pathname)) return previewAccess(request);
   if (!/^\/(?:admin|api)(?:\/|$)/i.test(pathname)) {
     return captureMetaClick(request);
   }
@@ -38,8 +40,8 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {matcher: [
-  "/admin/:path*", "/api/itineraries/:path*", "/api/reviews/:path*", "/api/review-categories/:path*", "/api/accommodations/:path*", "/api/site-settings/:path*",
-  {source: "/((?!admin(?:/|$)|api(?:/|$)|_next(?:/|$)|.*\\.).*)", has: [{type: "query", key: "fbclid"}], missing: [
+  "/preview/:path*", "/admin/:path*", "/api/itineraries/:path*", "/api/reviews/:path*", "/api/review-categories/:path*", "/api/accommodations/:path*", "/api/site-settings/:path*",
+  {source: "/((?!preview(?:/|$)|admin(?:/|$)|api(?:/|$)|_next(?:/|$)|.*\\.).*)", has: [{type: "query", key: "fbclid"}], missing: [
     {type: "header", key: "next-router-prefetch"}, {type: "header", key: "purpose", value: "prefetch"},
   ]},
 ]};

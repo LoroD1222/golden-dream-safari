@@ -79,6 +79,8 @@ export const goldenDreamItinerary = defineType({
     defineField({name: 'bookingConditions', title: 'Booking conditions', type: 'array', group: 'practical', of: [defineArrayMember({type: 'text', rows: 3})], validation: (rule) => rule.max(40)}),
     defineField({name: 'faqs', title: 'Trip FAQs', type: 'array', group: 'practical', of: [defineArrayMember({type: 'itineraryFaq'})], validation: (rule) => rule.max(30)}),
     defineField({name: 'relatedTrips', title: 'Related trips', type: 'array', group: 'publishing', of: [defineArrayMember({type: 'reference', to: [{type: 'goldenDreamItinerary'}]})], validation: (rule) => rule.max(12).unique()}),
+    defineField({name: 'seo', type: 'websiteSeo', group: 'publishing'}),
+    defineField({name: 'catalog', type: 'tripCatalogDetails', group: 'publishing'}),
     defineField({name: 'status', title: 'Website status', type: 'string', group: 'publishing', initialValue: 'draft', options: {list: [{title: 'Draft', value: 'draft'}, {title: 'Published', value: 'published'}], layout: 'radio'}, validation: (rule) => rule.required()}),
   ],
   preview: {

@@ -4,7 +4,7 @@ import "./home-revision.css";
 import "./trip-reference.css";
 import "./public-layout.css";
 import "./kilimanjaro.css";
-import { Analytics } from "@vercel/analytics/next";
+import {SiteAnalytics} from "@/components/site-analytics";
 import type {Metadata, Viewport} from "next";
 import {siteOrigin} from "@/data/site";
 
@@ -17,8 +17,9 @@ export const metadata: Metadata = {
   applicationName: "Golden Dream Safaris",
   openGraph: {type: "website", siteName: "Golden Dream Safaris", locale: "en_US"},
   twitter: {card: "summary_large_image"},
+  verification: {google: process.env.GOOGLE_SITE_VERIFICATION},
 };
 
 export default function RootLayout({children}: Readonly<{children: React.ReactNode}>) {
-  return <html lang="en" data-scroll-behavior="smooth"><body>{children}<Analytics /></body></html>;
+  return <html lang="en" data-scroll-behavior="smooth"><body>{children}<SiteAnalytics/></body></html>;
 }

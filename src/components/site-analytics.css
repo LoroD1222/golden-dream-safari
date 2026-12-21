@@ -1,0 +1,5 @@
+.google-consent { position: fixed; z-index: 120; bottom: 1rem; left: 1rem; width: min(25rem, calc(100vw - 2rem)); padding: 1rem; color: #261d14; background: #fff8eb; border: 1px solid #9d7952; border-radius: .5rem; box-shadow: 0 .4rem 1.4rem #0003; }
+.google-consent p { margin: 0 0 .7rem; }
+.google-consent a { text-decoration: underline; }
+.google-consent div { display: flex; gap: .65rem; }
+.google-consent button { cursor: pointer; border: 1px solid #614426; border-radius: .3rem; color: #25190e; background: #fff; min-height: 42px; padding: .4rem .8rem; }
