@@ -15,3 +15,26 @@
 .safari-category__listing [role=status] { margin: 1.3rem 0; }
 @media (max-width: 720px) { .safari-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 380px) { .safari-filters { grid-template-columns: 1fr; } }
+
+.safari-category__listing { scroll-margin-top: 5rem; }
+.safari-category__enquire { margin-bottom: 3.5rem; }
+.safari-filters { border: 1px solid #e3d7c9; background: #fffaf3; border-radius: 1rem; padding: clamp(.9rem, 2.2vw, 1.5rem); }
+.safari-filters label { align-content: end; min-width: 0; }
+.safari-filters select { min-height: 44px; font: inherit; text-overflow: ellipsis; }
+.safari-filters__actions { padding-top: .2rem; }
+.safari-listing__count { color: #5b4a3c; font-weight: 650; }
+.safari-itinerary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1rem, 2vw, 1.65rem); }
+.safari-itinerary-card { min-width: 0; display: flex; flex-direction: column; border: 1px solid #e3d7c9; border-radius: 1.05rem; overflow: hidden; background: #fff; }
+.safari-itinerary-card__image { display: block; position: relative; aspect-ratio: 1.7; background: #655440; }
+.safari-itinerary-card__image img { object-fit: cover; }
+.safari-itinerary-card__image span { position: absolute; bottom: .65rem; left: .65rem; background: #fffaf2; color: #39271b; border-radius: 2rem; padding: .3rem .65rem; font-size: .85rem; font-weight: 700; }
+.safari-itinerary-card__body { display: flex; flex: 1; flex-direction: column; padding: clamp(1rem, 2vw, 1.4rem); }
+.safari-itinerary-card__body h3 { margin: 0; font-size: clamp(1.2rem, 2vw, 1.55rem); line-height: 1.14; letter-spacing: -.028em; }
+.safari-itinerary-card__link { display: flex; flex-direction: column; flex: 1; color: inherit; }
+.safari-itinerary-card__link:where(:hover, :focus-visible) h3 { text-decoration: underline; text-underline-offset: .2em; }
+.safari-itinerary-card__type { margin: 0 0 .35rem; color: #73502f; font-weight: 750; font-size: .82rem; }
+.safari-itinerary-card__locations { margin: .6rem 0 1rem; color: #65564a; font-size: .93rem; line-height: 1.35; }
+.safari-itinerary-card footer { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .4rem .65rem; border-top: 1px solid #eee5da; margin-top: auto; padding-top: .45rem; font-size: .94rem; }
+.safari-itinerary-card footer span { display: inline-flex; align-items: center; gap: .3rem; min-height: 44px; color: #633c1d; font-weight: 700; }
+@media (max-width: 980px) { .safari-itinerary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) { .safari-itinerary-grid { grid-template-columns: 1fr; } }

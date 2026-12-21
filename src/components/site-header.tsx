@@ -14,9 +14,17 @@ const links = [
   {href: "/about", label: "About"},
   {href: "/reviews", label: "Reviews"},
 ];
+const previewLinks = [
+  {href: "/preview", label: "All safaris"},
+  {href: "/preview/private-tanzania-safaris", label: "Private safaris"},
+  {href: "/preview/great-migration-safaris", label: "Great Migration"},
+  {href: "/preview/joining-group-safaris", label: "Joining groups"},
+  {href: "/preview/tanzania-safari-and-zanzibar", label: "Safari & Zanzibar"},
+];
 
-export function SiteHeader() {
+export function SiteHeader({preview = false}: {preview?: boolean}) {
   const pathname = usePathname();
+  const navigation = preview ? previewLinks : links;
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -47,7 +55,7 @@ export function SiteHeader() {
   }, []);
 
   return <header className="site-header">
-    <Link className="brand" href="/" aria-label="Golden Dream Safaris home" onClick={() => setOpen(false)}>
+    <Link className="brand" href={preview ? "/preview" : "/"} aria-label="Golden Dream Safaris home" onClick={() => setOpen(false)}>
       <Image src="/images/figma/brand-mark.png" alt="" width={35} height={35} loading="eager" />
       <span>Golden Dream Safaris</span>
     </Link>
@@ -56,12 +64,12 @@ export function SiteHeader() {
     </button>
     <button className={`site-nav-backdrop ${open ? "site-nav-backdrop--open" : ""}`} type="button" aria-label="Close navigation" aria-hidden="true" tabIndex={-1} onClick={() => setOpen(false)}/>
     <nav id="site-navigation" className={`site-nav ${open ? "site-nav--open" : ""}`} aria-label="Main navigation">
-      {links.map((link, index) => <span className="site-nav__item" key={`${link.href}-${link.label}`}>
-        <Link aria-current={pathname === link.href ? "page" : undefined} href={link.href} onClick={() => setOpen(false)}>{link.label}{index === 0 && <FigmaIcon className="site-nav__chevron" name="quote-chevron" width={14}/>}</Link>
-        {index < links.length - 1 && <i aria-hidden/>}
+      {navigation.map((link, index) => <span className="site-nav__item" key={link.href}>
+        <Link aria-current={pathname === link.href ? "page" : undefined} href={link.href} onClick={() => setOpen(false)}>{link.label}{!preview && index === 0 && <FigmaIcon className="site-nav__chevron" name="quote-chevron" width={14}/>}</Link>
+        {index < navigation.length - 1 && <i aria-hidden/>}
       </span>)}
-      <Link className="button button--orange site-nav__mobile-cta" href="/contact#quote" onClick={() => setOpen(false)}>Get a free quote<span className="button__arrow" aria-hidden><FigmaIcon name="arrow-header" width={19}/></span></Link>
+      {preview ? null : <Link className="button button--orange site-nav__mobile-cta" href="/contact#quote" onClick={() => setOpen(false)}>Get a free quote<span className="button__arrow" aria-hidden><FigmaIcon name="arrow-header" width={19}/></span></Link>}
     </nav>
-    <Link className="button button--orange header-quote" href="/contact#quote">Get a free quote<span className="button__arrow" aria-hidden><FigmaIcon name="arrow-header" width={19}/></span></Link>
+    {preview ? null : <Link className="button button--orange header-quote" href="/contact#quote">Get a free quote<span className="button__arrow" aria-hidden><FigmaIcon name="arrow-header" width={19}/></span></Link>}
   </header>;
 }

@@ -16,5 +16,5 @@ export function MarketingShell({children, mainClassName, header, whatsappWidget,
   scrollRevealKey?: string;
   preview?: boolean;
 }) {
-  return <>{preview ? null : <MetaPixel/>}{header ?? <SiteHeader/>}<main className={mainClassName}>{children}<ScrollReveals key={scrollRevealKey}/></main><SiteFooter/>{preview ? null : whatsappWidget ?? <WhatsAppWidget/>}</>;
+  return <>{preview ? null : <MetaPixel/>}{header ?? <SiteHeader preview={preview}/>}<main className={mainClassName}>{children}<ScrollReveals key={scrollRevealKey}/></main><SiteFooter/>{preview ? null : whatsappWidget ?? <WhatsAppWidget/>}</>;
 }

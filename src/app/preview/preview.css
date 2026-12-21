@@ -1,0 +1,2 @@
+.safari-preview-banner { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: .25rem 1rem; min-height: 34px; padding: .35rem 1rem; background: #35281b; color: #fff5e7; font-size: .83rem; }
+.safari-preview-banner a { color: inherit; text-decoration: underline; text-underline-offset: .17em; }

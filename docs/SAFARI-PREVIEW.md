@@ -4,7 +4,7 @@ The feature branch contains four Sanity-backed category pages and a private webs
 
 ## Open the preview
 
-The active local preview is [http://127.0.0.1:3100/preview](http://127.0.0.1:3100/preview). Preview routes have private cache headers and noindex metadata. Normal website routes, production sitemap, and public Sanity reads use published records.
+The active local preview is [the safari overview](http://127.0.0.1:3100/preview), the private version of the general `/trips` page. It has four category cards and the full draft itinerary catalogue, with a separate page for every category and trip. Preview routes have private cache headers and noindex metadata. Normal website routes, production sitemap, and public Sanity reads use published records.
 
 For a new local preview, set the server-only `SANITY_API_READ_TOKEN`, set `SANITY_PREVIEW_LOCAL=1`, and run `npm run dev -- -H 127.0.0.1 -p 3100`. Use a Sanity credential that can read drafts. Keep this flag for a loopback-only server.
 

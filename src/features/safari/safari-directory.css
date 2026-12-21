@@ -1,0 +1,26 @@
+main .safari-directory__hero.trips-intro { display: flex; align-items: flex-end; min-height: clamp(350px, 37vw, 540px); background: #33291c; }
+main .safari-directory__hero.trips-intro::after { background: linear-gradient(90deg, #20180de8 0%, #20180d99 40%, #20180d19 78%), linear-gradient(0deg, #20180d70, transparent 62%); }
+main .safari-directory__hero.trips-intro > div { width: min(100%, 52rem); max-width: none; padding: clamp(1.5rem, 5vw, 4.5rem); }
+main .safari-directory__hero.trips-intro h1 { width: auto; max-width: 15ch; margin: 0; font-size: clamp(2.65rem, 6vw, 5rem); line-height: .98; }
+main .safari-directory__hero.trips-intro p { width: auto; max-width: 52ch; margin: 1rem 0 1.45rem; font-size: clamp(1.02rem, 1.7vw, 1.25rem); }
+.safari-directory__hero a.button { display: inline-flex; }
+.safari-directory__categories { padding-top: clamp(2.3rem, 5.2vw, 4.8rem); }
+.safari-directory__categories h2, .safari-category__listing h2 { margin: 0 0 1rem; font-size: clamp(1.85rem, 3.5vw, 3rem); letter-spacing: -.04em; }
+.safari-directory__category-grid { display: grid; gap: clamp(.75rem, 1.5vw, 1.25rem); grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.safari-directory__category { display: flex; flex-direction: column; min-width: 0; overflow: hidden; border: 1px solid #e2d7c8; border-radius: 1rem; background: #fffaf3; color: #231b13; }
+.safari-directory__category-image { position: relative; aspect-ratio: 1.55; background: #655440; }
+.safari-directory__category-image img { object-fit: cover; }
+.safari-directory__category-copy { display: flex; flex: 1; flex-direction: column; padding: clamp(.85rem, 2vw, 1.35rem); }
+.safari-directory__category-copy h3 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.53rem); line-height: 1.13; letter-spacing: -.025em; }
+.safari-directory__category-copy p { margin: .6rem 0 .9rem; font-size: .98rem; line-height: 1.38; color: #564537; }
+.safari-directory__category-copy span { display: flex; justify-content: space-between; align-items: center; gap: .3rem; margin-top: auto; color: #634326; font-weight: 700; font-size: .9rem; }
+.safari-directory__category:where(:hover, :focus-visible) h3 { text-decoration: underline; text-underline-offset: .2em; }
+.safari-directory .trips-directory { scroll-margin-top: 5rem; }
+@media (max-width: 950px) { .safari-directory__category-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 640px) {
+  main .safari-directory__hero.trips-intro { min-height: 365px; }
+  main .safari-directory__hero.trips-intro h1 { font-size: clamp(2.35rem, 10vw, 3.5rem); }
+  main .safari-directory__hero.trips-intro::after { background: linear-gradient(0deg, #20180ded, #20180d97 53%, #20180d26); }
+  .safari-directory__category-copy p { font-size: .9rem; }
+}
+@media (max-width: 360px) { .safari-directory__category-grid { grid-template-columns: 1fr; } }
