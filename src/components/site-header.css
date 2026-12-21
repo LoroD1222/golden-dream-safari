@@ -1,3 +1,7 @@
+.site-nav {
+  --site-nav-accent: #a4520f;
+}
+
 .site-nav__safaris {
   position: relative;
 }
@@ -18,7 +22,19 @@
   background: var(--cream);
 }
 
-.site-nav__safaris-toggle[aria-expanded="true"] .site-nav__safaris-chevron {
+.site-nav__safaris-toggle::after,
+.site-nav__item > a::after {
+  flex: 0 0 16px;
+  height: 16px;
+  background-color: var(--site-nav-accent);
+}
+
+.site-nav__safaris-toggle::after {
+  content: "";
+  mask: url("/icons/figma/quote-chevron.svg") center / 20px 20px no-repeat;
+}
+
+.site-nav__safaris-toggle[aria-expanded="true"]::after {
   transform: rotate(180deg);
 }
 
@@ -67,7 +83,7 @@
   .site-nav__safaris-toggle:hover,
   .site-nav__safaris-toggle[aria-expanded="true"] {
     background: transparent;
-    color: #a4520f;
+    color: var(--site-nav-accent);
   }
 
   .site-nav__safaris-links {
@@ -82,9 +98,6 @@
 
   .site-nav__item > a::after {
     content: "";
-    flex: 0 0 24px;
-    height: 24px;
-    background-color: #1f4d2e;
-    mask: url("/icons/figma/arrow-up-right.svg") center / 36px 36px no-repeat;
+    mask: url("/icons/figma/arrow-up-right.svg") center / 24px 24px no-repeat;
   }
 }

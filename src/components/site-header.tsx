@@ -82,7 +82,7 @@ export function SiteHeader({preview = false}: {preview?: boolean}) {
     <nav id="site-navigation" className={`site-nav ${open ? "site-nav--open" : ""}`} aria-label="Main navigation">
       <div className="site-nav__item site-nav__safaris" ref={safariMenu}>
         <button className="site-nav__safaris-toggle" ref={safarisToggle} type="button" aria-expanded={safarisOpen} aria-controls="safaris-links" onClick={() => setSafarisOpen(value => !value)}>
-          Safaris <FigmaIcon className="site-nav__safaris-chevron" name="quote-chevron" width={14}/>
+          Safaris
         </button>
         <i aria-hidden/>
         <ul className="site-nav__safaris-links" id="safaris-links" hidden={!safarisOpen}>
