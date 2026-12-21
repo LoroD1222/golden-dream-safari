@@ -148,10 +148,10 @@ export default async function SafariAndZanzibarPage({searchParams}: PageProps<"/
     <div className="zanzibar-itinerary">
       <InteractiveItinerary
         key={packageId}
+        tripTitle={selectedPackage.title}
         days={days}
         routeStops={routeStops}
         dayPhotoFirst
-        expandRouteMap
         quoteHref="#quote"
         whatsappHref={settings.company.whatsapp}
         quoteCard={{

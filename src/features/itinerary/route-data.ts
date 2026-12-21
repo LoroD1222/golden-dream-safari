@@ -9,6 +9,12 @@ export type SafariRouteStop = {
   };
 };
 
+export function routeStopIncludesDay(stop: SafariRouteStop, dayNumber: number) {
+  if (stop.dayNumber === dayNumber) return true;
+  const range = /\b(?:days|nights)\s+(\d+)\s*[-–—]\s*(\d+)\b/i.exec(stop.label);
+  return Boolean(range && dayNumber >= Number(range[1]) && dayNumber <= Number(range[2]));
+}
+
 export const northernCircuitRouteStops: SafariRouteStop[] = [
   {
     name: "Arusha",

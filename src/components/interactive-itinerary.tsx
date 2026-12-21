@@ -1,12 +1,12 @@
 "use client";
 
 import Image from "next/image";
-import {useId, useRef, useState, type ReactNode} from "react";
+import {useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type ReactNode} from "react";
 import {FigmaIcon} from "@/components/figma-icon";
 import {ItineraryAccommodation} from "@/components/itinerary-accommodation";
-import {SafariRouteMap} from "@/components/safari-route-map";
+import {SafariRouteMap, type RouteMapSelection} from "@/components/safari-route-map";
 import type {ItineraryDay, ItineraryRouteStop} from "@/features/itinerary/model";
-import {northernCircuitRouteStops} from "@/features/itinerary/route-data";
+import {routeStopIncludesDay} from "@/features/itinerary/route-data";
 import {TripPlanIcon} from "@/components/trip-icons";
 import type {StayOption} from "@/features/itinerary/trip-supplements";
 
@@ -27,6 +27,7 @@ function dayFacts(day: ItineraryDay) {
 }
 
 export function InteractiveItinerary({
+  tripTitle,
   days,
   routeStops: providedRouteStops,
   staysByDay,
@@ -36,8 +37,8 @@ export function InteractiveItinerary({
   quoteCard,
   highlightedDay,
   dayPhotoFirst = false,
-  expandRouteMap = false,
 }: {
+  tripTitle: string;
   days: ItineraryDay[];
   routeStops?: ItineraryRouteStop[];
   staysByDay?: Record<number, StayOption[]>;
@@ -47,24 +48,46 @@ export function InteractiveItinerary({
   quoteCard?: {title: string; description: string; questionLink?: ReactNode};
   highlightedDay?: number;
   dayPhotoFirst?: boolean;
-  expandRouteMap?: boolean;
 }) {
   const isMountainTrek = tripType === "Kilimanjaro trek" || tripType === "Mount Meru trek";
   const isDayTrip = tripType === "Day trip";
-  const routeStops = providedRouteStops?.length ? providedRouteStops : northernCircuitRouteStops;
-  const [selectedStop, setSelectedStop] = useState(routeStops.length > 1 ? 1 : 0);
+  const routeStops = useMemo(() => (providedRouteStops ?? []).filter(stop =>
+    Number.isFinite(stop.coordinates?.lat) && Number.isFinite(stop.coordinates?.lng)), [providedRouteStops]);
+  const dayNumbers = useMemo(() => days.map(day => day.dayNumber), [days]);
+  const [selected, setSelected] = useState<RouteMapSelection>(() => ({
+    dayNumber: days[0]?.dayNumber ?? 1,
+    stopIndex: routeStops.findIndex(stop => routeStopIncludesDay(stop, days[0]?.dayNumber ?? 1)),
+  }));
   const [mapExpanded, setMapExpanded] = useState(false);
   const mapDialog = useRef<HTMLDialogElement>(null);
+  const dayTabs = useRef<HTMLDivElement>(null);
+  const dayDetails = useRef<HTMLDivElement>(null);
   const mapDialogId = useId();
   const [openDays, setOpenDays] = useState(() => new Set(days.keys()));
-  const activeStop = routeStops[selectedStop];
+  const activeStop = routeStops[selected.stopIndex];
+  const activeDay = days.find(day => day.dayNumber === selected.dayNumber);
+  const activeNarrative = activeDay?.narrative || activeDay?.activities[0]?.description;
+  const showDaySummary = activeDay?.summary && !normaliseCopy(activeNarrative).startsWith(normaliseCopy(activeDay.summary));
+  const mapSelection = activeStop ? selected : null;
   const allDaysOpen = days.length > 0 && openDays.size === days.length;
+
+  useEffect(() => {
+    const strip = dayTabs.current;
+    const tab = strip?.querySelector<HTMLButtonElement>('button[aria-selected="true"]');
+    if (!mapExpanded || !strip || !tab) return;
+    if (dayDetails.current) dayDetails.current.scrollTop = 0;
+    const stripBounds = strip.getBoundingClientRect();
+    const tabBounds = tab.getBoundingClientRect();
+    if (tabBounds.left < stripBounds.left) strip.scrollLeft += tabBounds.left - stripBounds.left - 16;
+    if (tabBounds.right > stripBounds.right) strip.scrollLeft += tabBounds.right - stripBounds.right + 16;
+  }, [mapExpanded, selected.dayNumber]);
+
   const stopList = <ol>{routeStops.map((stop, index) => <li key={`${stop.name}-${stop.label}-${index}`}>
     <button
       type="button"
-      className={selectedStop === index ? "is-active" : ""}
-      aria-pressed={selectedStop === index}
-      onClick={() => setSelectedStop(index)}
+      className={selected.stopIndex === index ? "is-active" : ""}
+      aria-pressed={selected.stopIndex === index}
+      onClick={() => setSelected({stopIndex: index, dayNumber: stop.dayNumber})}
     >
       <span>{String(index + 1).padStart(2, "0")}</span>
       <strong>{stop.name}</strong>
@@ -72,17 +95,40 @@ export function InteractiveItinerary({
     </button>
   </li>)}</ol>;
 
-  function exploreStop(index: number) {
-    const dayNumber = routeStops[index].dayNumber;
+  function selectDay(dayNumber: number) {
+    const exact = routeStops.findIndex(stop => stop.dayNumber === dayNumber);
+    const stopIndex = exact === -1 ? routeStops.findIndex(stop => routeStopIncludesDay(stop, dayNumber)) : exact;
+    setSelected({dayNumber, stopIndex});
+  }
+
+  function moveDayTab(event: KeyboardEvent<HTMLDivElement>) {
+    const index = days.findIndex(day => day.dayNumber === selected.dayNumber);
+    const last = days.length - 1;
+    let next: number;
+    switch (event.key) {
+      case "ArrowLeft": next = index <= 0 ? last : index - 1; break;
+      case "ArrowRight": next = index >= last ? 0 : index + 1; break;
+      case "Home": next = 0; break;
+      case "End": next = last; break;
+      default: return;
+    }
+    if (!days[next]) return;
+    event.preventDefault();
+    selectDay(days[next].dayNumber);
+    event.currentTarget.querySelectorAll<HTMLButtonElement>("button")[next]?.focus();
+  }
+
+  function exploreDay(dayNumber: number) {
     const dayIndex = days.findIndex(day => day.dayNumber === dayNumber);
     if (dayIndex < 0) return;
 
-    setSelectedStop(index);
     setOpenDays(current => current.has(dayIndex) ? current : new Set([...current, dayIndex]));
     mapDialog.current?.close();
-    const day = document.getElementById(`day-${dayNumber}`);
-    day?.querySelector("summary")?.focus({preventScroll: true});
-    day?.scrollIntoView({block: "start"});
+    requestAnimationFrame(() => {
+      const day = document.getElementById(`day-${dayNumber}`);
+      day?.querySelector("summary")?.focus({preventScroll: true});
+      day?.scrollIntoView({block: "start"});
+    });
   }
 
   function toggleDay(index: number) {
@@ -92,18 +138,16 @@ export function InteractiveItinerary({
       else next.add(index);
       return next;
     });
-    const stopIndex = routeStops.findIndex(stop => stop.dayNumber === days[index].dayNumber);
-    const previousStopIndex = routeStops.findLastIndex(stop => stop.dayNumber < days[index].dayNumber);
-    setSelectedStop(stopIndex >= 0 ? stopIndex : Math.max(previousStopIndex, 0));
+    selectDay(days[index].dayNumber);
   }
 
   return <section className="trip-ref-itinerary section-shell" id="itinerary">
     <aside aria-label="Interactive trip route">
       <div className="trip-ref-itinerary-sticky">
-        <div className="trip-route-map-card">
+        {routeStops.length > 0 ? <div className="trip-route-map-card">
           <div className="trip-route-map-canvas" id="itinerary-map">
-            <SafariRouteMap stops={routeStops} selectedIndex={selectedStop} onSelect={setSelectedStop} onExplore={exploreStop} mode={expandRouteMap ? "preview" : "inline"}/>
-            {expandRouteMap && <button
+            <SafariRouteMap stops={routeStops} dayNumbers={dayNumbers} selection={mapSelection} onSelect={setSelected} onExplore={exploreDay}/>
+            <button
               className="trip-route-map-expand"
               type="button"
               aria-haspopup="dialog"
@@ -112,18 +156,18 @@ export function InteractiveItinerary({
                 mapDialog.current?.showModal();
                 setMapExpanded(true);
               }}
-            ><span>Open interactive map <span className="trip-route-map-expand-arrow" aria-hidden="true"><FigmaIcon name="arrow-header" width={18}/></span></span></button>}
+            ><span className="trip-route-map-expand-arrow" aria-hidden="true"><FigmaIcon name="arrow-header" width={17}/></span>Open interactive map</button>
           </div>
           <div className="trip-route-map-stops">
             <p className="trip-route-map-kicker">Your route</p>
             {stopList}
-            <div className="trip-route-map-detail" aria-live="polite">
+            {activeStop && <div className="trip-route-map-detail" aria-live="polite">
               <strong>{activeStop.name}</strong>
               <p>{activeStop.description}</p>
               <a href="#itinerary-map">Back to map ↑</a>
-            </div>
+            </div>}
           </div>
-        </div>
+        </div> : <div className="trip-route-map-card trip-route-map-stops"><p className="trip-route-map-kicker">Your route</p><p>See the day-by-day itinerary for each stop.</p></div>}
 
         <div className="trip-ref-quote">
           <div className="trip-ref-quote-heading"><TripPlanIcon className="trip-ref-quote-icon"/><span>Plan Trip</span></div>
@@ -208,7 +252,7 @@ export function InteractiveItinerary({
         </details>;
       })}
     </div>
-    {expandRouteMap && <dialog
+    {routeStops.length > 0 && <dialog
       ref={mapDialog}
       id={mapDialogId}
       className="trip-route-map-dialog"
@@ -217,24 +261,32 @@ export function InteractiveItinerary({
       onClick={event => {if (event.target === event.currentTarget) event.currentTarget.close();}}
     >
       <header className="trip-route-map-dialog-header">
-        <h2 id={`${mapDialogId}-title`}>Explore the route</h2>
+        <div><p className="trip-route-map-kicker">Interactive route</p><h2 id={`${mapDialogId}-title`}>Explore {tripTitle}</h2></div>
         <button type="button" aria-label="Close interactive map" onClick={() => mapDialog.current?.close()}>×</button>
       </header>
-      {mapExpanded && <div className="trip-route-map-dialog-layout">
-        <div className="trip-route-map-dialog-canvas">
-          <SafariRouteMap stops={routeStops} selectedIndex={selectedStop} onSelect={setSelectedStop} onExplore={exploreStop} mode="expanded"/>
+      {mapExpanded && <>
+        <div className="trip-route-map-days" role="tablist" aria-label="Itinerary days" ref={dayTabs} onKeyDown={moveDayTab}>
+          {days.map(day => <button key={day.id} type="button" role="tab" id={`${mapDialogId}-day-${day.dayNumber}`}
+            aria-controls={`${mapDialogId}-day-detail`} aria-selected={day.dayNumber === selected.dayNumber}
+            tabIndex={day.dayNumber === selected.dayNumber ? 0 : -1} onClick={() => selectDay(day.dayNumber)}>Day {day.dayNumber}</button>)}
         </div>
-        <div className="trip-route-map-dialog-sidebar">
-          <div className="trip-route-map-dialog-detail" aria-live="polite">
-            <h3>{activeStop.name}</h3>
-            <p>{activeStop.description}</p>
-            <button type="button" onClick={() => exploreStop(selectedStop)}>View day {activeStop.dayNumber} in the itinerary <span aria-hidden="true">→</span></button>
+        <div className="trip-route-map-dialog-layout">
+          <div className="trip-route-map-dialog-canvas">
+            <SafariRouteMap stops={routeStops} dayNumbers={dayNumbers} selection={mapSelection} onSelect={setSelected} expanded/>
           </div>
-          <nav className="trip-route-map-stops" aria-label="Choose a route stop">
-            {stopList}
-          </nav>
+          <div className="trip-route-map-dialog-sidebar" id={`${mapDialogId}-day-detail`} role="tabpanel"
+            aria-labelledby={`${mapDialogId}-day-${selected.dayNumber}`} tabIndex={0} ref={dayDetails}>
+            {activeDay && <div className="trip-route-map-dialog-detail" aria-live="polite">
+              <p className="trip-route-map-kicker">Day {activeDay.dayNumber}</p>
+              <h3>{activeDay.title}</h3>
+              {showDaySummary && <p>{activeDay.summary}</p>}
+              {activeNarrative && <p>{activeNarrative}</p>}
+              {!activeStop && <p>This day has no marked stop on the map.</p>}
+              <button type="button" onClick={() => exploreDay(activeDay.dayNumber)}>View day {activeDay.dayNumber} in the itinerary <span aria-hidden="true">→</span></button>
+            </div>}
+          </div>
         </div>
-      </div>}
+      </>}
     </dialog>}
   </section>;
 }
