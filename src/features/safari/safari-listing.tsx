@@ -1,7 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import {FigmaIcon} from "@/components/figma-icon";
-import type {Itinerary, ItineraryImage} from "@/features/itinerary/model";
+import type {ItinerarySummary, ItineraryImage} from "@/features/itinerary/model";
 import {formatItineraryDuration} from "@/features/itinerary/presentation";
 import {readSafariFilters, safariFilterKeys} from "./catalog";
 import type {SafariCategory} from "./category";
@@ -13,7 +13,7 @@ export type SafariSearch = Record<string, string | string[] | undefined>;
 const labels = {duration: "Duration", month: "Travel month", price: "Budget per person (USD)", accommodation: "Accommodation", destination: "Destination", interest: "Interest"};
 const dollars = (value: number) => new Intl.NumberFormat("en-US", {style: "currency", currency: "USD", maximumFractionDigits: 0}).format(value);
 
-export function tripsInSafariCategory(category: SafariCategory, trips: Itinerary[]) {
+export function tripsInSafariCategory(category: SafariCategory, trips: ItinerarySummary[]) {
   const index = new Map(trips.map(trip => [trip.slug, trip]));
   const slugs = new Set([...(category.tripSlugs ?? []), ...trips.filter(trip => trip.catalog?.category === category.slug).map(trip => trip.slug)]);
   return [...slugs].flatMap(slug => index.get(slug) || []);
@@ -28,8 +28,8 @@ export function SafariListing({
   heading = "Explore the itineraries",
   preview = false,
 }: {
-  trips: Itinerary[];
-  categories?: {slug: string; title: string; trips: Itinerary[]}[];
+  trips: ItinerarySummary[];
+  categories?: {slug: string; title: string; trips: ItinerarySummary[]}[];
   query: SafariSearch;
   action: string;
   fallback: ItineraryImage;
@@ -61,7 +61,7 @@ export function SafariListing({
       </label>)}
       <div className="safari-filters__actions">
         <button type="submit" className="button button--orange">Apply filters</button>
-        <Link href={target}>Clear filters</Link>
+        <Link href={target} prefetch={preview ? false : undefined}>Clear filters</Link>
       </div>
     </form>
     <p className="safari-listing__count" role="status">{visible.length} {visible.length === 1 ? "itinerary" : "itineraries"}</p>
@@ -71,7 +71,7 @@ export function SafariListing({
         const categoryLabel = categories?.find(category => category.trips.some(trip => trip.slug === item.slug))?.title;
         const href = `${prefix}/trips/${item.slug}`;
         return <article className="safari-itinerary-card" key={item.slug}>
-          <Link className="safari-itinerary-card__link" href={href} aria-label={`View itinerary for ${item.title}`}>
+          <Link className="safari-itinerary-card__link" href={href} prefetch={preview ? false : undefined} aria-label={`View itinerary for ${item.title}`}>
             <div className="safari-itinerary-card__image">
               <Image src={item.heroImage || fallback.src} alt={item.heroImage ? item.heroImageAlt || "" : fallback.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 33vw"/>
               <span>{formatItineraryDuration(item)}</span>

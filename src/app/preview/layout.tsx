@@ -8,7 +8,7 @@ export const metadata: Metadata = {robots: {index: false, follow: false, noarchi
 
 export default function PreviewLayout({children}: {children: ReactNode}) {
   return <>
-    <aside className="safari-preview-banner" aria-label="Publication status"><strong>Private website preview</strong><Link href="/preview">Safari overview</Link></aside>
+    <aside className="safari-preview-banner" aria-label="Publication status"><strong>Private website preview</strong><Link href="/preview" prefetch={false}>Safari overview</Link></aside>
     {children}
   </>;
 }

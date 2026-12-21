@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import {notFound, permanentRedirect} from "next/navigation";
+import {notFound, redirect} from "next/navigation";
 import {PortableText} from "@portabletext/react";
 import {ButtonLink} from "@/components/button-link";
 import {FaqSection} from "@/components/faq-section";
@@ -11,19 +11,26 @@ import {getSafariCategory, readSafariFilters} from "./catalog";
 import {filterSafariTrips} from "./filters";
 import {SafariListing, tripsInSafariCategory, type SafariSearch} from "./safari-listing";
 import {websiteMetadata} from "./metadata";
-import {readSafariCategories, readWebsiteTrips} from "./server";
+import {PreviewUnavailable} from "./preview-unavailable";
+import {readPreviewCategories, readPreviewTrips, readSafariCategories, readWebsiteTrips} from "./server";
 import "./safari-category.css";
 
 type Search = Promise<SafariSearch>;
 const fallback = {src: "/images/figma/trips-hero-figma.png", alt: "Zebras crossing the Tanzanian plains"};
+const existingCategoryPages: Record<string, string> = {
+  "private-tanzania-safaris": "/trips?category=private-safari",
+  "great-migration-safaris": "/trips?category=great-migration-north",
+  "joining-group-safaris": "/trips?category=joining-safari",
+  "tanzania-safari-and-zanzibar": "/safari-and-zanzibar",
+};
 
 function internalPath(href: string) {
   return /^\/(?!\/)[a-zA-Z0-9/?#%&=._-]*$/.test(href);
 }
 
 export async function safariCategoryMetadata(slug: string, searchParams: Search, preview = false) {
-  const [categories, query] = await Promise.all([readSafariCategories(preview), searchParams]);
-  const category = categories.find(item => item.slug === slug);
+  const [categories, query] = await Promise.all([preview ? readPreviewCategories() : readSafariCategories(), searchParams]);
+  const category = categories?.find(item => item.slug === slug);
   const metadata = websiteMetadata({
     title: category?.title || getSafariCategory(slug)?.title || "Safari category",
     description: category?.introduction,
@@ -39,14 +46,18 @@ export async function safariCategoryMetadata(slug: string, searchParams: Search,
 
 export async function SafariCategoryPage({slug, searchParams, preview = false}: {slug: string; searchParams: Search; preview?: boolean}) {
   if (!getSafariCategory(slug)) notFound();
-  const [categories, query] = await Promise.all([readSafariCategories(preview), searchParams]);
+  const [categories, draftTrips, query] = await Promise.all([
+    preview ? readPreviewCategories() : readSafariCategories(),
+    preview ? readPreviewTrips() : undefined,
+    searchParams,
+  ]);
+  if (!categories || (preview && !draftTrips)) return <PreviewUnavailable/>;
   const category = categories.find(item => item.slug === slug);
   if (!category) {
-    if (!preview && slug === "private-tanzania-safaris") permanentRedirect("/trips?category=private-safari");
-    if (!preview && slug === "great-migration-safaris") permanentRedirect("/trips?category=great-migration-north");
+    if (!preview && existingCategoryPages[slug]) redirect(existingCategoryPages[slug]);
     notFound();
   }
-  const trips = await readWebsiteTrips(preview);
+  const trips = draftTrips ?? await readWebsiteTrips();
   const categoryTrips = tripsInSafariCategory(category, trips);
   const visible = filterSafariTrips(categoryTrips, readSafariFilters(query), preview);
   const path = `/${slug}`;
@@ -73,7 +84,7 @@ export async function SafariCategoryPage({slug, searchParams, preview = false}: 
     <section className="trips-intro section-shell safari-category__hero">
       <Image src={hero.src} alt={hero.alt} fill loading="eager" quality={90} sizes={publicHeroImageSizes}/>
       <div>
-        <nav aria-label="Breadcrumb"><Link href={allTripsHref}>All safaris</Link> <span aria-hidden> / </span> <span>{category.title}</span></nav>
+        <nav aria-label="Breadcrumb"><Link href={allTripsHref} prefetch={preview ? false : undefined}>All safaris</Link> <span aria-hidden> / </span> <span>{category.title}</span></nav>
         <h1>{category.heading}</h1>
         <p>{category.introduction}</p>
         <ButtonLink href="#itineraries">Browse {categoryTrips.length === 1 ? "the itinerary" : "itineraries"}</ButtonLink>
@@ -88,7 +99,7 @@ export async function SafariCategoryPage({slug, searchParams, preview = false}: 
     {category.faqs?.length ? <FaqSection items={category.faqs} compact/> : null}
     {Boolean(category.relatedSlugs?.length || category.links?.length) && <section className="section-shell safari-category__content">
       <h2>Keep exploring</h2>
-      <ul>{categories.filter(item => category.relatedSlugs?.includes(item.slug)).map(item => <li key={item.slug}><Link href={`${prefix}/${item.slug}`}>{item.title}</Link></li>)}
+      <ul>{categories.filter(item => category.relatedSlugs?.includes(item.slug)).map(item => <li key={item.slug}><Link href={`${prefix}/${item.slug}`} prefetch={preview ? false : undefined}>{item.title}</Link></li>)}
         {(category.links ?? []).filter(link => internalPath(link.href)).map(link => <li key={link.href}><Link href={link.href}>{link.label}</Link></li>)}</ul>
     </section>}
   </MarketingShell>;

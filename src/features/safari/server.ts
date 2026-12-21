@@ -4,7 +4,7 @@ import {cache} from "react";
 import {headers} from "next/headers";
 import {notFound} from "next/navigation";
 import {getPublicItineraryRepository} from "@/features/itinerary/storage";
-import {listSafariCategories, listSanityItineraries} from "@/sanity/content";
+import {getSanityDraftItinerary, listSafariCategories, listSanityDraftItinerarySummaries} from "@/sanity/content";
 import {previewAuthorized} from "./preview-access";
 
 const authorizePreview = cache(async () => {
@@ -13,11 +13,17 @@ const authorizePreview = cache(async () => {
   if (!previewAuthorized(host, requestHeaders.get("authorization") || "")) notFound();
 });
 
-export const readSafariCategories = cache(async (preview = false) => {
-  if (preview) {
-    await authorizePreview();
-    return listSafariCategories(true);
+async function readDraft<T>(read: () => Promise<T>): Promise<T | undefined> {
+  await authorizePreview();
+  try {
+    return await read();
+  } catch (error) {
+    console.error("Sanity draft preview request failed", error instanceof Error ? error.name : "Unknown error");
+    return undefined;
   }
+}
+
+export const readSafariCategories = cache(async () => {
   try {
     return await listSafariCategories();
   } catch (error) {
@@ -26,8 +32,8 @@ export const readSafariCategories = cache(async (preview = false) => {
   }
 });
 
-export const readWebsiteTrips = cache(async (preview = false) => {
-  if (!preview) return getPublicItineraryRepository().list();
-  await authorizePreview();
-  return listSanityItineraries(true);
-});
+export const readWebsiteTrips = cache(() => getPublicItineraryRepository().list());
+export const readWebsiteTrip = cache(async (slug: string) => (await readWebsiteTrips()).find(trip => trip.slug === slug) ?? null);
+export const readPreviewCategories = cache(() => readDraft(() => listSafariCategories(true)));
+export const readPreviewTrips = cache(() => readDraft(listSanityDraftItinerarySummaries));
+export const readPreviewTrip = cache((slug: string) => readDraft(() => getSanityDraftItinerary(slug)));

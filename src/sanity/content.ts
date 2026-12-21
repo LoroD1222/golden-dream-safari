@@ -2,7 +2,7 @@ import "server-only";
 
 import {defineQuery} from "groq";
 import type {AccommodationRecord, Review, ReviewCategory, SiteSettings} from "@/features/content/model";
-import type {Itinerary} from "@/features/itinerary/model";
+import type {Itinerary, ItinerarySummary} from "@/features/itinerary/model";
 import type {SafariCategory} from "@/features/safari/category";
 import {sanityClient} from "@/sanity/client";
 
@@ -55,16 +55,20 @@ const settingsQuery = defineQuery(/* groq */ `
   }
 `);
 
-const itinerariesQuery = defineQuery(/* groq */ `
-  *[_type == "goldenDreamItinerary"] | order(_updatedAt desc) {
-    "id": _id, sourceId, sourcePath, sourceUrl, tripType, routeFamily,
-    "slug": slug.current, title, summary,
+const itinerarySummaryProjection = /* groq */ `
+    "slug": slug.current, title, tripType,
     "heroImage": heroImage.image.asset->url, "heroImageAlt": heroImage.alt,
-    seo{${seoProjection}}, catalog{ "category": category->slug.current, months, accommodation, interests, start, finish, cta, ratesProposed },
+    catalog{ "category": category->slug.current, months, accommodation, interests, start, finish, cta, ratesProposed },
+    durationDays, destinations, startingPrice, currency, status,
+    priceTiers[]{_key, name, price, suffix, description}
+`;
+
+const itineraryProjection = /* groq */ `
+    ${itinerarySummaryProjection},
+    "id": _id, sourceId, sourcePath, sourceUrl, routeFamily, summary, seo{${seoProjection}},
     overviewTitle, overviewParagraphs, highlights,
     galleryImages[defined(image.asset->url)]{${imageProjection}},
     routeStops[]{_key, name, label, description, dayNumber, "coordinates": {"lat": coordinates.lat, "lng": coordinates.lng}},
-    durationDays, destinations, startingPrice, currency, status,
     days[]{
       "id": _key, dayNumber, title, summary, narrative, habitat, driveTime, distance,
       activityLevel, "meals": coalesce(meals, []),
@@ -74,13 +78,23 @@ const itinerariesQuery = defineQuery(/* groq */ `
       "image": image.image.asset->url, "imageAlt": image.alt, dropOffNote
     },
     "inclusions": coalesce(inclusions, []), "exclusions": coalesce(exclusions, []), onRequestItems, priceIntroduction,
-    priceTiers[]{_key, name, price, suffix, description},
     optionalExperiences[]{_key, name, price, note}, travelStyle,
     practicalInformation, packingNotes, bookingConditions,
     faqs[]{_key, question, answer},
     "relatedTripSlugs": relatedTrips[]->slug.current,
     "createdAt": _createdAt, "updatedAt": _updatedAt
-  }
+`;
+
+const itinerariesQuery = defineQuery(/* groq */ `
+  *[_type == "goldenDreamItinerary"] | order(_updatedAt desc) {${itineraryProjection}}
+`);
+
+const itinerarySummariesQuery = defineQuery(/* groq */ `
+  *[_type == "goldenDreamItinerary"] | order(_updatedAt desc) {${itinerarySummaryProjection}}
+`);
+
+const itineraryBySlugQuery = defineQuery(/* groq */ `
+  *[_type == "goldenDreamItinerary" && slug.current == $slug] | order(_updatedAt desc)[0] {${itineraryProjection}}
 `);
 
 export async function listSanityReviewCategories() {
@@ -103,28 +117,45 @@ function getEditorialClient(preview: boolean) {
   if (!preview) return sanityClient;
   const token = process.env.SANITY_API_READ_TOKEN;
   if (!token || process.env.VERCEL_ENV === "production") throw new Error("Sanity draft preview is unavailable");
-  return sanityClient.withConfig({token, useCdn: false});
+  return sanityClient.withConfig({token, useCdn: false, maxRetries: 1});
 }
 
 function editorialQueryOptions(preview: boolean) {
-  return {perspective: preview ? "drafts" as const : "published" as const, cache: "no-store" as const, signal: AbortSignal.timeout(10_000)};
+  return preview
+    ? {perspective: "drafts" as const, cache: "no-store" as const, timeout: 6_000}
+    : {perspective: "published" as const, cache: "no-store" as const, signal: AbortSignal.timeout(10_000)};
 }
 
 export async function listSafariCategories(preview = false) {
   return getEditorialClient(preview).fetch<SafariCategory[]>(safariCategoriesQuery, {}, editorialQueryOptions(preview));
 }
 
-export async function listSanityItineraries(preview = false) {
-  type SanityItinerary = Omit<Itinerary, "startingPrice" | "heroImage" | "heroImageAlt"> & {
-    startingPrice: number | null;
-    heroImage: string | null;
-    heroImageAlt: string | null;
-  };
-  const items = await getEditorialClient(preview).fetch<SanityItinerary[]>(itinerariesQuery, {}, editorialQueryOptions(preview));
-  return items.map(item => ({
+type SanityItinerary<T> = Omit<T, "startingPrice" | "heroImage" | "heroImageAlt"> & {
+  startingPrice: number | null;
+  heroImage: string | null;
+  heroImageAlt: string | null;
+};
+
+function normalizeItinerary<T>(item: SanityItinerary<T>) {
+  return {
     ...item,
     startingPrice: typeof item.startingPrice === "number" ? item.startingPrice : undefined,
     heroImage: item.heroImage ?? undefined,
     heroImageAlt: item.heroImage ? item.heroImageAlt?.trim() || undefined : undefined,
-  }));
+  };
+}
+
+export async function listSanityItineraries(): Promise<Itinerary[]> {
+  const items = await sanityClient.fetch<SanityItinerary<Itinerary>[]>(itinerariesQuery, {}, editorialQueryOptions(false));
+  return items.map(normalizeItinerary<Itinerary>);
+}
+
+export async function listSanityDraftItinerarySummaries(): Promise<ItinerarySummary[]> {
+  const items = await getEditorialClient(true).fetch<SanityItinerary<ItinerarySummary>[]>(itinerarySummariesQuery, {}, editorialQueryOptions(true));
+  return items.map(normalizeItinerary<ItinerarySummary>);
+}
+
+export async function getSanityDraftItinerary(slug: string): Promise<Itinerary | null> {
+  const item = await getEditorialClient(true).fetch<SanityItinerary<Itinerary> | null>(itineraryBySlugQuery, {slug}, editorialQueryOptions(true));
+  return item ? normalizeItinerary<Itinerary>(item) : null;
 }

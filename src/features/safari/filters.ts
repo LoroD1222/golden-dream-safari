@@ -1,7 +1,7 @@
-import type {Itinerary} from "@/features/itinerary/model";
+import type {ItinerarySummary} from "@/features/itinerary/model";
 import {months, type SafariFilters} from "./catalog";
 
-export function tripFilterPrice(trip: Itinerary, preview: boolean) {
+export function tripFilterPrice(trip: ItinerarySummary, preview: boolean) {
   if (trip.catalog?.ratesProposed && !preview) return undefined;
   if (typeof trip.startingPrice === "number") return trip.startingPrice;
   const publishedRates = trip.catalog && !trip.catalog.ratesProposed;
@@ -13,7 +13,7 @@ export function tripFilterPrice(trip: Itinerary, preview: boolean) {
   return amounts.length ? Math.min(...amounts) : undefined;
 }
 
-export function filterSafariTrips(trips: Itinerary[], filters: SafariFilters, preview: boolean) {
+export function filterSafariTrips(trips: ItinerarySummary[], filters: SafariFilters, preview: boolean) {
   return trips.filter(trip => {
     const price = filters.price ? tripFilterPrice(trip, preview) : undefined;
     return (!filters.duration || trip.durationDays === Number(filters.duration)) &&
@@ -25,7 +25,7 @@ export function filterSafariTrips(trips: Itinerary[], filters: SafariFilters, pr
   });
 }
 
-export function safariFilterOptions(trips: Itinerary[], preview: boolean) {
+export function safariFilterOptions(trips: ItinerarySummary[], preview: boolean) {
   const ordered = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b));
   const prices = trips.flatMap(trip => {
     const amount = tripFilterPrice(trip, preview);

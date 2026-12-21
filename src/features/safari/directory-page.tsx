@@ -6,7 +6,7 @@ import {FigmaIcon} from "@/components/figma-icon";
 import {MarketingShell, publicHeroImageSizes} from "@/components/marketing-shell";
 import {StructuredData} from "@/components/structured-data";
 import {siteOrigin} from "@/data/site";
-import type {Itinerary} from "@/features/itinerary/model";
+import type {ItinerarySummary} from "@/features/itinerary/model";
 import {getSafariCategory} from "./catalog";
 import type {SafariCategory} from "./category";
 import {SafariListing, tripsInSafariCategory, type SafariSearch} from "./safari-listing";
@@ -23,7 +23,7 @@ const categoryGuide: Record<string, string> = {
   "tanzania-safari-and-zanzibar": "Pair wildlife drives with time on the Zanzibar coast.",
 };
 
-export function safariDirectoryGroups(categories: SafariCategory[], trips: Itinerary[]) {
+export function safariDirectoryGroups(categories: SafariCategory[], trips: ItinerarySummary[]) {
   return categories.filter(category => getSafariCategory(category.slug)).map(category => ({
     ...category,
     trips: tripsInSafariCategory(category, trips),
@@ -71,7 +71,7 @@ export function SafariDirectoryPage({
     {groups.length > 0 && <section className="safari-directory__categories section-shell" aria-labelledby="safari-types-title">
       <h2 id="safari-types-title">Choose your safari</h2>
       <div className="safari-directory__category-grid">
-        {groups.map(group => <Link href={`${prefix}/${group.slug}`} className="safari-directory__category" key={group.slug}>
+        {groups.map(group => <Link href={`${prefix}/${group.slug}`} prefetch={preview ? false : undefined} className="safari-directory__category" key={group.slug}>
           <div className="safari-directory__category-image">
             <Image src={group.featuredImage?.src || directoryHero.src} alt="" fill sizes="(max-width: 360px) 100vw, (max-width: 950px) 50vw, 25vw"/>
           </div>

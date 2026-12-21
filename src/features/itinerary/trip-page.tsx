@@ -7,7 +7,8 @@ import {MarketingShell, publicHeroImageSizes} from "@/components/marketing-shell
 import {StructuredData} from "@/components/structured-data";
 import {siteOrigin} from "@/data/site";
 import {formatItineraryDuration, formatItineraryPrice, itineraryPriceSuffix} from "@/features/itinerary/presentation";
-import {readWebsiteTrips} from "@/features/safari/server";
+import {PreviewUnavailable} from "@/features/safari/preview-unavailable";
+import {readPreviewTrip, readPreviewTrips, readWebsiteTrip, readWebsiteTrips} from "@/features/safari/server";
 import {getSafariCategory} from "@/features/safari/catalog";
 import {websiteMetadata} from "@/features/safari/metadata";
 import {getPublicAccommodationRepository, getPublicReviewRepository, getPublicSiteSettingsRepository} from "@/features/content/storage";
@@ -29,9 +30,9 @@ const fallbackHighlights = [
 ];
 
 export async function tripMetadata(slug: string, preview = false) {
-  const item = (await readWebsiteTrips(preview)).find(trip => trip.slug === slug);
+  const item = await (preview ? readPreviewTrip(slug) : readWebsiteTrip(slug));
   return websiteMetadata({
-    title: item?.title || "Trip not found",
+    title: item?.title || (preview && item === undefined ? "Preview temporarily unavailable" : "Trip not found"),
     path: `/trips/${slug}`,
     description: item?.summary,
     seo: item?.seo,
@@ -40,9 +41,13 @@ export async function tripMetadata(slug: string, preview = false) {
 }
 
 export async function WebsiteTripPage({slug, preview = false}: {slug: string; preview?: boolean}) {
-  const itineraryItems = await readWebsiteTrips(preview);
-  const itinerary = itineraryItems.find(item => item.slug === slug);
+  const [itinerary, items] = await Promise.all([
+    preview ? readPreviewTrip(slug) : readWebsiteTrip(slug),
+    preview ? readPreviewTrips() : readWebsiteTrips(),
+  ]);
+  if (itinerary === undefined) return <PreviewUnavailable/>;
   if (!itinerary) notFound();
+  const itineraryItems = items ?? [];
   const pathPrefix = preview ? "/preview" : "";
   const category = getSafariCategory(itinerary.catalog?.category || "");
   const quoteHref = preview ? "#price" : `/contact?trip=${itinerary.slug}#quote`;

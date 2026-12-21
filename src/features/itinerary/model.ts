@@ -127,6 +127,11 @@ export type Itinerary = {
   updatedAt: string;
 };
 
+export type ItinerarySummary = Pick<Itinerary,
+  "slug" | "title" | "tripType" | "heroImage" | "heroImageAlt" | "catalog" |
+  "durationDays" | "destinations" | "startingPrice" | "currency" | "status" | "priceTiers"
+>;
+
 export type ItineraryInput = Omit<Itinerary, "id" | "createdAt" | "updatedAt">;
 
 export interface ItineraryRepository {
