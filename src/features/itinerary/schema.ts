@@ -9,18 +9,19 @@ const activitySchema = z.object({
   location: z.string().trim().max(160).optional(),
 });
 
+const itineraryImageSchema = z.object({
+  src: z.string().trim().min(1).max(500),
+  alt: z.string().trim().min(1).max(240),
+  caption: z.string().trim().max(500).optional(),
+});
+
 const accommodationSchema = z.object({
   name: z.string().trim().min(1).max(160),
   category: z.enum(["Group camping", "Mid-range lodge", "Private luxury", "Other"]),
   location: z.string().trim().min(1).max(160),
   description: text,
   image: z.string().trim().max(500).optional(),
-});
-
-const itineraryImageSchema = z.object({
-  src: z.string().trim().min(1).max(500),
-  alt: z.string().trim().min(1).max(240),
-  caption: z.string().trim().max(500).optional(),
+  galleryImages: z.array(itineraryImageSchema).max(20).optional(),
 });
 
 const routeStopSchema = z.object({

@@ -14,6 +14,7 @@ export type Accommodation = {
   location: string;
   description: string;
   image?: string;
+  galleryImages?: ItineraryImage[];
 };
 
 export type ItineraryImage = {

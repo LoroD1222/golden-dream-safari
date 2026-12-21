@@ -60,7 +60,11 @@ const highlands: CampaignDay = {
   accommodation: {
     name: "Ngorongoro Wild Camp", category: "Other", location: "Ngorongoro Conservation Area",
     description: "An overnight in the highlands before your early start for the crater.",
-    image: "/images/accommodations/ngorongoro-wild-camp.webp",
+    galleryImages: [
+      {src: "/images/accommodations/ngorongoro-wild-camp-room.webp", alt: "Warmly lit tented room with canopy beds at Ngorongoro Wild Camp"},
+      {src: "/images/accommodations/ngorongoro-wild-camp-canopy-bed.webp", alt: "Double bed with mosquito netting and bedside lamps at Ngorongoro Wild Camp"},
+      {src: "/images/accommodations/ngorongoro-wild-camp.webp", alt: "Stairs leading to a raised guest tent at Ngorongoro Wild Camp"},
+    ],
   },
 };
 

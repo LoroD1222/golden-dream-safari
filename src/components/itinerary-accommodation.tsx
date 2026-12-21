@@ -1,19 +1,27 @@
 "use client";
 
 import Image from "next/image";
-import {useEffect, useState} from "react";
+import {type TouchEvent, useEffect, useRef, useState, useSyncExternalStore} from "react";
+import {FigmaIcon} from "@/components/figma-icon";
 import type {ItineraryDay} from "@/features/itinerary/model";
 import type {StayOption} from "@/features/itinerary/trip-supplements";
 
 const assetBasePath = "/itinerary-assets";
+const subscribeToHydration = () => () => {};
 
 export function ItineraryAccommodation({day, options, isFinalDay, isMountainTrek}: {day: ItineraryDay; options: StayOption[]; isFinalDay: boolean; isMountainTrek: boolean}) {
   const [selectedOption, setSelectedOption] = useState(0);
   const [slide, setSlide] = useState(0);
   const [paused, setPaused] = useState(false);
   const [mealInfoOpen, setMealInfoOpen] = useState(false);
+  const swipeStart = useRef<{x: number; y: number} | null>(null);
+  const galleryReady = useSyncExternalStore(subscribeToHydration, () => true, () => false);
   const selected = options[selectedOption];
-  const selectedImage = selected?.images[slide] || selected?.images[0];
+  const accommodation = day.accommodation;
+  const images = selected?.images ?? accommodation?.galleryImages;
+  const activeImage = images?.[slide] ?? images?.[0];
+  const hasGallery = (images?.length ?? 0) > 1;
+  const photo = activeImage ?? (accommodation?.image ? {src: accommodation.image, alt: ""} : undefined);
 
   useEffect(() => {
     if (paused || !selected || selected.images.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -27,8 +35,25 @@ export function ItineraryAccommodation({day, options, isFinalDay, isMountainTrek
   }
 
   function moveSlide(direction: number) {
-    if (!selected?.images.length) return;
-    setSlide(current => (current + direction + selected.images.length) % selected.images.length);
+    if (!images?.length) return;
+    setSlide(current => (current + direction + images.length) % images.length);
+  }
+
+  function startSwipe(event: TouchEvent<HTMLDivElement>) {
+    const touch = event.touches[0];
+    swipeStart.current = event.touches.length === 1 ? {x: touch.clientX, y: touch.clientY} : null;
+  }
+
+  function finishSwipe(event: TouchEvent<HTMLDivElement>) {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    const touch = event.changedTouches[0];
+    if (!start || !touch || event.touches.length > 0) return;
+    const horizontal = touch.clientX - start.x;
+    const vertical = touch.clientY - start.y;
+    if (Math.abs(horizontal) >= 45 && Math.abs(horizontal) > Math.abs(vertical) * 1.5) {
+      moveSlide(horizontal < 0 ? 1 : -1);
+    }
   }
 
   function tierIcon(tier: StayOption["tier"]) {
@@ -52,16 +77,28 @@ export function ItineraryAccommodation({day, options, isFinalDay, isMountainTrek
       </button>}
     </div>
     {day.meals.length > 0 && <p className="trip-ref-meal-note" id={`meal-plan-note-${day.dayNumber}`} hidden={!mealInfoOpen}>Meals are prepared during the trip. Please tell us about allergies or dietary requirements when you request your quote.</p>}
-    {!isFinalDay && !selected && day.accommodation && <div className={`trip-ref-accommodation-text${day.accommodation.image ? " has-photo" : ""}`}>
-      {day.accommodation.image && <div className="trip-ref-accommodation-photo">
-        <Image src={day.accommodation.image} alt="" fill sizes="(max-width: 600px) 95vw, (max-width: 900px) 36vw, min(27vw, 440px)"/>
+    {!isFinalDay && !selected && accommodation && <div className={`trip-ref-accommodation-text${photo ? " has-photo" : ""}`}>
+      {photo && <div
+        className={`trip-ref-accommodation-photo${hasGallery ? " has-gallery" : ""}`}
+        role={hasGallery ? "group" : undefined}
+        aria-label={hasGallery ? `${accommodation.name} photos` : undefined}
+        onTouchStart={hasGallery ? startSwipe : undefined}
+        onTouchEnd={hasGallery ? finishSwipe : undefined}
+        onTouchCancel={hasGallery ? () => {swipeStart.current = null;} : undefined}
+      >
+        <Image src={photo.src} alt={photo.alt} fill sizes="(max-width: 600px) 95vw, (max-width: 900px) 36vw, min(27vw, 440px)"/>
+        {hasGallery && <div className="trip-ref-accommodation-controls">
+          <button type="button" aria-label="Previous accommodation photo" disabled={!galleryReady} onClick={() => moveSlide(-1)}><FigmaIcon name="chevron-prev"/></button>
+          <span role="status"><span className="sr-only">Photo </span>{slide + 1} / {images?.length}</span>
+          <button type="button" aria-label="Next accommodation photo" disabled={!galleryReady} onClick={() => moveSlide(1)}><FigmaIcon name="chevron-next"/></button>
+        </div>}
       </div>}
       <div className="trip-ref-accommodation-details">
-        <span>{day.accommodation.category === "Other" ? (isMountainTrek ? "Mountain stay" : "Overnight stay") : day.accommodation.category}</span>
-        <div><h4>{day.accommodation.name}</h4><p>{day.accommodation.description}</p><small>{day.accommodation.location}</small></div>
+        <span>{accommodation.category === "Other" ? (isMountainTrek ? "Mountain stay" : "Overnight stay") : accommodation.category}</span>
+        <div><h4>{accommodation.name}</h4><p>{accommodation.description}</p><small>{accommodation.location}</small></div>
       </div>
     </div>}
-    {!isFinalDay && selected && selectedImage && <div className="trip-ref-lodge">
+    {!isFinalDay && selected && activeImage && <div className="trip-ref-lodge">
       <div className="trip-ref-lodge-options" role="group" aria-label={`Day ${day.dayNumber} accommodation options`}>
         <p>Options based on your packages:</p>
         {options.map((option, index) => <button
@@ -86,9 +123,9 @@ export function ItineraryAccommodation({day, options, isFinalDay, isMountainTrek
       >
         <span className="trip-ref-lodge-photo" style={{height: "var(--trip-ref-lodge-photo-height, 288px)"}}>
           <Image
-            key={`${selectedOption}-${slide}-${selectedImage.src}`}
-            src={selectedImage.src}
-            alt={selectedImage.alt}
+            key={`${selectedOption}-${slide}-${activeImage.src}`}
+            src={activeImage.src}
+            alt={activeImage.alt}
             fill
             quality={95}
             sizes="(max-width: 1100px) 100vw, 426px"

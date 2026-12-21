@@ -255,6 +255,7 @@ html:has(.trip-route-map-dialog[open]) {overflow: hidden}
 .trip-ref-itinerary summary:focus-visible,
 .trip-ref-meal:focus-visible,
 .trip-ref-lodge-option:focus-visible,
+.trip-ref-accommodation-controls button:focus-visible,
 .trip-ref-lodge-arrows button:focus-visible {outline: 2px solid var(--rit-accent); outline-offset: 2px}
 
 .trip-ref-itinerary details {scroll-margin-top: var(--trip-section-offset,112px); border-top: 1px solid var(--rit-line)}
@@ -332,6 +333,13 @@ html:has(.trip-route-map-dialog[open]) {overflow: hidden}
 .trip-ref-accommodation-text.has-photo {grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); gap: 0; overflow: hidden; padding: 0; border-left-width: 1px; background: white}
 .trip-ref-accommodation-photo {position: relative; min-height: 176px; background: var(--rit-cream)}
 .trip-ref-accommodation-photo img {object-fit: cover}
+.trip-ref-accommodation-photo.has-gallery {aspect-ratio: 4 / 3; touch-action: pan-y pinch-zoom}
+.trip-ref-accommodation-photo.has-gallery > img {object-position: center 65%}
+.trip-ref-accommodation-controls {position: absolute; right: 10px; bottom: 10px; display: flex; gap: 6px; align-items: center}
+.trip-ref-accommodation-controls button {display: grid; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%; place-items: center; background: #fff; cursor: pointer}
+.trip-ref-accommodation-controls button:hover {background: var(--rit-cream)}
+.trip-ref-accommodation-controls button:disabled {opacity: .7; cursor: default}
+.trip-ref-accommodation-controls > span {padding: 5px 9px; border-radius: 999px; background: var(--rit-ink); color: #fff; font-size: 12px; font-weight: 700; white-space: nowrap}
 .has-photo .trip-ref-accommodation-details {display: grid; align-content: center; gap: 12px; padding: clamp(16px, 2.2vw, 30px)}
 
 .trip-ref-lodge {display: grid; grid-template-columns: minmax(0,351px) minmax(0,1fr); gap: 11px; align-items: start; margin-bottom: 35px}
