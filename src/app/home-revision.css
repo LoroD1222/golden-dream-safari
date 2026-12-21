@@ -847,7 +847,6 @@ main,section,article,aside,nav,header,footer,div {min-width: 0}
   }
   .site-nav__item {display: block; border-bottom: 1px solid rgba(36,29,23,.1); color: var(--ink); font-size: 18px; font-weight: 680}
   .site-nav__item a {display: flex; min-height: 60px; align-items: center; justify-content: space-between; padding: 0 8px; border-radius: 0; transition: color .18s ease,padding .18s ease}
-  .site-nav__item a::after {color: var(--orange); content: "\2197"; font-size: 18px; opacity: .8}
   .site-nav__item a:hover,.site-nav__item a:focus-visible,.site-nav a[aria-current=page] {background: transparent; color: #a4520f; padding-left: 14px}
   .site-nav__mobile-cta {width: 100%; justify-content: space-between; margin-top: auto; padding: 5px 5px 5px 20px}
   .site-nav--open {opacity: 1; pointer-events: auto; transform: translateX(0); visibility: visible}

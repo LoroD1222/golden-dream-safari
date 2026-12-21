@@ -80,7 +80,11 @@
     font-size: 16px;
   }
 
-  .site-nav__safaris-links li a::after {
-    content: none;
+  .site-nav__item > a::after {
+    content: "";
+    flex: 0 0 24px;
+    height: 24px;
+    background-color: #1f4d2e;
+    mask: url("/icons/figma/arrow-up-right.svg") center / 36px 36px no-repeat;
   }
 }
