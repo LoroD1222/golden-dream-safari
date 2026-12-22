@@ -10,7 +10,7 @@ import "./site-header.css";
 
 const links = [
   {href: "/kilimanjaro", label: "Kilimanjaro"},
-  {href: "/trips#treks-zanzibar", label: "Zanzibar"},
+  {href: "/trips?category=zanzibar#zanzibar", label: "Zanzibar"},
   {href: "/trips#day-trips", label: "Day trips"},
   {href: "/about", label: "About"},
   {href: "/reviews", label: "Reviews"},

@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import {FigmaIcon} from "@/components/figma-icon";
 import type {ItinerarySummary, ItineraryImage} from "@/features/itinerary/model";
-import {formatItineraryDuration} from "@/features/itinerary/presentation";
+import {formatItineraryDuration, getTripCardImage} from "@/features/itinerary/presentation";
 import {readSafariFilters, safariFilterKeys} from "./catalog";
 import type {SafariCategory} from "./category";
 import {filterSafariTrips, safariFilterOptions, tripFilterPrice} from "./filters";
@@ -70,10 +70,11 @@ export function SafariListing({
         const price = tripFilterPrice(item, preview);
         const categoryLabel = categories?.find(category => category.trips.some(trip => trip.slug === item.slug))?.title;
         const href = `${prefix}/trips/${item.slug}`;
+        const image = getTripCardImage(item.slug, item.heroImage ? {src: item.heroImage, alt: item.heroImageAlt || ""} : fallback);
         return <article className="safari-itinerary-card" key={item.slug}>
           <Link className="safari-itinerary-card__link" href={href} prefetch={preview ? false : undefined} aria-label={`View itinerary for ${item.title}`}>
             <div className="safari-itinerary-card__image">
-              <Image src={item.heroImage || fallback.src} alt={item.heroImage ? item.heroImageAlt || "" : fallback.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 33vw"/>
+              <Image src={image.src} alt={image.alt} fill sizes="(max-width: 640px) 100vw, (max-width: 980px) 50vw, 33vw"/>
               <span>{formatItineraryDuration(item)}</span>
             </div>
             <div className="safari-itinerary-card__body">

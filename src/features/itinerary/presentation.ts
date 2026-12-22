@@ -1,4 +1,19 @@
-import type {Itinerary} from "@/features/itinerary/model";
+import type {Itinerary, ItineraryImage} from "@/features/itinerary/model";
+
+const tripCardImages = new Map<string, ItineraryImage>([
+  ["4-days-northern-tanzania-joining-safari", {
+    src: "/images/itineraries/cheetahs-on-termite-mound.webp",
+    alt: "Two cheetahs on a termite mound in open grassland",
+  }],
+  ["5-days-northern-tanzania-joining-safari", {
+    src: "/images/itineraries/cheetah-beside-safari-vehicle.webp",
+    alt: "A cheetah looking over the edge of a safari vehicle",
+  }],
+]);
+
+export function getTripCardImage(slug: string, fallback: ItineraryImage): ItineraryImage {
+  return tripCardImages.get(slug) ?? fallback;
+}
 
 export function formatItineraryDuration(itinerary: Pick<Itinerary, "durationDays" | "tripType">) {
   if (itinerary.tripType === "Day trip") return "Full day";
