@@ -1,6 +1,10 @@
 import type {Itinerary, ItineraryImage} from "@/features/itinerary/model";
 
 const tripCardImages = new Map<string, ItineraryImage>([
+  ["3-day-serengeti-ngorongoro-safari", {
+    src: "/images/itineraries/golden-dream-safari-land-cruiser.webp",
+    alt: "Golden Dream Safaris Land Cruiser with its pop-up roof open",
+  }],
   ["4-days-northern-tanzania-joining-safari", {
     src: "/images/itineraries/cheetahs-on-termite-mound.webp",
     alt: "Two cheetahs on a termite mound in open grassland",
