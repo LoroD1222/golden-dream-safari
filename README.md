@@ -6,7 +6,7 @@ A complete Next.js implementation of the supplied Golden Dream Safaris Figma fil
 
 - Home, trip directory, reusable trip detail, reviews, about, contact, legal, 404, sitemap and robots routes.
 - Responsive layouts for desktop, tablet and mobile.
-- Three-step quote request form with validation, spam protection, and Safari Digital portal delivery with a Resend fallback.
+- Four-step Contact form and three-step Safari & Zanzibar landing page form, with validation, spam protection, and portal delivery with a Resend fallback.
 - Local itinerary editor with create, read, update and delete support.
 - Runtime-generated itinerary PDF downloads.
 - Local JSON itinerary storage behind a repository interface.

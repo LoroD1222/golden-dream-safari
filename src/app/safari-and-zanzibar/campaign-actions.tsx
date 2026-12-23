@@ -8,10 +8,12 @@ import {trackMetaEvent} from "@/components/meta-pixel";
 import {trackGoogleEvent} from "@/features/analytics/google-events";
 import {WhatsAppIcon} from "@/components/whatsapp-icon";
 import {contactDetails} from "@/data/site";
-import {quoteAttributionKeys, safariZanzibarPackages, safariZanzibarQuoteDuration, travelStyleValues, type SafariZanzibarPackageId} from "@/features/quote/model";
+import {portalQuoteEmailMaxLength, quoteAttributionKeys, safariZanzibarAccommodationStyles, safariZanzibarPackageIds, safariZanzibarPackages, travelStyleValues, type SafariZanzibarPackageId} from "@/features/quote/model";
 import {campaignWhatsAppMessage} from "./campaign";
 
 const attributionStorageKey = "safari-and-zanzibar-attribution";
+const totalSteps = 3;
+const initialQuote = {travelDate: "", adults: "2", children: "0", accommodation: "Mid-range", name: "", email: "", country: "", consent: false};
 
 function getCampaignAttribution() {
   const params = new URLSearchParams(window.location.search);
@@ -45,11 +47,16 @@ export function CampaignWhatsApp({packageId, className = "", label = "WhatsApp V
 export function CampaignQuoteForm({packageId}: {packageId: SafariZanzibarPackageId}) {
   const card = useRef<HTMLElement>(null);
   const success = useRef<HTMLHeadingElement>(null);
+  const stepHeading = useRef<HTMLHeadingElement>(null);
   const submitting = useRef(false);
+  const focusStep = useRef(false);
   const [status, setStatus] = useState<"ready" | "sending" | "sent">("ready");
+  const [step, setStep] = useState(1);
+  const [quote, setQuote] = useState(() => ({...initialQuote, packageId}));
   const [error, setError] = useState("");
-  const [hasTravelDate, setHasTravelDate] = useState(false);
   const [formVisible, setFormVisible] = useState(true);
+  const isContactStep = step === totalSteps;
+  const selectedPackage = safariZanzibarPackages[quote.packageId];
 
   useEffect(() => {
     getCampaignAttribution();
@@ -71,22 +78,47 @@ export function CampaignQuoteForm({packageId}: {packageId: SafariZanzibarPackage
     if (status === "sent") success.current?.focus();
   }, [status]);
 
+  useEffect(() => {
+    if (!focusStep.current) return;
+    focusStep.current = false;
+    stepHeading.current?.focus();
+  }, [step]);
+
+  function goToStep(next: number) {
+    focusStep.current = true;
+    setError("");
+    setStep(next);
+  }
+
   function requestAnotherQuote() {
-    setHasTravelDate(false);
+    setQuote({...initialQuote, packageId});
     setStatus("ready");
-    card.current?.focus();
+    goToStep(1);
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current || status === "sent") return;
+    if (!isContactStep) {
+      goToStep(step + 1);
+      return;
+    }
+    const name = quote.name.trim();
+    const country = quote.country.trim();
+    if (name.length < 2) {
+      setError("Please enter your full name.");
+      return;
+    }
+    if (!country) {
+      setError("Please enter your country.");
+      return;
+    }
     submitting.current = true;
     setStatus("sending");
     setError("");
 
     const form = new FormData(event.currentTarget);
     const attribution = getCampaignAttribution();
-    const whatsapp = String(form.get("whatsapp") || "").trim();
     let leadEventId: string | undefined;
 
     try {
@@ -97,21 +129,26 @@ export function CampaignQuoteForm({packageId}: {packageId: SafariZanzibarPackage
           trips: ["Wildlife safari", "Zanzibar"],
           arrival: "",
           departure: "",
-          days: safariZanzibarQuoteDuration,
-          adults: Number(form.get("adults")),
-          children: Number(form.get("children")),
+          days: `${selectedPackage.days} days`,
+          adults: Number(quote.adults),
+          children: Number(quote.children),
           travelStyle: travelStyleValues[1],
           groupType: "Private",
           interests: [],
-          name: String(form.get("name") || "").trim(),
-          email: String(form.get("email") || "").trim(),
-          whatsapp,
-          country: "",
-          preferredContact: whatsapp ? "WhatsApp" : "Email",
-          message: String(form.get("message") || ""),
-          consent: form.has("consent"),
+          name,
+          email: quote.email.trim(),
+          whatsapp: "",
+          country,
+          preferredContact: "Email",
+          message: "",
+          consent: quote.consent,
           website: String(form.get("website") || ""),
-          campaign: {packageId, travelDate: form.get("travelDate") || undefined, attribution},
+          campaign: {
+            packageId: quote.packageId,
+            travelDate: quote.travelDate || undefined,
+            accommodation: quote.accommodation,
+            attribution,
+          },
         }),
       });
 
@@ -142,42 +179,73 @@ export function CampaignQuoteForm({packageId}: {packageId: SafariZanzibarPackage
         <p>Victor’s team will be in touch with a quote for your trip.</p>
         <div className="zanzibar-quote__actions">
           <button type="button" className="button button--orange" onClick={requestAnotherQuote}>Send another request</button>
-          <CampaignWhatsApp packageId={packageId}/>
+          <CampaignWhatsApp packageId={quote.packageId}/>
         </div>
       </div> : <>
         <h2 id="campaign-quote-title">Get a free quote</h2>
-        <p>{safariZanzibarPackages[packageId].title}</p>
-        <form onSubmit={submit} className="zanzibar-form" aria-busy={status === "sending"}>
-          <div className="zanzibar-form__row">
-            <label>Full name<input name="name" autoComplete="name" minLength={2} maxLength={120} required/></label>
-            <label>Email<input name="email" type="email" autoComplete="email" maxLength={200} required/></label>
+        <p>{selectedPackage.title}</p>
+        <form onSubmit={submit} className="zanzibar-form" aria-labelledby="campaign-quote-title" aria-busy={status === "sending"}>
+          <div className="zanzibar-form__progress">
+            <span>Step {step} of {totalSteps}</span>
+            <progress aria-label="Inquiry progress" value={step} max={totalSteps}/>
           </div>
-          <div className="zanzibar-form__row zanzibar-form__row--travellers">
-            <label>Adults<input name="adults" type="number" min={1} max={40} defaultValue={2} required/></label>
-            <label>Children<input name="children" type="number" min={0} max={40} defaultValue={0} required/></label>
-          </div>
-          <div className="zanzibar-form__row">
-            <label>
-              <span>Travel date <small>(optional)</small></span>
-              <input name="travelDate" type="date" data-empty={!hasTravelDate} onInput={event => setHasTravelDate(Boolean(event.currentTarget.value))}/>
+          {step === 1 && <div className="zanzibar-form__step">
+            <h3 tabIndex={-1} ref={stepHeading}>When would you like to travel?</h3>
+            <div className="zanzibar-form__row">
+              <label>
+                <span>Arrival date <small>(optional)</small></span>
+                <input name="travelDate" type="date" value={quote.travelDate}
+                  onChange={event => setQuote({...quote, travelDate: event.target.value})}/>
+              </label>
+              <label>Trip length
+                <select name="package" value={quote.packageId}
+                  onChange={event => setQuote({...quote, packageId: event.target.value as SafariZanzibarPackageId})}>
+                  {safariZanzibarPackageIds.map(id => <option key={id} value={id}>{safariZanzibarPackages[id].days} days</option>)}
+                </select>
+              </label>
+            </div>
+            <dl className="zanzibar-form__tour"><dt>Tour type</dt><dd>Private safari</dd></dl>
+          </div>}
+          {step === 2 && <div className="zanzibar-form__step">
+            <h3 tabIndex={-1} ref={stepHeading}>Who’s travelling?</h3>
+            <div className="zanzibar-form__row zanzibar-form__row--travellers">
+              <label>Adults<input name="adults" type="number" min={1} max={40} value={quote.adults} required
+                onChange={event => setQuote({...quote, adults: event.target.value})}/></label>
+              <label>Children<input name="children" type="number" min={0} max={40} value={quote.children} required
+                onChange={event => setQuote({...quote, children: event.target.value})}/></label>
+            </div>
+            <label>Accommodation style
+              <select name="accommodation" value={quote.accommodation}
+                onChange={event => setQuote({...quote, accommodation: event.target.value})}>
+                {safariZanzibarAccommodationStyles.map(style => <option key={style} value={style}>{style}</option>)}
+              </select>
             </label>
-            <label><span>WhatsApp <small>(optional)</small></span><input name="whatsapp" type="tel" autoComplete="tel" maxLength={50}/></label>
-          </div>
-          <details className="zanzibar-form__notes">
-            <summary>Add a note <span>(optional)</span></summary>
-            <label className="sr-only" htmlFor="campaign-notes">Anything else we should know?</label>
-            <textarea id="campaign-notes" name="message" rows={3} maxLength={3000}/>
-          </details>
-          <div className="honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
-          <label className="zanzibar-form__consent">
-            <input name="consent" type="checkbox" required/>
-            <span>I agree to be contacted about this trip. <Link href="/privacy">Privacy policy</Link></span>
-          </label>
+          </div>}
+          {isContactStep && <div className="zanzibar-form__step">
+            <h3 tabIndex={-1} ref={stepHeading}>Where can we send your quote?</h3>
+            <div className="zanzibar-form__row">
+              <label>Full name<input name="name" autoComplete="name" minLength={2} maxLength={120} required
+                value={quote.name} onChange={event => setQuote({...quote, name: event.target.value})}/></label>
+              <label>Email<input name="email" type="email" autoComplete="email" maxLength={portalQuoteEmailMaxLength} required
+                value={quote.email} onChange={event => setQuote({...quote, email: event.target.value})}/></label>
+            </div>
+            <label>Country<input name="country" autoComplete="country-name" maxLength={100} required
+              value={quote.country} onChange={event => setQuote({...quote, country: event.target.value})}/></label>
+            <div className="honeypot" aria-hidden="true"><label>Website<input name="website" tabIndex={-1} autoComplete="off"/></label></div>
+            <label className="zanzibar-form__consent">
+              <input name="consent" type="checkbox" required checked={quote.consent}
+                onChange={event => setQuote({...quote, consent: event.target.checked})}/>
+              <span>I agree to be contacted about this trip. <Link href="/privacy" target="_blank" rel="noreferrer">Privacy policy</Link></span>
+            </label>
+          </div>}
           {error && <p className="zanzibar-form__error" role="alert">{error}</p>}
-          <button type="submit" className="button button--orange zanzibar-form__submit" disabled={status === "sending"}>
-            {status === "sending" ? "Sending request…" : "Request my quote"}
-            <span className="button__arrow" aria-hidden><FigmaIcon name="arrow-header" width={20}/></span>
-          </button>
+          <div className="zanzibar-form__actions">
+            {step > 1 && <button type="button" className="zanzibar-form__back" disabled={status === "sending"} onClick={() => goToStep(step - 1)}>Back</button>}
+            <button type="submit" className="button button--orange zanzibar-form__submit" disabled={status === "sending"}>
+              {status === "sending" ? "Sending inquiry…" : isContactStep ? "Send my inquiry" : "Continue"}
+              <span className="button__arrow" aria-hidden><FigmaIcon name="arrow-header" width={20}/></span>
+            </button>
+          </div>
         </form>
       </>}
     </section>

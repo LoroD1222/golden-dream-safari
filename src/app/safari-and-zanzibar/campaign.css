@@ -149,10 +149,17 @@
 .zanzibar-quote__actions {display: flex; flex-wrap: wrap; align-items: center; gap: 14px}
 .zanzibar-quote__actions .button {min-height: 44px; padding: 8px 16px; white-space: normal}
 .zanzibar-form {display: grid; gap: 14px}
+.zanzibar-form__progress {display: grid; gap: 6px; color: var(--muted); font-size: 13px; font-weight: 650}
+.zanzibar-form__progress progress {appearance: none; width: 100%; height: 5px; overflow: hidden; border: 0; border-radius: 5px; background: var(--line)}
+.zanzibar-form__progress progress::-webkit-progress-bar {background: var(--line)}
+.zanzibar-form__progress progress::-webkit-progress-value {background: var(--orange); border-radius: 5px}
+.zanzibar-form__progress progress::-moz-progress-bar {background: var(--orange); border-radius: 5px}
+.zanzibar-form__step {display: grid; gap: 14px}
+.zanzibar-form__step h3 {margin: 3px 0 0; font-size: clamp(20px, 1.65vw, 25px); line-height: 1.18}
 .zanzibar-form__row {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px}
 .zanzibar-form label {display: grid; gap: 6px; min-width: 0; font-weight: 730; font-size: 14px}
-.zanzibar-form label small, .zanzibar-form__notes span {color: var(--muted); font-size: 12px; font-weight: 560}
-.zanzibar-form :is(input:not([type="checkbox"]), textarea) {
+.zanzibar-form label small {color: var(--muted); font-size: 12px; font-weight: 560}
+.zanzibar-form :is(input:not([type="checkbox"]), select) {
   display: block;
   width: 100%;
   min-width: 0;
@@ -165,8 +172,7 @@
   font-weight: 560;
   transition: border-color .2s, background-color .2s;
 }
-.zanzibar-form :is(input:not([type="checkbox"]), textarea):focus {border-color: #a45011; background: white}
-.zanzibar-form input[type="date"][data-empty="true"]:not(:focus)::-webkit-datetime-edit {color: transparent}
+.zanzibar-form :is(input:not([type="checkbox"]), select):focus {border-color: #a45011; background: white}
 .zanzibar-form input[type="date"]::-webkit-calendar-picker-indicator {
   width: 18px;
   height: 18px;
@@ -175,13 +181,17 @@
   background: url("/icons/figma/quote-calendar.svg") center / 18px no-repeat;
   cursor: pointer;
 }
-.zanzibar-form textarea {margin-top: 7px; resize: vertical}
-.zanzibar-form__notes {font-size: 14px; font-weight: 690}
+.zanzibar-form__tour {display: flex; gap: 8px; margin: 0; align-items: baseline; font-size: 14px}
+.zanzibar-form__tour dt {font-weight: 730}
+.zanzibar-form__tour dd {margin: 0; color: var(--muted)}
 .zanzibar-form .zanzibar-form__consent {grid-template-columns: auto 1fr; gap: 8px; align-items: start; font-weight: 560; line-height: 1.35}
 .zanzibar-form__consent input {width: 16px; height: 16px; margin: 1px 0 0; accent-color: #98450d}
 .zanzibar-form__consent a {text-decoration: underline; text-underline-offset: 2px}
 .zanzibar-form__error {margin: 0; color: #9d241a; font-size: 14px; font-weight: 690}
-.zanzibar-form .zanzibar-form__submit {width: 100%; justify-content: space-between; gap: 8px; padding: 5px 5px 5px 18px; font-size: 16px; text-align: left; white-space: normal}
+.zanzibar-form__actions {display: flex; gap: 10px; align-items: center}
+.zanzibar-form__back {flex: none; min-height: 44px; padding: 8px 14px; border: 1px solid var(--line); border-radius: 999px; background: white; color: var(--ink); font-weight: 700}
+.zanzibar-form__back:not(:disabled):hover {background: var(--cream)}
+.zanzibar-form .zanzibar-form__submit {flex: 1; min-width: 0; justify-content: space-between; gap: 8px; padding: 5px 5px 5px 18px; font-size: 16px; text-align: left; white-space: normal}
 .zanzibar-form .zanzibar-form__submit:not(:disabled):hover {background: #f39744}
 .zanzibar-form .zanzibar-form__submit:disabled {cursor: wait; opacity: .75}
 .zanzibar-sticky {display: none}

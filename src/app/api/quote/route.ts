@@ -9,7 +9,7 @@ import {sendMetaWebsiteLead} from "@/features/analytics/meta-lead";
 import {createItineraryAccessToken, itineraryAccessCookieName, itineraryAccessCookieOptions} from "@/features/itinerary/access";
 import {getItineraryDownloadConfig} from "@/features/itinerary/download-config";
 import {getPublicItineraryRepository} from "@/features/itinerary/storage";
-import {legacySafariZanzibarOffer, quoteAttributionKeys, quoteDurationChoices, quoteTourTypes, quoteTripChoices, safariZanzibarPackageIds, safariZanzibarPackages, travelStyleValues} from "@/features/quote/model";
+import {legacySafariZanzibarOffer, portalQuoteEmailMaxLength, quoteAttributionKeys, quoteDurationChoices, quoteTourTypes, quoteTripChoices, safariZanzibarAccommodationStyles, safariZanzibarPackageIds, safariZanzibarPackages, travelStyleValues} from "@/features/quote/model";
 
 export const runtime = "nodejs";
 
@@ -47,6 +47,7 @@ const quoteSchema = z.object({
     packageId: z.enum(safariZanzibarPackageIds).optional(),
     travelDate: z.iso.date().optional(),
     travelMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
+    accommodation: z.enum(safariZanzibarAccommodationStyles).optional(),
     attribution: attributionFields,
   }).refine(campaign => Boolean(campaign.packageId || campaign.offer)).optional(),
 }).superRefine((data, context) => {
@@ -59,8 +60,8 @@ const quoteSchema = z.object({
   if (data.preferredContact === "WhatsApp" && !data.whatsapp) {
     context.addIssue({code: "custom", path: ["whatsapp"], message: "A WhatsApp number is required when WhatsApp is selected."});
   }
-  if (data.campaign && data.email.length > 200) {
-    context.addIssue({code: "custom", path: ["email"], message: "The email address must be at most 200 characters."});
+  if (data.campaign && data.email.length > portalQuoteEmailMaxLength) {
+    context.addIssue({code: "custom", path: ["email"], message: `The email address must be at most ${portalQuoteEmailMaxLength} characters.`});
   }
   if (data.downloadIntent) {
     if (!data.tripSlug) context.addIssue({code: "custom", path: ["tripSlug"], message: "A trip is required."});
@@ -123,14 +124,16 @@ async function deliverPortalInquiry(key: string, data: Quote, meta: ReturnType<t
   const interestedIn = campaign?.packageId
     ? safariZanzibarPackages[campaign.packageId].title
     : campaign ? `${safariZanzibarPackages["8-day"].title} (one free day in Zanzibar)` : data.trips.join(" + ");
-  const message = campaign ? data.message : [
-    `Trip length: ${data.days}`,
-    `Tour type: ${data.groupType}`,
-    `Accommodation: ${data.travelStyle}`,
-    `Preferred reply: ${data.preferredContact}`,
-    data.interests.length ? `Interests: ${data.interests.join(", ")}` : "",
-    data.message,
-  ].filter(Boolean).join("\n");
+  const tripDetails = campaign
+    ? [campaign.accommodation && `Accommodation preference: ${campaign.accommodation}`]
+    : [
+      `Trip length: ${data.days}`,
+      `Tour type: ${data.groupType}`,
+      `Accommodation: ${data.travelStyle}`,
+      `Preferred reply: ${data.preferredContact}`,
+      data.interests.length && `Interests: ${data.interests.join(", ")}`,
+    ];
+  const message = [...tripDetails, data.message].filter(Boolean).join("\n");
   try {
     const response = await fetch(PORTAL_INQUIRY_URL, {
       method: "POST",
@@ -191,7 +194,7 @@ export async function POST(request: NextRequest) {
 
   const portalKey = process.env.SAFARI_DIGITAL_INQUIRY_KEY?.trim();
   const meta = quoteMetaAttribution(request, data, now);
-  if (!data.downloadIntent && portalKey && data.email.length <= 200) {
+  if (!data.downloadIntent && portalKey && data.email.length <= portalQuoteEmailMaxLength) {
     duplicates.set(fingerprint, now);
     // The portal already emails the client and sends its Meta Lead when configured.
     if (await deliverPortalInquiry(portalKey, data, meta)) {
@@ -216,7 +219,7 @@ export async function POST(request: NextRequest) {
     ["Dates", !data.campaign && quoteTravelDates(data) || "Flexible"],
     ["Length", data.days],
     ["Travellers", `${data.adults} adults, ${data.children} children`],
-    ["Travel style", data.campaign ? "To be discussed" : data.travelStyle],
+    ["Travel style", data.campaign ? data.campaign.accommodation ?? "To be discussed" : data.travelStyle],
     ["Group type", data.groupType], ["Interests", data.interests.join(", ")],
     ["Preferred reply", data.preferredContact], ["Message", data.message],
   ];
@@ -242,8 +245,11 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({message: "Your request couldn’t be sent. Please try again or contact Victor on WhatsApp."}, {status: 502});
   }
 
-  const leadEventId = data.downloadIntent ? undefined : `${data.campaign ? "campaign" : "contact"}-quote:${result.data.id}`;
+  const form = data.campaign ? "campaign" : "contact";
+  const leadEventId = data.downloadIntent ? undefined : `${form}-quote:${result.data.id}`;
   if (leadEventId) {
+    // The Resend message ID lets operators reconcile this fallback without logging visitor details.
+    console.warn("Quote delivered by email fallback", {form, resendId: result.data.id});
     const lead = {
       eventId: leadEventId,
       eventTime: Math.floor(Date.now() / 1000),
@@ -256,7 +262,13 @@ export async function POST(request: NextRequest) {
     };
     after(() => sendMetaWebsiteLead(lead));
   }
-  const response = NextResponse.json({success: true, message: "Your request was sent.", downloadAccess: Boolean(data.downloadIntent), leadEventId});
+  const response = NextResponse.json({
+    success: true,
+    message: "Your request was sent.",
+    downloadAccess: Boolean(data.downloadIntent),
+    delivery: leadEventId ? "email_fallback" : undefined,
+    leadEventId,
+  });
   if (data.downloadIntent && data.tripSlug) {
     response.cookies.set(itineraryAccessCookieName(data.tripSlug), createItineraryAccessToken(data.tripSlug, Date.now(), undefined, {
       arrival: data.arrival,
