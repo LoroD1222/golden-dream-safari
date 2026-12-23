@@ -13,6 +13,14 @@ const tripCardImages = new Map<string, ItineraryImage>([
     src: "/images/itineraries/cheetah-beside-safari-vehicle.webp",
     alt: "A cheetah looking over the edge of a safari vehicle",
   }],
+  ["materuni-waterfalls-coffee-day-trip", {
+    src: "/images/itineraries/materuni-waterfall.webp",
+    alt: "Materuni Waterfall plunging down a forested cliff",
+  }],
+  ["ngorongoro-crater-day-trip", {
+    src: "/images/itineraries/ngorongoro-crater-guide-and-guests.webp",
+    alt: "A safari guide pointing out Ngorongoro Crater to two guests",
+  }],
 ]);
 
 export function getTripCardImage(slug: string, fallback: ItineraryImage): ItineraryImage {

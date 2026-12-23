@@ -61,8 +61,16 @@ const aboutPhotos = [
 
 const popularDefinitions = [
   {slug: "5-days-northern-tanzania-joining-safari", title: "5-Day Tanzania Group Joining Safari"},
-  {slug: "8-days-lemosho-route", title: "8-Day Kilimanjaro Lemosho Route"},
-  {slug: "4-days-northern-tanzania-joining-safari", title: "4-Day Classic Tanzania Safari"},
+  {
+    slug: "8-days-lemosho-route",
+    title: "8-Day Kilimanjaro Lemosho Route",
+    image: {src: "/images/itineraries/kilimanjaro-lemosho-summit-view.webp", alt: "Snow on Kilimanjaro above a rocky trail and shrubs"},
+  },
+  {
+    slug: "4-days-northern-tanzania-joining-safari",
+    title: "4-Day Classic Tanzania Safari",
+    image: {src: "/images/itineraries/lion-pride-on-safari-track.webp", alt: "A pride of lions and cubs walking along a dirt track"},
+  },
 ];
 
 export default async function HomePage() {
@@ -79,7 +87,10 @@ export default async function HomePage() {
   }).filter((item): item is NonNullable<typeof item> => Boolean(item)).map(item => ({
     slug: item.slug,
     title: item.definition.title,
-    image: item.heroImage || "/images/figma/0c4e4185-aa73-4852-8df9-372bce86de7b.png",
+    image: item.definition.image ?? {
+      src: item.heroImage || "/images/figma/0c4e4185-aa73-4852-8df9-372bce86de7b.png",
+      alt: item.definition.title,
+    },
     duration: formatItineraryDuration(item),
     price: formatItineraryPrice(item),
     priceLabel: item.routeFamily === "Joining Safari" ? "Group-camping trip from" : item.tripType === "Wildlife safari" ? "2-traveller price from" : "Published starting price",
@@ -146,7 +157,24 @@ export default async function HomePage() {
 
     <section className="popular-safaris section-shell section-pad">
       <div className="center-heading"><SectionEyebrow>Popular adventures</SectionEyebrow><h2>Our Most Popular Tanzania Adventures</h2><p>Discover our handpicked Tanzania safaris and Kilimanjaro expeditions, combining extraordinary wildlife, breathtaking landscapes and exceptional local guiding.</p></div>
-      <div className="popular-list popular-list--figma">{popularSafaris.map(trip => <article className="popular-card popular-card--figma" key={trip.title}><div className="popular-card__photo"><Image src={trip.image} alt={trip.title} fill quality={90} sizes="(max-width: 820px) calc(100vw - 52px), (max-width: 1240px) calc(50vw - 68px), 424px"/><span className="popular-card__duration"><FigmaIcon name="clock-card" width={16}/>{trip.duration}</span><div className="popular-card__price"><small>{trip.priceLabel}</small><strong>{trip.price}</strong></div></div><div className="popular-card__content"><h3>{trip.title}</h3><p className="popular-card__parks"><FigmaIcon name="pin-card" width={16}/>{trip.parks}</p><div className="popular-card__tags">{trip.tags.map(tag => <span key={tag}>{tag}</span>)}</div><div className="popular-card__actions"><Link href={`/trips/${trip.slug}`}>View itinerary →</Link><ButtonLink href={`/contact?trip=${trip.slug}#quote`}>Explore this adventure</ButtonLink></div></div></article>)}</div>
+      <div className="popular-list popular-list--figma">
+        {popularSafaris.map(trip => <article className="popular-card popular-card--figma" key={trip.title}>
+          <div className="popular-card__photo">
+            <Image src={trip.image.src} alt={trip.image.alt} fill quality={90} sizes="(max-width: 820px) calc(100vw - 52px), (max-width: 1240px) calc(50vw - 68px), 424px"/>
+            <span className="popular-card__duration"><FigmaIcon name="clock-card" width={16}/>{trip.duration}</span>
+            <div className="popular-card__price"><small>{trip.priceLabel}</small><strong>{trip.price}</strong></div>
+          </div>
+          <div className="popular-card__content">
+            <h3>{trip.title}</h3>
+            <p className="popular-card__parks"><FigmaIcon name="pin-card" width={16}/>{trip.parks}</p>
+            <div className="popular-card__tags">{trip.tags.map(tag => <span key={tag}>{tag}</span>)}</div>
+            <div className="popular-card__actions">
+              <Link href={`/trips/${trip.slug}`}>View itinerary →</Link>
+              <ButtonLink href={`/contact?trip=${trip.slug}#quote`}>Explore this adventure</ButtonLink>
+            </div>
+          </div>
+        </article>)}
+      </div>
       <p>Every traveller has a different dream. Let us create a Tanzania adventure that is uniquely yours.</p><ButtonLink href="/trips" variant="outline">Explore All Tanzania Tours</ButtonLink>
     </section>
 
