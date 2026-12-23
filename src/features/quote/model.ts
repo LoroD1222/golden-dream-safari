@@ -2,6 +2,10 @@ export const travelStyleValues = ["Group camping", "Mid-range lodge", "Private l
 
 export type TravelStyle = typeof travelStyleValues[number];
 
+export const quoteTripChoices = ["Wildlife safari", "Kilimanjaro", "Mount Meru", "Zanzibar", "Day trip", "Not sure yet"] as const;
+export const quoteTourTypes = ["Private", "Join a group", "No preference"] as const;
+export const quoteDurationChoices = Array.from({length: 16}, (_, index) => index === 0 ? "1 day" : `${index + 1} days`);
+
 export const quoteAttributionKeys = ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term", "fbclid"] as const;
 
 export const safariZanzibarPackageIds = ["8-day", "10-day"] as const;

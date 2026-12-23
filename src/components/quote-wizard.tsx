@@ -1,72 +1,16 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
-import {FormEvent, useEffect, useId, useMemo, useRef, useState} from "react";
+import {type FormEvent, useEffect, useRef, useState} from "react";
 import {FigmaIcon} from "@/components/figma-icon";
 import {trackMetaEvent} from "@/components/meta-pixel";
 import {trackGoogleEvent} from "@/features/analytics/google-events";
 import {readMetaClickId} from "@/features/analytics/meta-click";
-import type {TravelStyle} from "@/features/quote/model";
+import {quoteAttributionKeys, quoteDurationChoices, quoteTourTypes, quoteTripChoices, travelStyleValues} from "@/features/quote/model";
 
-const tripChoices = [
-  ["Wildlife safari", "/images/figma/f5a929d4-49ea-4274-b15a-0a88026f1d3a.png"],
-  ["Kilimanjaro", "/images/figma/114aafa2-3e38-43cf-9973-100800b200d5.png"],
-  ["Mount Meru", "/images/figma/16a5763a-2854-4aac-8a46-09c62d1eedda.png"],
-  ["Zanzibar", "/images/figma/fb48968f-2efa-4a9c-98dd-fa8c1ce7225d.png"],
-  ["Day trip", "/images/figma/a07ee8d6-0894-40c4-b59e-afdee1f87036.png"],
-  ["Not sure yet", ""],
-] as const;
-
-const stayOptions = [
-  {value: "Group camping", label: "Camping", copy: "Tented campsites inside or near the parks, with your own chef.", price: "$"},
-  {value: "Mid-range lodge", label: "Mid-range lodge", copy: "Comfortable lodges and permanent tented camps.", price: "$$"},
-  {value: "Private luxury", label: "Luxury lodge", copy: "The best-located safari lodges, with extra comfort.", price: "$$$"},
-] as const;
-
-type QuoteData = {
-  trips: string[];
-  arrival: string;
-  departure: string;
-  days: string;
-  adults: number;
-  children: number;
-  travelStyle: TravelStyle;
-  groupType: string;
-  interests: string[];
-  name: string;
-  email: string;
-  whatsapp: string;
-  country: string;
-  preferredContact: string;
-  message: string;
-  consent: boolean;
-  website: string;
-};
-
-const initialData: QuoteData = {
-  trips: ["Wildlife safari", "Zanzibar"], arrival: "", departure: "", days: "4–5 days", adults: 2, children: 0,
-  travelStyle: "Mid-range lodge", groupType: "Private", interests: [], name: "", email: "",
-  whatsapp: "", country: "", preferredContact: "WhatsApp", message: "", consent: false, website: "",
-};
-
-function Choice({selected, children, onClick}: {selected: boolean; children: React.ReactNode; onClick: () => void}) {
-  return <button className={`choice-chip ${selected ? "is-selected" : ""}`} type="button" aria-pressed={selected} onClick={onClick}>{children}</button>;
-}
-
-function DateField({label, value, min, onChange}: {label: string; value: string; min?: string; onChange: (value: string) => void}) {
-  const id = useId();
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  function openCalendar() {
-    const input = inputRef.current;
-    if (!input) return;
-    input.focus();
-    try { input.showPicker(); } catch { input.click(); }
-  }
-
-  return <div className="date-field"><label htmlFor={id}>{label}</label><div className="date-control"><input ref={inputRef} id={id} type="date" min={min} value={value} onChange={(event) => onChange(event.target.value)}/><button type="button" aria-label={`Open ${label.toLowerCase()} calendar`} onClick={openCalendar}><Image src="/icons/figma/quote-calendar.svg" alt="" width={18} height={18}/></button></div></div>;
-}
+const steps = ["Trip plans", "Travellers", "Contact details"];
+const stayLabels = ["Camping", "Mid-range lodge", "Luxury lodge"];
+const travellerFields = [{key: "adults", label: "Adults", min: 1}, {key: "children", label: "Children", min: 0}] as const;
 
 type QuoteWizardProps = {
   initialTrip?: string;
@@ -77,100 +21,182 @@ type QuoteWizardProps = {
 };
 
 export function QuoteWizard({initialTrip, initialArrival, initialDeparture, initialAdults, initialMessage}: QuoteWizardProps) {
-  const formRef = useRef<HTMLFormElement>(null);
+  const form = useRef<HTMLFormElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const submitting = useRef(false);
+  const moved = useRef(false);
   const [step, setStep] = useState(1);
-  const [dateMode, setDateMode] = useState<"known" | "flexible">("known");
-  const [data, setData] = useState<QuoteData>(() => ({
-    ...initialData,
-    trips: initialTrip ? [initialTrip] : [...initialData.trips],
+  const [status, setStatus] = useState<"ready" | "sending" | "sent">("ready");
+  const [error, setError] = useState("");
+  const [data, setData] = useState({
+    trip: initialTrip || "Wildlife safari",
     arrival: initialArrival || "",
-    departure: initialDeparture || "",
-    adults: initialAdults || initialData.adults,
-    interests: [...initialData.interests],
+    departure: initialArrival && initialDeparture ? initialDeparture : "",
+    days: initialTrip === "Day trip" ? "1 day" : "5 days",
+    adults: String(initialAdults ?? 2),
+    children: "0",
+    travelStyle: "Mid-range lodge",
+    groupType: "Private",
+    name: "",
+    email: "",
+    whatsapp: "",
+    country: "",
     message: initialMessage || "",
-  }));
-  const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
-  const [message, setMessage] = useState("");
-  const steps = ["Trip", "Dates & group", "Travel style", "Your details"];
-  const summary = useMemo(() => [data.trips.join(" + "), data.arrival && data.departure ? `${data.arrival}–${data.departure}` : "Dates flexible", `${data.adults} ${data.adults === 1 ? "adult" : "adults"}${data.children ? ` · ${data.children} ${data.children === 1 ? "child" : "children"}` : ""}`, data.travelStyle, data.groupType, data.interests.join(" · ")].filter(Boolean), [data]);
+    consent: false,
+    website: "",
+  });
 
   useEffect(() => {
-    if (step > 1) formRef.current?.scrollIntoView({behavior: "smooth", block: "start"});
+    if (!moved.current) return;
+    heading.current?.focus({preventScroll: true});
+    form.current?.scrollIntoView({block: "start"});
   }, [step]);
 
-  const toggleArray = (key: "trips" | "interests", value: string) => setData(current => {
-    const exists = current[key].includes(value);
-    const next = exists ? current[key].filter(item => item !== value) : [...current[key], value];
-    return {...current, [key]: key === "trips" && !next.length ? [value] : next};
-  });
+  function goToStep(next: number) {
+    moved.current = true;
+    setError("");
+    setStep(next);
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!data.consent) {setStatus("error"); setMessage("Please agree to the privacy policy before sending your request."); return;}
-    if (data.preferredContact === "WhatsApp" && !data.whatsapp.trim()) {setStatus("error"); setMessage("Add your WhatsApp number, or choose email as your reply method."); return;}
-    if (data.arrival && data.departure && data.departure < data.arrival) {setStatus("error"); setMessage("Your departure date must be on or after your arrival date."); return;}
-    setStatus("sending"); setMessage("");
+    if (submitting.current) return;
+
+    if (step === 1 && data.departure && (!data.arrival || data.departure < data.arrival)) {
+      setError("Choose an arrival date on or before your departure.");
+      return;
+    }
+    if (step < steps.length) {
+      goToStep(step + 1);
+      return;
+    }
+    const name = data.name.trim();
+    if (name.length < 2) {
+      setError("Please enter your full name.");
+      return;
+    }
+
+    submitting.current = true;
+    setStatus("sending");
+    setError("");
     let leadEventId: string | undefined;
+
     try {
-      const fbclid = readMetaClickId(new URLSearchParams(window.location.search).get("fbclid"));
-      const response = await fetch("/api/quote", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({...data, fbclid})});
-      const payload = await response.json() as {success?: boolean; message?: string; leadEventId?: string};
-      if (!response.ok || payload.success !== true) throw new Error(payload.message || "Your request could not be sent.");
+      const query = new URLSearchParams(window.location.search);
+      const attribution = Object.fromEntries(quoteAttributionKeys.flatMap(key => {
+        const value = key === "fbclid" ? readMetaClickId(query.get(key)) : query.get(key)?.trim().slice(0, 500);
+        return value ? [[key, value]] : [];
+      }));
+      const {trip, ...details} = data;
+      const response = await fetch("/api/quote", {
+        method: "POST",
+        headers: {"content-type": "application/json"},
+        body: JSON.stringify({
+          ...details, name, email: data.email.trim(), trips: [trip],
+          adults: Number(data.adults), children: Number(data.children), interests: [],
+          preferredContact: data.whatsapp.trim() ? "WhatsApp" : "Email", attribution,
+        }),
+      });
+      const payload = await response.json().catch(() => null) as {success?: boolean; message?: string; leadEventId?: string} | null;
+      if (!response.ok || payload?.success !== true) {
+        setError(payload?.message || "We couldn’t send your request. Please try again.");
+        setStatus("ready");
+        return;
+      }
       leadEventId = payload.leadEventId;
       setStatus("sent");
-    } catch (error) {
-      setStatus("error");
-      setMessage(error instanceof Error ? error.message : "Your request could not be sent.");
+    } catch {
+      setError("We couldn’t send your request. Please try again or contact Victor on WhatsApp.");
+      setStatus("ready");
       return;
+    } finally {
+      submitting.current = false;
     }
     if (leadEventId) trackMetaEvent("Lead", leadEventId);
     trackGoogleEvent("generate_lead");
   }
 
-  if (status === "sent") return <div className="quote-sent" id="quote" role="status"><span aria-hidden><FigmaIcon name="quote-success" width={40}/></span><h2>Asante! Your request is on its way.</h2><p>Victor will look at your dates and reply with a proposal and a price. Want to talk sooner? Send him a message on WhatsApp.</p><a className="button button--dark" href="https://wa.me/255763571646">Message Victor on WhatsApp</a></div>;
+  if (status === "sent") return <div className="quote-sent" id="quote" role="status">
+    <span aria-hidden><FigmaIcon name="quote-success" width={40}/></span>
+    <h2>Asante! Your request is on its way.</h2>
+    <p>Victor will review your trip details and reply with a proposal and price.</p>
+    <a className="button button--dark" href="https://wa.me/255763571646">Message Victor on WhatsApp</a>
+  </div>;
 
-  return <form ref={formRef} className="quote-wizard" id="quote" onSubmit={submit}>
-    <div className="quote-top"><h2>Get a free quote</h2><span>Step {step} of 4</span></div>
-    <ol className="quote-progress">{steps.map((label, index) => <li className={index < step ? "is-active" : ""} key={label}><span/><small>{label}</small></li>)}</ol>
+  return <form ref={form} className="quote-wizard" id="quote" onSubmit={submit} aria-busy={status === "sending"}>
+    <div className="quote-top"><h2>Get a free quote</h2><span>Step {step} of {steps.length}</span></div>
+    <ol className="quote-progress" aria-label="Inquiry progress">
+      {steps.map((label, index) => <li className={index < step ? "is-active" : ""} aria-current={index + 1 === step ? "step" : undefined} key={label}>
+        <span/><small>{label}</small>
+      </li>)}
+    </ol>
 
     {step === 1 && <div className="quote-step">
-      <h3>What would you like to do?</h3><p>Choose one or more. You can combine a safari with a trek or a few days on Zanzibar.</p>
-      <div className="trip-choice-grid">{tripChoices.map(([label, image]) => <button className={`trip-choice ${data.trips.includes(label) ? "is-selected" : ""}`} type="button" aria-pressed={data.trips.includes(label)} key={label} onClick={() => toggleArray("trips", label)}>{image ? <Image src={image} alt="" fill sizes="160px"/> : <strong aria-hidden>?</strong>}<span>{label}</span><i aria-hidden>{data.trips.includes(label) ? <FigmaIcon name="check" width={16}/> : null}</i></button>)}</div>
-      <div className="quote-navigation"><p>Free, and commits you to nothing.</p><button className="button button--orange" type="button" onClick={() => setStep(2)}>Next: dates<span className="button__arrow"><FigmaIcon name="quote-arrow" width={22}/></span></button></div>
+      <h3 ref={heading} tabIndex={-1}>When would you like to travel?</h3>
+      <div className="field-row">
+        <label>Trip type
+          <select value={data.trip} onChange={event => {
+            const trip = event.target.value;
+            setData(current => ({...current, trip, days: trip === "Day trip" ? "1 day" : current.trip === "Day trip" ? "5 days" : current.days}));
+          }}>
+            {quoteTripChoices.map(trip => <option key={trip}>{trip}</option>)}
+          </select>
+        </label>
+        <label>Arrival date (optional)
+          <input type="date" value={data.arrival} onChange={event => setData({...data, arrival: event.target.value})}/>
+        </label>
+        {initialDeparture && <label>Departure date (optional)
+          <input type="date" min={data.arrival || undefined} value={data.departure} onChange={event => setData({...data, departure: event.target.value})}/>
+        </label>}
+        <label>Trip length
+          <select value={data.days} onChange={event => setData({...data, days: event.target.value})}>
+            {quoteDurationChoices.map(days => <option key={days}>{days}</option>)}
+          </select>
+        </label>
+        <label>Tour type
+          <select value={data.groupType} onChange={event => setData({...data, groupType: event.target.value})}>
+            {quoteTourTypes.map(type => <option key={type}>{type}</option>)}
+          </select>
+        </label>
+      </div>
     </div>}
 
     {step === 2 && <div className="quote-step">
-      <h3>When are you coming, and who with?</h3><p>Rough dates are fine. We can suggest the best time if you&apos;re flexible.</p>
-      <div className="segmented"><button type="button" aria-pressed={dateMode === "known"} className={dateMode === "known" ? "is-selected" : ""} onClick={() => setDateMode("known")}>I know my dates</button><button type="button" aria-pressed={dateMode === "flexible"} className={dateMode === "flexible" ? "is-selected" : ""} onClick={() => {setDateMode("flexible"); setData({...data, arrival: "", departure: ""});}}>I&apos;m flexible</button></div>
-      {dateMode === "known" ? <div className="field-row"><DateField label="Arrival" value={data.arrival} onChange={(arrival) => setData({...data, arrival})}/><DateField label="Departure" min={data.arrival || undefined} value={data.departure} onChange={(departure) => setData({...data, departure})}/></div> : <p className="flexible-note">No problem — include the month or season in your final message, if you know it.</p>}
-      <fieldset><legend>How many days on safari?</legend><div className="choice-row">{["1 day", "2–3 days", "4–5 days", "6–7 days", "8+ days"].map(value => <Choice key={value} selected={data.days === value} onClick={() => setData({...data, days: value})}>{value}</Choice>)}</div></fieldset>
-      <div className="traveller-row">{[["Adults", "Age 16+", "adults"], ["Children", "Age 0–15", "children"]].map(([label, note, key]) => <div className="stepper" key={key}><span><strong>{label}</strong><small>{note}</small></span><button type="button" aria-label={`Remove ${label}`} onClick={() => setData({...data, [key]: Math.max(key === "adults" ? 1 : 0, data[key as "adults" | "children"] - 1)})}><FigmaIcon name="faq-minus" width={14}/></button><b>{data[key as "adults" | "children"]}</b><button type="button" aria-label={`Add ${label}`} disabled={data[key as "adults" | "children"] >= 40} onClick={() => setData({...data, [key]: Math.min(40, data[key as "adults" | "children"] + 1)})}><FigmaIcon name="faq-plus" width={14}/></button></div>)}</div>
-      <QuoteNav back={() => setStep(1)} next={() => setStep(3)} nextLabel="Next: travel style"/>
+      <h3 ref={heading} tabIndex={-1}>Who’s travelling?</h3>
+      <div className="field-row">
+        {travellerFields.map(({key, label, min}) => <label key={key}>{label}
+          <input type="number" required min={min} max={40} step={1} value={data[key]} onChange={event => setData({...data, [key]: event.target.value})}/>
+        </label>)}
+      </div>
+      <label>Accommodation style
+        <select value={data.travelStyle} onChange={event => setData({...data, travelStyle: event.target.value})}>
+          {travelStyleValues.map((style, index) => <option key={style} value={style}>{stayLabels[index]}</option>)}
+        </select>
+      </label>
     </div>}
 
     {step === 3 && <div className="quote-step">
-      <h3>How would you like to travel?</h3><p>These two choices affect the final quote. Published itinerary prices are starting rates; Victor confirms the exact price for your dates, group size and accommodation.</p>
-      <fieldset><legend>1. How do you want to travel?</legend><div className="choice-row">{["Private", "Join a group", "No preference"].map(value => <Choice key={value} selected={data.groupType === value} onClick={() => setData({...data, groupType: value})}>{value}</Choice>)}</div></fieldset>
-      <fieldset className="quote-stay-options"><legend>2. Where would you like to stay?</legend><div className="tier-list">{stayOptions.map(({value, label, copy, price}) => <button type="button" key={value} className={data.travelStyle === value ? "is-selected" : ""} onClick={() => setData({...data, travelStyle: value})}><FigmaIcon name={data.travelStyle === value ? "tier-radio-selected" : "tier-radio"} width={22}/><span><strong>{label}</strong><small>{copy}</small></span><b>{price}</b></button>)}</div></fieldset>
-      <fieldset><legend>Anything special? (optional)</legend><div className="choice-row">{["The Big Five", "Great Migration", "Photography", "Honeymoon", "Travelling with kids", "Vegetarian or special diet"].map(value => <Choice key={value} selected={data.interests.includes(value)} onClick={() => toggleArray("interests", value)}>{value}</Choice>)}</div></fieldset>
-      <QuoteNav back={() => setStep(2)} next={() => setStep(4)} nextLabel="Next: your details"/>
+      <h3 ref={heading} tabIndex={-1}>Where can we send your quote?</h3>
+      <div className="field-row">
+        <label>Full name<input required minLength={2} maxLength={120} value={data.name} autoComplete="name" onChange={event => setData({...data, name: event.target.value})}/></label>
+        <label>Email<input required type="email" maxLength={200} value={data.email} autoComplete="email" onChange={event => setData({...data, email: event.target.value})}/></label>
+        <label>Country (optional)<input maxLength={100} value={data.country} autoComplete="country-name" onChange={event => setData({...data, country: event.target.value})}/></label>
+        <label>WhatsApp (optional)<input type="tel" maxLength={50} value={data.whatsapp} autoComplete="tel" onChange={event => setData({...data, whatsapp: event.target.value})}/></label>
+      </div>
+      <label>Anything else? (optional)<textarea maxLength={3000} value={data.message} onChange={event => setData({...data, message: event.target.value})}/></label>
+      <label className="honeypot" aria-hidden>Website<input tabIndex={-1} autoComplete="off" value={data.website} onChange={event => setData({...data, website: event.target.value})}/></label>
+      <label className="consent"><input type="checkbox" required checked={data.consent} onChange={event => setData({...data, consent: event.target.checked})}/><span>I agree to the <Link href="/privacy" target="_blank">privacy policy</Link>.</span></label>
     </div>}
 
-    {step === 4 && <div className="quote-step">
-      <h3>Where should we send your quote?</h3><p>We use your details only to plan your trip.</p>
-      <div className="quote-summary"><div><strong>Your trip so far</strong><button type="button" onClick={() => setStep(1)}>Edit</button></div><p>{summary.map(item => <span key={item}>{item}</span>)}</p></div>
-      <div className="field-row"><label>Your name *<input required value={data.name} autoComplete="name" onChange={e => setData({...data, name: e.target.value})} placeholder="Jane Smith"/></label><label>Email *<input required type="email" value={data.email} autoComplete="email" onChange={e => setData({...data, email: e.target.value})} placeholder="you@example.com"/></label></div>
-      <div className="field-row"><label>WhatsApp (optional)<input value={data.whatsapp} autoComplete="tel" onChange={e => setData({...data, whatsapp: e.target.value})} placeholder="+44 7700 900000"/></label><label>Country<select className="country-input" value={data.country} autoComplete="country-name" onChange={e => setData({...data, country: e.target.value})}><option value="">Select…</option>{["Australia", "Belgium", "Canada", "Denmark", "France", "Germany", "Italy", "Netherlands", "Norway", "Spain", "Sweden", "Switzerland", "Tanzania", "United Kingdom", "United States", "Other"].map(country => <option value={country} key={country}>{country}</option>)}</select></label></div>
-      <fieldset><legend>How should we reply?</legend><div className="choice-row">{["WhatsApp", "Email"].map(value => <Choice key={value} selected={data.preferredContact === value} onClick={() => setData({...data, preferredContact: value})}>{value}</Choice>)}</div></fieldset>
-      <label className="message-field">Anything else? (optional)<textarea value={data.message} onChange={e => setData({...data, message: e.target.value})} placeholder="Special occasions, dietary needs, questions…"/></label>
-      <label className="honeypot" aria-hidden>Website<input tabIndex={-1} autoComplete="off" value={data.website} onChange={e => setData({...data, website: e.target.value})}/></label>
-      <label className="consent"><input type="checkbox" checked={data.consent} onChange={e => setData({...data, consent: e.target.checked})}/><span>I agree to the <Link href="/privacy" target="_blank">privacy policy</Link>.</span></label>
-      {message && <p className="form-message" role="alert">{message}</p>}
-      <div className="quote-navigation"><button className="back-button" type="button" onClick={() => setStep(3)}><FigmaIcon name="quote-back" width={18}/>Back</button><button className="button button--orange" type="submit" disabled={status === "sending"}>{status === "sending" ? "Sending…" : "Send my request"}<span className="button__arrow"><FigmaIcon name="quote-arrow" width={22}/></span></button></div>
-    </div>}
+    {error && <p className="form-message" role="alert">{error}</p>}
+    <div className="quote-navigation">
+      {step > 1
+        ? <button className="back-button" type="button" disabled={status === "sending"} onClick={() => goToStep(step - 1)}><FigmaIcon name="quote-back" width={18}/>Back</button>
+        : <p>Free and no obligation.</p>}
+      <button className="button button--orange" type="submit" disabled={status === "sending"}>
+        {status === "sending" ? "Sending…" : step === steps.length ? "Send my request" : "Continue"}
+        <span className="button__arrow"><FigmaIcon name="quote-arrow" width={22}/></span>
+      </button>
+    </div>
   </form>;
-}
-
-function QuoteNav({back, next, nextLabel}: {back: () => void; next: () => void; nextLabel: string}) {
-  return <div className="quote-navigation"><button className="back-button" type="button" onClick={back}><FigmaIcon name="quote-back" width={18}/>Back</button><button className="button button--orange" type="button" onClick={next}>{nextLabel}<span className="button__arrow"><FigmaIcon name="quote-arrow" width={22}/></span></button></div>;
 }

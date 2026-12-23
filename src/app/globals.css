@@ -92,7 +92,7 @@ h1, h2, h3, h4 {line-height: 1.05; letter-spacing: -.035em}
 .quote-top {display: flex; align-items: center; justify-content: space-between}
 .quote-top h2 {font-size: 20px; letter-spacing: -.01em}
 .quote-top span {color: var(--muted); font-size: 14px}
-.quote-progress {display: grid; grid-template-columns: repeat(4,1fr); gap: 7px; margin: 16px 0 26px; padding: 0; list-style: none}
+.quote-progress {display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; margin: 16px 0 26px; padding: 0; list-style: none}
 .quote-progress li {display: grid; gap: 7px; color: var(--muted); font-size: 12px}
 .quote-progress li>span {height: 6px; border-radius: 4px; background: #ded9d1}
 .quote-progress li.is-active {color: var(--ink); font-weight: 700}

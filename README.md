@@ -6,7 +6,7 @@ A complete Next.js implementation of the supplied Golden Dream Safaris Figma fil
 
 - Home, trip directory, reusable trip detail, reviews, about, contact, legal, 404, sitemap and robots routes.
 - Responsive layouts for desktop, tablet and mobile.
-- Four-step quote request form with validation, honeypot, rate limiting, duplicate protection and Resend delivery.
+- Three-step quote request form with validation, spam protection, and Safari Digital portal delivery with a Resend fallback.
 - Local itinerary editor with create, read, update and delete support.
 - Runtime-generated itinerary PDF downloads.
 - Local JSON itinerary storage behind a repository interface.
@@ -63,8 +63,8 @@ Copy `.env.example` to `.env.local` and set only the values needed for the selec
 | `RESEND_API_KEY` | Server-only Resend API key for quote delivery. |
 | `RESEND_FROM_EMAIL` | Optional verified sender override. Defaults to `Golden Dream Safaris <info@golden-dream-safaris.com>`. |
 | `RESEND_TO_EMAIL` | Optional comma-separated list of quote email recipients. Defaults to `goldendreamsafaris@gmail.com`. |
-| `SAFARI_DIGITAL_INQUIRY_KEY` | Server-only form key for sending Safari & Zanzibar campaign inquiries to the Safari Digital portal. |
-| `META_SYSTEM_USER_TOKEN` | Optional server-only Conversions API token with access to the website Pixel's dataset. Used for successful Contact quote submissions. |
+| `SAFARI_DIGITAL_INQUIRY_KEY` | Server-only form key for sending website quote inquiries to the Safari Digital portal. |
+| `META_SYSTEM_USER_TOKEN` | Optional server-only Conversions API token for Lead events when the website delivers an inquiry directly through Resend. |
 | `ITINERARY_ADMIN_USER` | HTTP Basic Auth username for the editor and itinerary APIs. |
 | `ITINERARY_ADMIN_PASSWORD` | HTTP Basic Auth password for the editor and itinerary APIs. |
 
@@ -72,11 +72,11 @@ Keep the Resend and Safari Digital keys and admin credentials in server-only var
 
 ## Quote delivery
 
-`POST /api/quote` validates every payload on the server. `RESEND_API_KEY` is the only required email variable. Quote notifications default to `goldendreamsafaris@gmail.com`. The sender uses a domain verified in Resend. Without an API key, the API intentionally returns `503` with a clear email/WhatsApp fallback and never pretends that a request was sent.
+`POST /api/quote` validates every payload on the server. With `SAFARI_DIGITAL_INQUIRY_KEY` configured, the Contact and Safari & Zanzibar quote forms send inquiries to the Safari Digital portal. The portal saves each inquiry, sends the notification to its configured inquiry email, and forwards a Lead event to the configured Meta dataset.
 
-With `SAFARI_DIGITAL_INQUIRY_KEY` configured, Safari & Zanzibar campaign inquiries go to the portal. It handles client notifications and sends the Meta Lead event when the client’s dataset is configured. Other quote forms continue to use Resend.
+Resend handles direct delivery when the portal is unavailable and for PDF access requests. Notifications default to `goldendreamsafaris@gmail.com` and use a sender verified in Resend. If direct delivery is unavailable, the form shows an error with a WhatsApp alternative.
 
-Successful Contact quotes send a browser `Lead` and, when `META_SYSTEM_USER_TOKEN` is configured in the website's Vercel project, a server `Lead` to the same dataset. Both use the same event ID so Meta can deduplicate them.
+For successful quotes sent directly through Resend, the browser and, when `META_SYSTEM_USER_TOKEN` is configured, the website send a Meta Lead with the same event ID. For quotes saved by the portal, the portal sends the Lead event.
 
 ## Itinerary storage and editor
 

@@ -9,7 +9,7 @@ import {sendMetaWebsiteLead} from "@/features/analytics/meta-lead";
 import {createItineraryAccessToken, itineraryAccessCookieName, itineraryAccessCookieOptions} from "@/features/itinerary/access";
 import {getItineraryDownloadConfig} from "@/features/itinerary/download-config";
 import {getPublicItineraryRepository} from "@/features/itinerary/storage";
-import {legacySafariZanzibarOffer, quoteAttributionKeys, safariZanzibarPackageIds, safariZanzibarPackages, travelStyleValues} from "@/features/quote/model";
+import {legacySafariZanzibarOffer, quoteAttributionKeys, quoteDurationChoices, quoteTourTypes, quoteTripChoices, safariZanzibarPackageIds, safariZanzibarPackages, travelStyleValues} from "@/features/quote/model";
 
 export const runtime = "nodejs";
 
@@ -17,16 +17,18 @@ const RESEND_DEFAULT_SENDER = "Golden Dream Safaris <info@golden-dream-safaris.c
 const RESEND_DEFAULT_RECIPIENT = "goldendreamsafaris@gmail.com";
 const RETIRED_QUOTE_RECIPIENT = "info@golden-dream-safaris.com";
 const PORTAL_INQUIRY_URL = "https://safari-digital-portal.vercel.app/api/inquiries";
+const quoteDate = z.union([z.literal(""), z.iso.date()]);
+const attributionFields = z.partialRecord(z.enum(quoteAttributionKeys), z.string().trim().max(500));
 
 const quoteSchema = z.object({
-  trips: z.array(z.enum(["Wildlife safari", "Kilimanjaro", "Mount Meru", "Zanzibar", "Day trip", "Not sure yet"])).min(1).max(6),
-  arrival: z.string().trim().max(30).refine(value => !value || /^\d{4}-\d{2}-\d{2}$/.test(value)),
-  departure: z.string().trim().max(30).refine(value => !value || /^\d{4}-\d{2}-\d{2}$/.test(value)),
-  days: z.enum(["1 day", "2–3 days", "4–5 days", "6–7 days", "8+ days"]),
+  trips: z.array(z.enum(quoteTripChoices)).min(1).max(6),
+  arrival: z.string().trim().pipe(quoteDate),
+  departure: z.string().trim().pipe(quoteDate),
+  days: z.enum([...quoteDurationChoices, "2–3 days", "4–5 days", "6–7 days", "8+ days"]),
   adults: z.number().int().min(1).max(40),
   children: z.number().int().min(0).max(40),
   travelStyle: z.enum(travelStyleValues),
-  groupType: z.enum(["Private", "Join a group", "No preference"]),
+  groupType: z.enum(quoteTourTypes),
   interests: z.array(z.enum(["The Big Five", "Great Migration", "Photography", "Honeymoon", "Travelling with kids", "Vegetarian or special diet"])).max(10),
   name: z.string().trim().min(2).max(120),
   email: z.email().max(254),
@@ -37,6 +39,7 @@ const quoteSchema = z.object({
   consent: z.literal(true),
   website: z.string().max(0),
   fbclid: z.string().optional(),
+  attribution: attributionFields.optional(),
   tripSlug: z.string().trim().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).max(120).optional(),
   downloadIntent: z.boolean().optional(),
   campaign: z.object({
@@ -44,11 +47,11 @@ const quoteSchema = z.object({
     packageId: z.enum(safariZanzibarPackageIds).optional(),
     travelDate: z.iso.date().optional(),
     travelMonth: z.string().regex(/^\d{4}-(0[1-9]|1[0-2])$/).optional(),
-    attribution: z.partialRecord(z.enum(quoteAttributionKeys), z.string().trim().max(500)),
+    attribution: attributionFields,
   }).refine(campaign => Boolean(campaign.packageId || campaign.offer)).optional(),
 }).superRefine((data, context) => {
-  if (Boolean(data.arrival) !== Boolean(data.departure)) {
-    context.addIssue({code: "custom", path: [data.arrival ? "departure" : "arrival"], message: "Provide both dates or leave both blank."});
+  if (data.departure && !data.arrival) {
+    context.addIssue({code: "custom", path: ["arrival"], message: "Please add an arrival date or clear the departure date."});
   }
   if (data.arrival && data.departure && data.departure < data.arrival) {
     context.addIssue({code: "custom", path: ["departure"], message: "Departure must be on or after arrival."});
@@ -93,10 +96,9 @@ function row(label: string, value: string) {
 }
 
 type Quote = z.infer<typeof quoteSchema>;
-type CampaignQuote = Quote & {campaign: NonNullable<Quote["campaign"]>};
 
 function quoteMetaAttribution(request: NextRequest, quote: Quote, observedAt: number) {
-  const fbclid = readMetaClickId(quote.campaign?.attribution.fbclid ?? quote.fbclid);
+  const fbclid = readMetaClickId(quote.campaign?.attribution.fbclid ?? quote.attribution?.fbclid ?? quote.fbclid);
   const clickCookie = readMetaClickCookie(request.cookies.get(metaClickCookieName)?.value);
   const forwardedFor = request.headers.get("x-vercel-forwarded-for") ?? request.headers.get("x-forwarded-for");
   const ip = forwardedFor?.split(",", 1)[0]?.trim();
@@ -109,12 +111,26 @@ function quoteMetaAttribution(request: NextRequest, quote: Quote, observedAt: nu
   };
 }
 
-async function deliverCampaignInquiry(key: string, data: CampaignQuote, meta: ReturnType<typeof quoteMetaAttribution>) {
-  const {packageId, attribution} = data.campaign;
-  const {utm_source, utm_medium, utm_campaign} = attribution;
-  const interestedIn = packageId
-    ? safariZanzibarPackages[packageId].title
-    : `${safariZanzibarPackages["8-day"].title} (one free day in Zanzibar)`;
+function quoteTravelDates(data: Quote) {
+  if (data.campaign) return data.campaign.travelDate || data.campaign.travelMonth;
+  if (data.departure) return `${data.arrival} to ${data.departure}`;
+  return data.arrival || undefined;
+}
+
+async function deliverPortalInquiry(key: string, data: Quote, meta: ReturnType<typeof quoteMetaAttribution>) {
+  const campaign = data.campaign;
+  const {utm_source, utm_medium, utm_campaign} = campaign?.attribution ?? data.attribution ?? {};
+  const interestedIn = campaign?.packageId
+    ? safariZanzibarPackages[campaign.packageId].title
+    : campaign ? `${safariZanzibarPackages["8-day"].title} (one free day in Zanzibar)` : data.trips.join(" + ");
+  const message = campaign ? data.message : [
+    `Trip length: ${data.days}`,
+    `Tour type: ${data.groupType}`,
+    `Accommodation: ${data.travelStyle}`,
+    `Preferred reply: ${data.preferredContact}`,
+    data.interests.length ? `Interests: ${data.interests.join(", ")}` : "",
+    data.message,
+  ].filter(Boolean).join("\n");
   try {
     const response = await fetch(PORTAL_INQUIRY_URL, {
       method: "POST",
@@ -126,10 +142,10 @@ async function deliverCampaignInquiry(key: string, data: CampaignQuote, meta: Re
         email: data.email,
         phone: data.whatsapp,
         interested_in: interestedIn,
-        travel_dates: data.campaign.travelDate || data.campaign.travelMonth,
+        travel_dates: quoteTravelDates(data),
         travellers: `${data.adults} adults, ${data.children} children`,
         country: data.country,
-        message: data.message,
+        message,
         utm_source,
         utm_medium,
         utm_campaign,
@@ -142,9 +158,9 @@ async function deliverCampaignInquiry(key: string, data: CampaignQuote, meta: Re
     });
     const result = await response.json().catch(() => null);
     if (response.ok && result?.ok === true) return true;
-    console.error("Safari Digital did not accept the campaign inquiry", response.status);
+    console.error("Safari Digital did not accept the website inquiry", response.status);
   } catch {
-    console.error("Could not reach Safari Digital for campaign inquiry delivery");
+    console.error("Could not reach Safari Digital for website inquiry delivery");
   }
   return false;
 }
@@ -175,13 +191,12 @@ export async function POST(request: NextRequest) {
 
   const portalKey = process.env.SAFARI_DIGITAL_INQUIRY_KEY?.trim();
   const meta = quoteMetaAttribution(request, data, now);
-  if (data.campaign && !data.downloadIntent && portalKey) {
+  if (!data.downloadIntent && portalKey && data.email.length <= 200) {
     duplicates.set(fingerprint, now);
-    if (await deliverCampaignInquiry(portalKey, {...data, campaign: data.campaign}, meta)) {
+    // The portal already emails the client and sends its Meta Lead when configured.
+    if (await deliverPortalInquiry(portalKey, data, meta)) {
       return NextResponse.json({success: true, message: "Your request was sent.", downloadAccess: false, delivery: "portal"});
     }
-    duplicates.delete(fingerprint);
-    return NextResponse.json({message: "Your request couldn’t be sent. Please try again or contact Victor on WhatsApp."}, {status: 502});
   }
 
   const apiKey = process.env.RESEND_API_KEY;
@@ -189,13 +204,16 @@ export async function POST(request: NextRequest) {
   const recipients = process.env.RESEND_TO_EMAIL?.split(",").map(email => email.trim())
     .filter(email => email && email.toLowerCase() !== RETIRED_QUOTE_RECIPIENT);
   const to = recipients?.length ? recipients : [RESEND_DEFAULT_RECIPIENT];
-  if (!apiKey) return NextResponse.json({message: "Email delivery is not configured yet. Please use WhatsApp or email us directly."}, {status: 503});
+  if (!apiKey) {
+    duplicates.delete(fingerprint);
+    return NextResponse.json({message: "Email delivery is not available right now. Please use WhatsApp or try again later."}, {status: 503});
+  }
 
   const resend = new Resend(apiKey);
   const fields = [
     ["Name", data.name], ["Email", data.email], ["WhatsApp", data.whatsapp], ["Country", data.country],
     ["Trip", data.trips.join(" + ")],
-    ["Dates", data.arrival && data.departure ? `${data.arrival} to ${data.departure}` : "Flexible"],
+    ["Dates", !data.campaign && quoteTravelDates(data) || "Flexible"],
     ["Length", data.days],
     ["Travellers", `${data.adults} adults, ${data.children} children`],
     ["Travel style", data.campaign ? "To be discussed" : data.travelStyle],
