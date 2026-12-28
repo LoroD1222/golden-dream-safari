@@ -45,7 +45,7 @@ type QuoteData = {
 };
 
 const initialData: QuoteData = {
-  trips: ["Wildlife safari", "Zanzibar"], arrival: "", departure: "", days: "4–5 days", adults: 2, children: 0,
+  trips: [], arrival: "", departure: "", days: "", adults: 2, children: 0,
   travelStyle: "Mid-range lodge", groupType: "Private", interests: [], name: "", email: "",
   whatsapp: "", country: "", preferredContact: "WhatsApp", message: "", consent: false, website: "",
 };
@@ -92,6 +92,7 @@ export function QuoteWizard({initialTrip, initialArrival, initialDeparture, init
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
   const steps = ["Trip", "Dates & group", "Travel style", "Your details"];
+  const includesSafari = data.trips.includes("Wildlife safari");
   const summary = useMemo(() => [data.trips.join(" + "), data.arrival && data.departure ? `${data.arrival}–${data.departure}` : "Dates flexible", `${data.adults} ${data.adults === 1 ? "adult" : "adults"}${data.children ? ` · ${data.children} ${data.children === 1 ? "child" : "children"}` : ""}`, data.travelStyle, data.groupType, data.interests.join(" · ")].filter(Boolean), [data]);
 
   useEffect(() => {
@@ -99,9 +100,8 @@ export function QuoteWizard({initialTrip, initialArrival, initialDeparture, init
   }, [step]);
 
   const toggleArray = (key: "trips" | "interests", value: string) => setData(current => {
-    const exists = current[key].includes(value);
-    const next = exists ? current[key].filter(item => item !== value) : [...current[key], value];
-    return {...current, [key]: key === "trips" && !next.length ? [value] : next};
+    const choices = current[key];
+    return {...current, [key]: choices.includes(value) ? choices.filter(item => item !== value) : [...choices, value]};
   });
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -140,14 +140,14 @@ export function QuoteWizard({initialTrip, initialArrival, initialDeparture, init
     {step === 1 && <div className="quote-step">
       <h3>What would you like to do?</h3><p>Choose one or more. You can combine a safari with a trek or a few days on Zanzibar.</p>
       <div className="trip-choice-grid">{tripChoices.map(([label, image]) => <button className={`trip-choice ${data.trips.includes(label) ? "is-selected" : ""}`} type="button" aria-pressed={data.trips.includes(label)} key={label} onClick={() => toggleArray("trips", label)}>{image ? <Image src={image} alt="" fill sizes="160px"/> : <strong aria-hidden>?</strong>}<span>{label}</span><i aria-hidden>{data.trips.includes(label) ? <FigmaIcon name="check" width={16}/> : null}</i></button>)}</div>
-      <div className="quote-navigation"><p>Free, and commits you to nothing.</p><button className="button button--orange" type="button" onClick={() => setStep(2)}>Next: dates<span className="button__arrow"><FigmaIcon name="quote-arrow" width={22}/></span></button></div>
+      <div className="quote-navigation"><p>Free, and commits you to nothing.</p><button className="button button--orange" type="button" disabled={!data.trips.length} onClick={() => setStep(2)}>Next: dates<span className="button__arrow"><FigmaIcon name="quote-arrow" width={22}/></span></button></div>
     </div>}
 
     {step === 2 && <div className="quote-step">
       <h3>When are you coming, and who with?</h3><p>Rough dates are fine. We can suggest the best time if you&apos;re flexible.</p>
       <div className="segmented"><button type="button" aria-pressed={dateMode === "known"} className={dateMode === "known" ? "is-selected" : ""} onClick={() => setDateMode("known")}>I know my dates</button><button type="button" aria-pressed={dateMode === "flexible"} className={dateMode === "flexible" ? "is-selected" : ""} onClick={() => {setDateMode("flexible"); setData({...data, arrival: "", departure: ""});}}>I&apos;m flexible</button></div>
       {dateMode === "known" ? <div className="field-row"><DateField label="Arrival" value={data.arrival} onChange={(arrival) => setData({...data, arrival})}/><DateField label="Departure" min={data.arrival || undefined} value={data.departure} onChange={(departure) => setData({...data, departure})}/></div> : <p className="flexible-note">No problem — include the month or season in your final message, if you know it.</p>}
-      <fieldset><legend>How many days on safari?</legend><div className="choice-row">{["1 day", "2–3 days", "4–5 days", "6–7 days", "8+ days"].map(value => <Choice key={value} selected={data.days === value} onClick={() => setData({...data, days: value})}>{value}</Choice>)}</div></fieldset>
+      <fieldset><legend>{includesSafari ? "How many days on safari?" : "How long is your trip?"} (optional)</legend><div className="choice-row">{["1 day", "2–3 days", "4–5 days", "6–7 days", "8+ days"].map(value => <Choice key={value} selected={data.days === value} onClick={() => setData(current => ({...current, days: current.days === value ? "" : value}))}>{value}</Choice>)}</div></fieldset>
       <div className="traveller-row">{[["Adults", "Age 16+", "adults"], ["Children", "Age 0–15", "children"]].map(([label, note, key]) => <div className="stepper" key={key}><span><strong>{label}</strong><small>{note}</small></span><button type="button" aria-label={`Remove ${label}`} onClick={() => setData({...data, [key]: Math.max(key === "adults" ? 1 : 0, data[key as "adults" | "children"] - 1)})}><FigmaIcon name="faq-minus" width={14}/></button><b>{data[key as "adults" | "children"]}</b><button type="button" aria-label={`Add ${label}`} disabled={data[key as "adults" | "children"] >= 40} onClick={() => setData({...data, [key]: Math.min(40, data[key as "adults" | "children"] + 1)})}><FigmaIcon name="faq-plus" width={14}/></button></div>)}</div>
       <QuoteNav back={() => setStep(1)} next={() => setStep(3)} nextLabel="Next: travel style"/>
     </div>}

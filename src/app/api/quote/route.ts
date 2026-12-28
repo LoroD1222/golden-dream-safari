@@ -24,7 +24,7 @@ const quoteSchema = z.object({
   trips: z.array(z.enum(quoteTripChoices)).min(1).max(6),
   arrival: z.string().trim().pipe(quoteDate),
   departure: z.string().trim().pipe(quoteDate),
-  days: z.enum([...quoteDurationChoices, "2–3 days", "4–5 days", "6–7 days", "8+ days"]),
+  days: z.enum(["", ...quoteDurationChoices, "2–3 days", "4–5 days", "6–7 days", "8+ days"]),
   adults: z.number().int().min(1).max(40),
   children: z.number().int().min(0).max(40),
   travelStyle: z.enum(travelStyleValues),
@@ -127,7 +127,7 @@ async function deliverPortalInquiry(key: string, data: Quote, meta: ReturnType<t
   const tripDetails = campaign
     ? [campaign.accommodation && `Accommodation preference: ${campaign.accommodation}`]
     : [
-      `Trip length: ${data.days}`,
+      data.days && `${data.trips.includes("Wildlife safari") ? "Safari length" : "Trip length"}: ${data.days}`,
       `Tour type: ${data.groupType}`,
       `Accommodation: ${data.travelStyle}`,
       `Preferred reply: ${data.preferredContact}`,
