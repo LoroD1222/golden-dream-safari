@@ -1,7 +1,7 @@
 import type {Metadata} from "next";
 import {FaqSection} from "@/components/faq-section";
 import {MarketingShell} from "@/components/marketing-shell";
-import {QuoteWizard} from "@/components/quote-wizard";
+import {QuoteForm} from "@/components/quote-form";
 import {StructuredData} from "@/components/structured-data";
 import {SectionEyebrow} from "@/components/button-link";
 import {contactDetails, siteOrigin} from "@/data/site";
@@ -33,6 +33,7 @@ export default async function ContactPage({searchParams}: {searchParams: Promise
   const initialTrip = selected?.tripType === "Kilimanjaro trek" ? "Kilimanjaro" : selected?.tripType === "Mount Meru trek" ? "Mount Meru" : selected?.tripType === "Zanzibar stay" ? "Zanzibar" : selected?.tripType === "Day trip" ? "Day trip" : selected ? "Wildlife safari" : query.tripType === "Trek" || query.tripType === "Kilimanjaro" ? "Kilimanjaro" : query.tripType === "Zanzibar" ? "Zanzibar" : query.tripType === "Safari" ? "Wildlife safari" : undefined;
   const initialAdults = query.travellers ? Math.min(40, Math.max(1, Number.parseInt(query.travellers, 10) || 2)) : undefined;
   const initialMessage = query.destination ? `I am interested in visiting ${query.destination}.` : undefined;
+  const initialTiming = [safeDate(query.arrival), safeDate(query.departure)].filter(Boolean).join(" to ");
   return <MarketingShell quoteHref={selected ? "#quote" : undefined}>
     <StructuredData data={{"@context":"https://schema.org","@type":"ContactPage",name:"Contact Golden Dream Safaris",url:`${siteOrigin}/contact`}}/>
     <section className="contact-hero section-shell">
@@ -48,10 +49,9 @@ export default async function ContactPage({searchParams}: {searchParams: Promise
         </div>
       </div>
       <div className="contact-form-wrap">
-        <QuoteWizard key={selected?.slug ?? initialTrip} initialTrip={initialTrip}
+        <QuoteForm key={JSON.stringify([selected?.slug, initialTrip, initialAdults, initialTiming, initialMessage])} initialTrip={initialTrip}
           initialItinerary={selected ? {slug: selected.slug, title: selected.title} : undefined}
-          initialArrival={safeDate(query.arrival)} initialDeparture={safeDate(query.departure)}
-          initialAdults={initialAdults} initialMessage={initialMessage}/>
+          initialTiming={initialTiming} initialAdults={initialAdults} initialMessage={initialMessage}/>
       </div>
     </section>
     <FaqSection compact/>

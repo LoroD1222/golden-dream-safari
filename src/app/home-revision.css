@@ -300,8 +300,7 @@ main,section,article,aside,nav,header,footer,div {min-width: 0}
   .contact-methods>a {grid-template-columns: 48px minmax(0,1fr) 18px; gap: 12px; padding: 14px}
   .contact-methods>a>span:first-child {width: 48px; height: 48px}
   .contact-methods strong {font-size: 17px}
-  .contact-form-wrap .quote-wizard,.contact-form-wrap .quote-sent {box-shadow: none}
-  .quote-step>h3 {font-size: 28px}
+  .contact-form-wrap .quote-form,.contact-form-wrap .quote-sent {box-shadow: none}
 
   .site-footer {padding-top: 56px}
   .footer-grid {gap: 36px}

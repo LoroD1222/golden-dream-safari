@@ -9,7 +9,7 @@ import {sendMetaWebsiteLead} from "@/features/analytics/meta-lead";
 import {createItineraryAccessToken, itineraryAccessCookieName, itineraryAccessCookieOptions} from "@/features/itinerary/access";
 import {getItineraryDownloadConfig} from "@/features/itinerary/download-config";
 import {getPublicItineraryRepository} from "@/features/itinerary/storage";
-import {legacySafariZanzibarOffer, portalQuoteEmailMaxLength, quoteAttributionKeys, quoteDurationChoices, quoteTourTypes, quoteTripChoices, safariZanzibarAccommodationStyles, safariZanzibarPackageIds, safariZanzibarPackages, travelStyleValues} from "@/features/quote/model";
+import {legacySafariZanzibarOffer, portalQuoteEmailMaxLength, quoteAttributionKeys, quoteComfortChoices, quoteDurationChoices, quoteMaxDurationDays, quoteTourTypes, quoteTravelTimingMaxLength, quoteTripChoices, safariZanzibarAccommodationStyles, safariZanzibarPackageIds, safariZanzibarPackages, travelStyleValues} from "@/features/quote/model";
 
 export const runtime = "nodejs";
 
@@ -24,10 +24,13 @@ const quoteSchema = z.object({
   trips: z.array(z.enum(quoteTripChoices)).min(1).max(6),
   arrival: z.string().trim().pipe(quoteDate),
   departure: z.string().trim().pipe(quoteDate),
+  travelTiming: z.string().trim().max(quoteTravelTimingMaxLength).optional(),
   days: z.enum(["", ...quoteDurationChoices, "2–3 days", "4–5 days", "6–7 days", "8+ days"]),
+  durationDays: z.number().int().min(1).max(quoteMaxDurationDays).optional(),
   adults: z.number().int().min(1).max(40),
   children: z.number().int().min(0).max(40),
-  travelStyle: z.enum(travelStyleValues),
+  travelStyle: z.enum(travelStyleValues).optional(),
+  comfortPreference: z.enum(["", ...quoteComfortChoices]).optional(),
   groupType: z.enum(quoteTourTypes),
   interests: z.array(z.enum(["The Big Five", "Great Migration", "Photography", "Honeymoon", "Travelling with kids", "Vegetarian or special diet"])).max(10),
   name: z.string().trim().min(2).max(120),
@@ -62,6 +65,9 @@ const quoteSchema = z.object({
   }
   if (data.campaign && data.email.length > portalQuoteEmailMaxLength) {
     context.addIssue({code: "custom", path: ["email"], message: `The email address must be at most ${portalQuoteEmailMaxLength} characters.`});
+  }
+  if (data.travelStyle === undefined && (data.comfortPreference === undefined || data.downloadIntent)) {
+    context.addIssue({code: "custom", path: ["travelStyle"], message: "Choose a travel style or leave your comfort preference open."});
   }
   if (data.downloadIntent) {
     if (!data.tripSlug) context.addIssue({code: "custom", path: ["tripSlug"], message: "A trip is required."});
@@ -115,7 +121,12 @@ function quoteMetaAttribution(request: NextRequest, quote: Quote, observedAt: nu
 function quoteTravelDates(data: Quote) {
   if (data.campaign) return data.campaign.travelDate || data.campaign.travelMonth;
   if (data.departure) return `${data.arrival} to ${data.departure}`;
-  return data.arrival || undefined;
+  return data.arrival || data.travelTiming || undefined;
+}
+
+function quoteLength(data: Quote) {
+  if (!data.durationDays) return data.days;
+  return data.durationDays === 1 ? "1 day" : `${data.durationDays} days`;
 }
 
 async function deliverPortalInquiry(key: string, data: Quote, meta: ReturnType<typeof quoteMetaAttribution>, itinerary?: {title: string; url: string}) {
@@ -124,14 +135,17 @@ async function deliverPortalInquiry(key: string, data: Quote, meta: ReturnType<t
   const interestedIn = campaign?.packageId
     ? safariZanzibarPackages[campaign.packageId].title
     : campaign ? `${safariZanzibarPackages["8-day"].title} (one free day in Zanzibar)` : itinerary?.title ?? data.trips.join(" + ");
+  const length = quoteLength(data);
+  const lengthLabel = !data.durationDays && data.trips.includes("Wildlife safari") ? "Safari length" : "Trip length";
+  const comfort = data.comfortPreference ?? data.travelStyle;
   const tripDetails = campaign
     ? [campaign.accommodation && `Accommodation preference: ${campaign.accommodation}`]
     : [
       itinerary && `Itinerary page: ${itinerary.url}`,
       itinerary && `Trip interests: ${data.trips.join(" + ")}`,
-      data.days && `${data.trips.includes("Wildlife safari") ? "Safari length" : "Trip length"}: ${data.days}`,
+      length && `${lengthLabel}: ${length}`,
       `Tour type: ${data.groupType}`,
-      `Accommodation: ${data.travelStyle}`,
+      comfort && `Accommodation: ${comfort}`,
       `Preferred reply: ${data.preferredContact}`,
       data.interests.length && `Interests: ${data.interests.join(", ")}`,
     ];
@@ -195,7 +209,7 @@ export async function POST(request: NextRequest) {
   if (data.downloadIntent && itinerary && !getItineraryDownloadConfig(itinerary).enabled) return NextResponse.json({message: "PDF downloads are not available for this trip."}, {status: 403});
   const itineraryDetails = itinerary ? {title: itinerary.title, url: `${siteOrigin}/trips/${itinerary.slug}`} : undefined;
   const fingerprint = createHash("sha256").update(JSON.stringify([
-    data.email, data.name, data.trips, data.arrival, data.message,
+    data.email, data.name, data.trips, quoteTravelDates(data), quoteLength(data), data.message,
     data.campaign?.packageId ?? data.campaign?.offer, data.campaign?.travelDate ?? data.campaign?.travelMonth,
     itinerary?.slug, Boolean(data.downloadIntent),
   ])).digest("hex");
@@ -228,9 +242,9 @@ export async function POST(request: NextRequest) {
     ...(itineraryDetails ? [["Itinerary", itineraryDetails.title], ["Itinerary page", itineraryDetails.url]] : []),
     ["Trip", data.trips.join(" + ")],
     ["Dates", !data.campaign && quoteTravelDates(data) || "Flexible"],
-    ["Length", data.days],
+    ["Length", quoteLength(data)],
     ["Travellers", `${data.adults} adults, ${data.children} children`],
-    ["Travel style", data.campaign ? data.campaign.accommodation ?? "To be discussed" : data.travelStyle],
+    ["Travel style", data.campaign ? data.campaign.accommodation ?? "To be discussed" : data.comfortPreference ?? data.travelStyle ?? ""],
     ["Group type", data.groupType], ["Interests", data.interests.join(", ")],
     ["Preferred reply", data.preferredContact], ["Message", data.message],
   ];
@@ -280,7 +294,7 @@ export async function POST(request: NextRequest) {
     delivery: leadEventId ? "email_fallback" : undefined,
     leadEventId,
   });
-  if (data.downloadIntent && data.tripSlug) {
+  if (data.downloadIntent && data.tripSlug && data.travelStyle) {
     response.cookies.set(itineraryAccessCookieName(data.tripSlug), createItineraryAccessToken(data.tripSlug, Date.now(), undefined, {
       arrival: data.arrival,
       departure: data.departure,
