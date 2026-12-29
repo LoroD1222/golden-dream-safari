@@ -11,7 +11,7 @@ const footerSocials = [
   {label: "Chat with Golden Dream Safaris on WhatsApp", href: socialLinks.whatsapp, icon: "footer-whatsapp" as const},
 ];
 
-export function SiteFooter() {
+export function SiteFooter({quoteHref = "/contact#quote"}: {quoteHref?: string}) {
   return <footer className="site-footer">
     <div className="footer-grid">
       <div className="footer-brand">
@@ -25,9 +25,9 @@ export function SiteFooter() {
         </address>
         <nav className="social-links" aria-label="Golden Dream Safaris social links">{footerSocials.map(({label,href,icon}) => <a href={href} aria-label={label} title={label} target="_blank" rel="noopener noreferrer" key={label}><FigmaIcon name={icon} width={22}/></a>)}</nav>
       </div>
-      <FooterNavigation/>
+      <FooterNavigation quoteHref={quoteHref}/>
     </div>
-    <div className="footer-cta"><div><h2>You&apos;ve Dreamed of Tanzania. Now Let&apos;s Make It Yours.</h2><p>Tell our Arusha team where you’d like to go.</p></div><Link className="button button--orange" href="/contact#quote">Plan My Tanzania Adventure<span className="button__arrow" aria-hidden><FigmaIcon name="arrow-footer" width={24}/></span></Link></div>
+    <div className="footer-cta"><div><h2>You&apos;ve Dreamed of Tanzania. Now Let&apos;s Make It Yours.</h2><p>Tell our Arusha team where you’d like to go.</p></div><Link className="button button--orange" href={quoteHref}>Plan My Tanzania Adventure<span className="button__arrow" aria-hidden><FigmaIcon name="arrow-footer" width={24}/></span></Link></div>
     <div className="footer-wordmark">GOLDEN DREAM</div>
     <div className="footer-bottom">
       <div className="footer-bottom__meta">

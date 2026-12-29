@@ -70,13 +70,14 @@ function DateField({label, value, min, onChange}: {label: string; value: string;
 
 type QuoteWizardProps = {
   initialTrip?: string;
+  initialItinerary?: {slug: string; title: string};
   initialArrival?: string;
   initialDeparture?: string;
   initialAdults?: number;
   initialMessage?: string;
 };
 
-export function QuoteWizard({initialTrip, initialArrival, initialDeparture, initialAdults, initialMessage}: QuoteWizardProps) {
+export function QuoteWizard({initialTrip, initialItinerary, initialArrival, initialDeparture, initialAdults, initialMessage}: QuoteWizardProps) {
   const formRef = useRef<HTMLFormElement>(null);
   const [step, setStep] = useState(1);
   const [dateMode, setDateMode] = useState<"known" | "flexible">("known");
@@ -91,6 +92,7 @@ export function QuoteWizard({initialTrip, initialArrival, initialDeparture, init
   }));
   const [status, setStatus] = useState<"idle" | "sending" | "sent" | "error">("idle");
   const [message, setMessage] = useState("");
+  const [itinerary, setItinerary] = useState(initialItinerary);
   const steps = ["Trip", "Dates & group", "Travel style", "Your details"];
   const includesSafari = data.trips.includes("Wildlife safari");
   const summary = useMemo(() => [data.trips.join(" + "), data.arrival && data.departure ? `${data.arrival}–${data.departure}` : "Dates flexible", `${data.adults} ${data.adults === 1 ? "adult" : "adults"}${data.children ? ` · ${data.children} ${data.children === 1 ? "child" : "children"}` : ""}`, data.travelStyle, data.groupType, data.interests.join(" · ")].filter(Boolean), [data]);
@@ -117,7 +119,11 @@ export function QuoteWizard({initialTrip, initialArrival, initialDeparture, init
         const value = key === "fbclid" ? readMetaClickId(params.get(key)) : params.get(key)?.trim().slice(0, 180);
         return value ? [[key, value]] : [];
       }));
-      const response = await fetch("/api/quote", {method: "POST", headers: {"content-type": "application/json"}, body: JSON.stringify({...data, attribution})});
+      const response = await fetch("/api/quote", {
+        method: "POST",
+        headers: {"content-type": "application/json"},
+        body: JSON.stringify({...data, attribution, tripSlug: itinerary?.slug}),
+      });
       const payload = await response.json() as {success?: boolean; message?: string; leadEventId?: string};
       if (!response.ok || payload.success !== true) throw new Error(payload.message || "Your request could not be sent.");
       leadEventId = payload.leadEventId;
@@ -136,6 +142,10 @@ export function QuoteWizard({initialTrip, initialArrival, initialDeparture, init
   return <form ref={formRef} className="quote-wizard" id="quote" onSubmit={submit}>
     <div className="quote-top"><h2>Get a free quote</h2><span>Step {step} of 4</span></div>
     <ol className="quote-progress">{steps.map((label, index) => <li className={index < step ? "is-active" : ""} key={label}><span/><small>{label}</small></li>)}</ol>
+    {itinerary && <div className="quote-itinerary">
+      <div><small>Selected itinerary</small><Link href={`/trips/${itinerary.slug}`}>{itinerary.title}</Link></div>
+      <button type="button" aria-label="Remove selected itinerary" disabled={status === "sending"} onClick={() => setItinerary(undefined)}>Remove</button>
+    </div>}
 
     {step === 1 && <div className="quote-step">
       <h3>What would you like to do?</h3><p>Choose one or more. You can combine a safari with a trek or a few days on Zanzibar.</p>

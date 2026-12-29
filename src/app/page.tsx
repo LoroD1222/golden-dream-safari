@@ -30,7 +30,7 @@ const tripTiles = [
   {title: "Kilimanjaro Climbing", duration: "", image: "/images/figma/f164ae99-d3ca-4f5f-9431-180bbb4347ef.png", className: "tile--kili", href: "/kilimanjaro"},
   {title: "Zanzibar Beach Holidays", duration: "", image: "/images/figma/6ff58dc9-130f-465d-ad92-272fea6bd41c.png", className: "tile--zanzibar", href: "/trips?category=zanzibar"},
   {title: "Mount Meru Trekking", duration: "", image: "/images/figma/6a496e48-5dd1-4dc8-8023-5c6bc0d6dfb4.png", className: "tile--meru", href: "/trips?category=mount-meru"},
-  {title: "Day Trips & Cultural Experiences", duration: "", image: "/images/figma/11ffad81-69bd-4121-89c9-46d4c84274a3.png", className: "tile--day", href: "/trips?category=day-trips"},
+  {title: "Day Trips & Cultural Experiences", duration: "", image: "/images/itineraries/materuni-waterfall.webp", className: "tile--day", href: "/trips?category=day-trips"},
 ];
 
 const trustReasons = [
@@ -60,7 +60,11 @@ const aboutPhotos = [
 ];
 
 const popularDefinitions = [
-  {slug: "5-days-northern-tanzania-joining-safari", title: "5-Day Tanzania Group Joining Safari"},
+  {
+    slug: "5-days-northern-tanzania-joining-safari",
+    title: "5-Day Tanzania Group Joining Safari",
+    image: {src: "/images/itineraries/lioness-and-cub-safari.webp", alt: "A lioness and her cub on an open plain"},
+  },
   {
     slug: "8-days-lemosho-route",
     title: "8-Day Kilimanjaro Lemosho Route",

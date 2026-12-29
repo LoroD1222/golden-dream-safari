@@ -118,15 +118,17 @@ function quoteTravelDates(data: Quote) {
   return data.arrival || undefined;
 }
 
-async function deliverPortalInquiry(key: string, data: Quote, meta: ReturnType<typeof quoteMetaAttribution>) {
+async function deliverPortalInquiry(key: string, data: Quote, meta: ReturnType<typeof quoteMetaAttribution>, itinerary?: {title: string; url: string}) {
   const campaign = data.campaign;
   const {utm_source, utm_medium, utm_campaign} = campaign?.attribution ?? data.attribution ?? {};
   const interestedIn = campaign?.packageId
     ? safariZanzibarPackages[campaign.packageId].title
-    : campaign ? `${safariZanzibarPackages["8-day"].title} (one free day in Zanzibar)` : data.trips.join(" + ");
+    : campaign ? `${safariZanzibarPackages["8-day"].title} (one free day in Zanzibar)` : itinerary?.title ?? data.trips.join(" + ");
   const tripDetails = campaign
     ? [campaign.accommodation && `Accommodation preference: ${campaign.accommodation}`]
     : [
+      itinerary && `Itinerary page: ${itinerary.url}`,
+      itinerary && `Trip interests: ${data.trips.join(" + ")}`,
       data.days && `${data.trips.includes("Wildlife safari") ? "Safari length" : "Trip length"}: ${data.days}`,
       `Tour type: ${data.groupType}`,
       `Accommodation: ${data.travelStyle}`,
@@ -185,10 +187,18 @@ export async function POST(request: NextRequest) {
   if (!parsed.success) return NextResponse.json({message: "Please check the required fields and try again."}, {status: 400});
 
   const data = parsed.data;
-  const itinerary = data.downloadIntent && data.tripSlug ? await getPublicItineraryRepository().get(data.tripSlug) : null;
-  if (data.downloadIntent && (!itinerary || itinerary.status !== "published")) return NextResponse.json({message: "This trip is no longer available."}, {status: 404});
-  if (itinerary && !getItineraryDownloadConfig(itinerary).enabled) return NextResponse.json({message: "PDF downloads are not available for this trip."}, {status: 403});
-  const fingerprint = createHash("sha256").update(JSON.stringify([data.email, data.name, data.trips, data.arrival, data.message, data.campaign?.packageId ?? data.campaign?.offer, data.campaign?.travelDate ?? data.campaign?.travelMonth])).digest("hex");
+  const itinerary = data.tripSlug ? await getPublicItineraryRepository().get(data.tripSlug) : null;
+  if (data.tripSlug && !itinerary) {
+    const message = data.downloadIntent ? "This trip is no longer available." : "This itinerary is no longer available. Remove it to send a general inquiry.";
+    return NextResponse.json({message}, {status: 404});
+  }
+  if (data.downloadIntent && itinerary && !getItineraryDownloadConfig(itinerary).enabled) return NextResponse.json({message: "PDF downloads are not available for this trip."}, {status: 403});
+  const itineraryDetails = itinerary ? {title: itinerary.title, url: `${siteOrigin}/trips/${itinerary.slug}`} : undefined;
+  const fingerprint = createHash("sha256").update(JSON.stringify([
+    data.email, data.name, data.trips, data.arrival, data.message,
+    data.campaign?.packageId ?? data.campaign?.offer, data.campaign?.travelDate ?? data.campaign?.travelMonth,
+    itinerary?.slug, Boolean(data.downloadIntent),
+  ])).digest("hex");
   const duplicateAt = duplicates.get(fingerprint);
   if (duplicateAt && now - duplicateAt < DUPLICATE_WINDOW) return NextResponse.json({message: "This request was already sent recently."}, {status: 409});
 
@@ -197,7 +207,7 @@ export async function POST(request: NextRequest) {
   if (!data.downloadIntent && portalKey && data.email.length <= portalQuoteEmailMaxLength) {
     duplicates.set(fingerprint, now);
     // The portal already emails the client and sends its Meta Lead when configured.
-    if (await deliverPortalInquiry(portalKey, data, meta)) {
+    if (await deliverPortalInquiry(portalKey, data, meta, itineraryDetails)) {
       return NextResponse.json({success: true, message: "Your request was sent.", downloadAccess: false, delivery: "portal"});
     }
   }
@@ -215,6 +225,7 @@ export async function POST(request: NextRequest) {
   const resend = new Resend(apiKey);
   const fields = [
     ["Name", data.name], ["Email", data.email], ["WhatsApp", data.whatsapp], ["Country", data.country],
+    ...(itineraryDetails ? [["Itinerary", itineraryDetails.title], ["Itinerary page", itineraryDetails.url]] : []),
     ["Trip", data.trips.join(" + ")],
     ["Dates", !data.campaign && quoteTravelDates(data) || "Flexible"],
     ["Length", data.days],
@@ -237,7 +248,7 @@ export async function POST(request: NextRequest) {
 
   const html = `<div style="font-family:Arial,sans-serif;max-width:680px;margin:auto;color:#141210"><div style="background:#0b0907;color:white;padding:24px 28px;border-radius:18px 18px 0 0"><p style="color:#ef8a33;margin:0 0 8px">Golden Dream Safaris</p><h1 style="margin:0;font-size:28px">New quote request</h1></div><table style="width:100%;border-collapse:collapse;background:#faf9f7">${fields.map(([label, value]) => row(label, value)).join("")}</table><p style="padding:18px 24px;color:#6f675d">Submitted from the Golden Dream website quote form.</p></div>`;
   const text = [`New quote request from ${data.name}`, ...fields.slice(1).map(([label, value]) => `${label}: ${value || "-"}`)].join("\n");
-  const subject = data.campaign ? `Safari + Zanzibar quote request from ${data.name}` : `Quote request from ${data.name}: ${data.trips.join(" + ")}`;
+  const subject = data.campaign ? `Safari + Zanzibar quote request from ${data.name}` : `Quote request from ${data.name}: ${itineraryDetails?.title ?? data.trips.join(" + ")}`;
   duplicates.set(fingerprint, now);
   const result = await resend.emails.send({from, to, replyTo: data.email, subject, html, text}).catch(() => null);
   if (!result || result.error || !result.data?.id) {

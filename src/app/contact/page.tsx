@@ -29,11 +29,11 @@ function safeDate(value?: string) {
 
 export default async function ContactPage({searchParams}: {searchParams: Promise<ContactQuery>}) {
   const query = await searchParams;
-  const selected = query.trip ? await getPublicItineraryRepository().get(query.trip) : null;
+  const selected = typeof query.trip === "string" ? await getPublicItineraryRepository().get(query.trip) : null;
   const initialTrip = selected?.tripType === "Kilimanjaro trek" ? "Kilimanjaro" : selected?.tripType === "Mount Meru trek" ? "Mount Meru" : selected?.tripType === "Zanzibar stay" ? "Zanzibar" : selected?.tripType === "Day trip" ? "Day trip" : selected ? "Wildlife safari" : query.tripType === "Trek" || query.tripType === "Kilimanjaro" ? "Kilimanjaro" : query.tripType === "Zanzibar" ? "Zanzibar" : query.tripType === "Safari" ? "Wildlife safari" : undefined;
   const initialAdults = query.travellers ? Math.min(40, Math.max(1, Number.parseInt(query.travellers, 10) || 2)) : undefined;
-  const initialMessage = query.destination ? `I am interested in visiting ${query.destination}.` : selected ? `I am interested in the ${selected.title} itinerary.` : undefined;
-  return <MarketingShell>
+  const initialMessage = query.destination ? `I am interested in visiting ${query.destination}.` : undefined;
+  return <MarketingShell quoteHref={selected ? "#quote" : undefined}>
     <StructuredData data={{"@context":"https://schema.org","@type":"ContactPage",name:"Contact Golden Dream Safaris",url:`${siteOrigin}/contact`}}/>
     <section className="contact-hero section-shell">
       <div className="contact-intro">
@@ -47,7 +47,12 @@ export default async function ContactPage({searchParams}: {searchParams: Promise
           </a>)}
         </div>
       </div>
-      <div className="contact-form-wrap"><QuoteWizard initialTrip={initialTrip} initialArrival={safeDate(query.arrival)} initialDeparture={safeDate(query.departure)} initialAdults={initialAdults} initialMessage={initialMessage}/></div>
+      <div className="contact-form-wrap">
+        <QuoteWizard key={selected?.slug ?? initialTrip} initialTrip={initialTrip}
+          initialItinerary={selected ? {slug: selected.slug, title: selected.title} : undefined}
+          initialArrival={safeDate(query.arrival)} initialDeparture={safeDate(query.departure)}
+          initialAdults={initialAdults} initialMessage={initialMessage}/>
+      </div>
     </section>
     <FaqSection compact/>
   </MarketingShell>;

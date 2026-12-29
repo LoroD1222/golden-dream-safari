@@ -15,7 +15,7 @@ const links = [
   {href: "/about", label: "About"},
   {href: "/reviews", label: "Reviews"},
 ];
-export function SiteHeader({preview = false}: {preview?: boolean}) {
+export function SiteHeader({preview = false, quoteHref = "/contact#quote"}: {preview?: boolean; quoteHref?: string}) {
   const pathname = usePathname();
   const safariPrefix = preview ? "/preview" : "";
   const safariLinks = [
@@ -107,9 +107,9 @@ export function SiteHeader({preview = false}: {preview?: boolean}) {
           <Link aria-current={pathname === link.href ? "page" : undefined} href={link.href} prefetch={preview ? false : undefined} onClick={closeNavigation}>{link.label}</Link>
           {index < links.length - 1 && <i aria-hidden/>}
         </span>)}
-        {preview ? null : <Link className="button button--orange site-nav__mobile-cta" href="/contact#quote" onClick={closeNavigation}>Get a free quote<span className="button__arrow" aria-hidden><FigmaIcon name="arrow-header" width={19}/></span></Link>}
+        {preview ? null : <Link className="button button--orange site-nav__mobile-cta" href={quoteHref} onClick={closeNavigation}>Get a free quote<span className="button__arrow" aria-hidden><FigmaIcon name="arrow-header" width={19}/></span></Link>}
       </nav>
-      {preview ? null : <Link className="button button--orange header-quote" href="/contact#quote">Get a free quote<span className="button__arrow" aria-hidden><FigmaIcon name="arrow-header" width={19}/></span></Link>}
+      {preview ? null : <Link className="button button--orange header-quote" href={quoteHref}>Get a free quote<span className="button__arrow" aria-hidden><FigmaIcon name="arrow-header" width={19}/></span></Link>}
     </header>
   </div>;
 }
