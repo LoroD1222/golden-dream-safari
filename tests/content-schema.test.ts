@@ -204,15 +204,21 @@ test("every published day has useful copy and a valid local image", () => {
   assert.equal(auditedDays, 218);
 });
 
-test("the 8 Days Lemosho route matches the current published SWT itinerary", () => {
+test("the 8 Days Lemosho route includes its overnight camps, summit, and final gate", () => {
   const items = JSON.parse(readFileSync("data/seed-itineraries.json", "utf8")) as Array<Record<string, unknown>>;
-  const lemosho = items.find(item => item.slug === "8-days-lemosho-route") as Record<string, unknown> | undefined;
-  assert.equal(lemosho?.title, "8 Days Lemosho Route Kilimanjaro");
-  assert.equal(lemosho?.sourceUrl, "https://www.serengetiwildtours.com/8-days-lemosho-route-kilimanjaro/");
-  assert.equal(lemosho?.startingPrice, 2120);
-  assert.deepEqual((lemosho?.days as Array<{dayNumber: number; title: string}>).map(day => day.dayNumber), [1, 2, 3, 4, 5, 6, 7, 8]);
-  assert.equal((lemosho?.days as Array<{title: string}>)[2].title, "Shira 1 Camp to Shira 2 Camp");
-  assert.equal((lemosho?.priceTiers as Array<unknown>).length, 3);
+  const lemosho = itineraryInputSchema.parse(items.find(item => item.slug === "8-days-lemosho-route"));
+  assert.equal(lemosho.title, "8 Days Lemosho Route Kilimanjaro");
+  assert.equal(lemosho.startingPrice, 2120);
+  assert.equal(lemosho.priceTiers?.length, 3);
+  assert.deepEqual(lemosho.days.map(day => day.dayNumber), [1, 2, 3, 4, 5, 6, 7, 8]);
+  assert.match(lemosho.days[0].title, /Londorossi Gate to Mti Mkubwa Camp/);
+  assert.equal(lemosho.days[3].accommodation?.name, "Barranco Camp");
+  assert.match(lemosho.days[4].title, /^Barranco Camp to Karanga Camp/);
+  assert.deepEqual(lemosho.routeStops?.map(stop => [stop.dayNumber, stop.name]), [
+    [1, "Mti Mkubwa Camp"], [2, "Shira 1 Camp"], [3, "Shira 2 Camp"],
+    [4, "Lava Tower"], [4, "Barranco Camp"], [5, "Karanga Camp"], [6, "Barafu Camp"],
+    [7, "Uhuru Peak"], [7, "Mweka Camp"], [8, "Mweka Gate"],
+  ]);
 });
 
 test("legacy SWT paths permanently redirect to one canonical Golden Dream route", () => {

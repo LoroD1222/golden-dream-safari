@@ -185,12 +185,13 @@ function drawRouteMap(page: PDFPage, stops: typeof northernCircuitRouteStops, fo
   });
   page.drawText("Schematic route - not to scale", {x: 58, y: 363, size: 6.5, font: fonts.regular, color: muted});
   let listY = 625;
+  const rowHeight = Math.min(47, (listY - 345) / Math.max(1, stops.length - 1));
   stops.forEach((stop, index) => {
     page.drawText(String(index + 1).padStart(2, "0"), {x: 318, y: listY, size: 7.5, font: fonts.bold, color: orangeDeep});
     page.drawText(safeText(stop.name), {x: 344, y: listY, size: 10, font: fonts.bold, color: ink});
     page.drawText(safeText(stop.label), {x: 516, y: listY, size: 7, font: fonts.regular, color: muted});
     drawLines(page, stop.description, {x: 344, y: listY - 14, width: 199, size: 7.4, font: fonts.regular, color: muted, lineHeight: 9.5, maxLines: 2});
-    listY -= 47;
+    listY -= rowHeight;
   });
 }
 

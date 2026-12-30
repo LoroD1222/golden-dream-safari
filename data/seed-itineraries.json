@@ -4442,7 +4442,7 @@
       {
         "name": "Mti Mkubwa Camp",
         "label": "Day 1",
-        "description": "Drive to Lemosho Gate for registration and begin your trek through the montane forest.",
+        "description": "Register at Londorossi Gate before starting the trek to Mti Mkubwa Camp.",
         "dayNumber": 1,
         "coordinates": {
           "lat": -3.0869,
@@ -4472,17 +4472,27 @@
       {
         "name": "Lava Tower",
         "label": "Day 4",
-        "description": "Climb towards Lava Tower, around 4,600m, then descend to Barranco Camp.",
+        "description": "Trek via Lava Tower, then descend to Barranco Camp for the night.",
         "dayNumber": 4,
         "coordinates": {
-          "lat": -3.0678,
-          "lng": 37.3398
+          "lat": -3.06844,
+          "lng": 37.32657
+        }
+      },
+      {
+        "name": "Barranco Camp",
+        "label": "Day 4",
+        "description": "Trek via Lava Tower, then descend to Barranco Camp for the night.",
+        "dayNumber": 4,
+        "coordinates": {
+          "lat": -3.09501,
+          "lng": 37.32956
         }
       },
       {
         "name": "Karanga Camp",
         "label": "Day 5",
-        "description": "After breakfast, climb the Barranco Wall with steady guidance from your mountain team.",
+        "description": "Leave Barranco Camp, climb the Barranco Wall and continue to Karanga Camp.",
         "dayNumber": 5,
         "coordinates": {
           "lat": -3.1111,
@@ -4500,9 +4510,19 @@
         }
       },
       {
+        "name": "Uhuru Peak",
+        "label": "Day 7",
+        "description": "Climb from Barafu Camp to Uhuru Peak, then descend to Mweka Camp.",
+        "dayNumber": 7,
+        "coordinates": {
+          "lat": -3.0758,
+          "lng": 37.3533
+        }
+      },
+      {
         "name": "Mweka Camp",
         "label": "Day 7",
-        "description": "Begin the summit attempt around midnight.",
+        "description": "Climb from Barafu Camp to Uhuru Peak, then descend to Mweka Camp.",
         "dayNumber": 7,
         "coordinates": {
           "lat": -3.1641,
@@ -4510,13 +4530,13 @@
         }
       },
       {
-        "name": "Moshi",
+        "name": "Mweka Gate",
         "label": "Day 8",
         "description": "Complete your final descent through rainforest to Mweka Gate.",
         "dayNumber": 8,
         "coordinates": {
-          "lat": -3.3349,
-          "lng": 37.3404
+          "lat": -3.21954,
+          "lng": 37.34156
         }
       }
     ],
@@ -4533,9 +4553,9 @@
       {
         "id": "8-days-lemosho-route-day-1",
         "dayNumber": 1,
-        "title": "Moshi to Lemosho Gate, trek to Mti Mkubwa Camp",
-        "summary": "Drive to Lemosho Gate for registration and begin your trek through the montane forest.",
-        "narrative": "Drive to Lemosho Gate for registration and begin your trek through the montane forest. This first day is a gentle introduction to the mountain and a good time to settle into the climbing rhythm. Overnight at Mti Mkubwa Camp, around 2,650m. Approx. 3 to 4 hours.",
+        "title": "Londorossi Gate to Mti Mkubwa Camp",
+        "summary": "Register at Londorossi Gate before starting the trek to Mti Mkubwa Camp.",
+        "narrative": "From Moshi, register at Londorossi Gate, then continue to the Lemosho trailhead to begin the trek through montane forest. This first day is a gentle introduction to the mountain and a good time to settle into the climbing rhythm. Overnight at Mti Mkubwa Camp, around 2,650m. Approx. 3 to 4 hours.",
         "habitat": "Montane rainforest",
         "driveTime": "3 to 4 hours walking",
         "activityLevel": "Mountain trekking",
@@ -4548,7 +4568,7 @@
           {
             "id": "8-days-lemosho-route-activity-1",
             "title": "Guided mountain trek",
-            "description": "Drive to Lemosho Gate for registration and begin your trek through the montane forest. This first day is a gentle introduction to the mountain and a good time to settle into the climbing rhythm. Overnight at Mti Mkubwa Camp, around 2,650m. Approx. 3 to 4 hours.",
+            "description": "From Moshi, register at Londorossi Gate, then continue to the Lemosho trailhead to begin the trek through montane forest. This first day is a gentle introduction to the mountain and a good time to settle into the climbing rhythm. Overnight at Mti Mkubwa Camp, around 2,650m. Approx. 3 to 4 hours.",
             "location": "Mti Mkubwa Camp"
           }
         ],
@@ -4559,7 +4579,7 @@
           "description": "Mountain camping with tents prepared by the crew. The exact camp follows the published route and park conditions."
         },
         "image": "/images/kilimanjaro-packages/kilimanjaro-mountain-camp-orange-tents.jpg",
-        "imageAlt": "Moshi to Lemosho Gate, then Mti Mkubwa Camp on the Lemosho Route"
+        "imageAlt": "Londorossi Gate to Mti Mkubwa Camp on the Lemosho Route"
       },
       {
         "id": "8-days-lemosho-route-day-2",
@@ -4626,9 +4646,9 @@
       {
         "id": "8-days-lemosho-route-day-4",
         "dayNumber": 4,
-        "title": "Shira 2 Camp to Barranco Camp via Lava Tower",
-        "summary": "Climb towards Lava Tower, around 4,600m, then descend to Barranco Camp.",
-        "narrative": "Climb towards Lava Tower, around 4,600m, then descend to Barranco Camp. This is an important acclimatization day because you climb high and sleep lower. The scenery is dramatic, with views of the southern side of Kilimanjaro. Approx. 6 to 7 hours.",
+        "title": "Shira 2 Camp to Lava Tower and Barranco Camp",
+        "summary": "Trek via Lava Tower, then descend to Barranco Camp for the night.",
+        "narrative": "Trek via Lava Tower, then descend to Barranco Camp for the night. This is an important acclimatization day because you climb high and sleep lower. The scenery is dramatic, with views of the southern side of Kilimanjaro. Approx. 6 to 7 hours.",
         "habitat": "Heath and moorland",
         "driveTime": "6 to 7 hours walking",
         "activityLevel": "Mountain trekking",
@@ -4641,24 +4661,24 @@
           {
             "id": "8-days-lemosho-route-activity-4",
             "title": "Guided mountain trek",
-            "description": "Climb towards Lava Tower, around 4,600m, then descend to Barranco Camp. This is an important acclimatization day because you climb high and sleep lower. The scenery is dramatic, with views of the southern side of Kilimanjaro. Approx. 6 to 7 hours.",
-            "location": "Lava Tower"
+            "description": "Trek via Lava Tower, then descend to Barranco Camp for the night. This is an important acclimatization day because you climb high and sleep lower. The scenery is dramatic, with views of the southern side of Kilimanjaro. Approx. 6 to 7 hours.",
+            "location": "Barranco Camp"
           }
         ],
         "accommodation": {
-          "name": "Barranco Camp through Lava Tower",
+          "name": "Barranco Camp",
           "category": "Other",
-          "location": "Barranco through Lava Tower",
+          "location": "Barranco",
           "description": "Mountain camping with tents prepared by the crew. The exact camp follows the published route and park conditions."
         },
         "image": "/images/kilimanjaro-packages/kilimanjaro-barranco-camp-yellow-tents.jpg",
-        "imageAlt": "Shira 2 Camp to Barranco Camp through Lava Tower on the Lemosho Route"
+        "imageAlt": "Shira 2 Camp to Lava Tower and Barranco Camp on the Lemosho Route"
       },
       {
         "id": "8-days-lemosho-route-day-5",
         "dayNumber": 5,
         "title": "Barranco Camp to Karanga Camp",
-        "summary": "After breakfast, climb the Barranco Wall with steady guidance from your mountain team.",
+        "summary": "Leave Barranco Camp, climb the Barranco Wall and continue to Karanga Camp.",
         "narrative": "After breakfast, climb the Barranco Wall with steady guidance from your mountain team. The trail then crosses ridges and valleys towards Karanga Camp. This is a useful acclimatization day before moving to Barafu. Approx. 3 to 5 hours.",
         "habitat": "Alpine desert",
         "driveTime": "3 to 5 hours walking",
@@ -4720,7 +4740,7 @@
         "id": "8-days-lemosho-route-day-7",
         "dayNumber": 7,
         "title": "Barafu Camp to Uhuru Peak, descend to Mweka Camp",
-        "summary": "Begin the summit attempt around midnight.",
+        "summary": "Climb from Barafu Camp to Uhuru Peak, then descend to Mweka Camp.",
         "narrative": "Begin the summit attempt around midnight. Your guide will set a slow, steady pace to Stella Point and then Uhuru Peak at 5,895m. After the summit, descend to Barafu for a short rest and continue to Mweka Camp. Approx. 11 to 14 hours total.",
         "habitat": "Arctic summit zone",
         "activityLevel": "Very challenging summit day",
@@ -4763,7 +4783,7 @@
             "id": "8-days-lemosho-route-activity-8",
             "title": "Mountain descent",
             "description": "Complete your final descent through rainforest to Mweka Gate. After signing out and receiving your certificate, drive back to Moshi for a hot shower, dinner and celebration.",
-            "location": "Moshi"
+            "location": "Mweka Gate"
           }
         ],
         "image": "/images/kilimanjaro-packages/kilimanjaro-mountain-camp-orange-tents.jpg",

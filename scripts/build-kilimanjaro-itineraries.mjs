@@ -144,6 +144,47 @@ function sourceGraph(html) {
   return parsed["@graph"] || [parsed];
 }
 
+function correctLemoshoRoute(days, stops) {
+  const [first, , , fourth, fifth, , seventh, eighth] = days;
+  first.title = "Londorossi Gate to Mti Mkubwa Camp";
+  first.summary = "Register at Londorossi Gate before starting the trek to Mti Mkubwa Camp.";
+  first.narrative = first.narrative.replace(/^[^.]+\./, "From Moshi, register at Londorossi Gate, then continue to the Lemosho trailhead to begin the trek through montane forest.");
+  first.activities[0].description = first.narrative;
+  first.imageAlt = `${first.title} on the Lemosho Route`;
+
+  fourth.title = "Shira 2 Camp to Lava Tower and Barranco Camp";
+  fourth.summary = "Trek via Lava Tower, then descend to Barranco Camp for the night.";
+  fourth.narrative = fourth.narrative.replace(/^[^.]+\./, fourth.summary);
+  fourth.activities[0].description = fourth.narrative;
+  fourth.activities[0].location = "Barranco Camp";
+  fourth.accommodation.name = "Barranco Camp";
+  fourth.accommodation.location = "Barranco";
+  fourth.imageAlt = `${fourth.title} on the Lemosho Route`;
+
+  fifth.summary = "Leave Barranco Camp, climb the Barranco Wall and continue to Karanga Camp.";
+  seventh.summary = "Climb from Barafu Camp to Uhuru Peak, then descend to Mweka Camp.";
+  eighth.activities[0].location = "Mweka Gate";
+  delete eighth.accommodation;
+
+  return stops.flatMap(stop => {
+    const day = days[stop.dayNumber - 1];
+    const updatedStop = {...stop, description: day.summary};
+    switch (stop.dayNumber) {
+      case 4:
+        return [
+          {...updatedStop, name: "Lava Tower", coordinates: {lat: -3.06844, lng: 37.32657}},
+          {...updatedStop, name: "Barranco Camp", coordinates: {lat: -3.09501, lng: 37.32956}},
+        ];
+      case 7:
+        return [{...updatedStop, name: "Uhuru Peak", coordinates: {lat: -3.0758, lng: 37.3533}}, updatedStop];
+      case 8:
+        return [{...updatedStop, name: "Mweka Gate", coordinates: {lat: -3.21954, lng: 37.34156}}];
+      default:
+        return [updatedStop];
+    }
+  });
+}
+
 function makeItinerary(filename) {
   const html = readFileSync(path.join(sourceDirectory, filename), "utf8");
   const graph = sourceGraph(html);
@@ -217,7 +258,7 @@ function makeItinerary(filename) {
       {src: `${imageRoot}/${routeImageBySource[filename]}`, alt: touristTrip.name},
       ...galleryPool.slice(0, 5).map(([image, alt]) => ({src: `${imageRoot}/${image}`, alt})),
     ],
-    routeStops,
+    routeStops: slug === "8-days-lemosho-route" ? correctLemoshoRoute(days, routeStops) : routeStops,
     durationDays: mountainDays.length,
     destinations: [family, "Uhuru Peak", "Mount Kilimanjaro"],
     startingPrice: Number(touristTrip.offers?.price),

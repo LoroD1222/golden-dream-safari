@@ -165,14 +165,22 @@ const lemoshoDays = lemoshoDocument.days.map((day) => {
     activities: (day.activities || []).map((activity, index) => ({
       ...activity,
       description: sourceDay.activities[index]?.description || sourceDay.narrative,
+      location: sourceDay.activities[index]?.location || activity.location,
     })),
+    ...(day.dayNumber === 4 && day.accommodation ? {
+      accommodation: {...day.accommodation, name: sourceDay.accommodation.name, location: sourceDay.accommodation.location},
+    } : {}),
   }
 })
 
-const lemoshoStops = (lemoshoDocument.routeStops || []).map((stop) => ({
-  ...stop,
-  description: lemosho.days.find((day) => day.dayNumber === stop.dayNumber)?.summary || stop.description,
-}))
+const lemoshoStops = lemosho.routeStops.map((stop) => {
+  const existing = lemoshoDocument.routeStops?.find((item) => item.name === stop.name && item.dayNumber === stop.dayNumber)
+  return {
+    ...keyed('itineraryRouteStop', stop, `${lemosho.slug}-${stop.dayNumber}-${stop.name}`),
+    ...(existing ? {_key: existing._key} : {}),
+    coordinates: {_type: 'geopoint', ...stop.coordinates},
+  }
+})
 
 await client.patch(lemoshoDocument._id).set({
   sourcePath: lemosho.sourcePath,
