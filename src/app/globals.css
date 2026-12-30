@@ -650,7 +650,7 @@ body .property-card>strong {padding: 14px 18px}
 
 /* Contact */
 .contact-page {display: grid; grid-template-columns: minmax(0,1fr) minmax(284px,30%); gap: 24px; align-items: start; width: min(calc(100% - 68px),1160px); margin-inline: auto; scroll-margin-top: 96px}
-.quote-hero {position: relative; isolation: isolate; display: grid; grid-column: 1/-1; align-items: center; min-height: 216px; padding: 28px clamp(24px,4vw,48px); overflow: hidden; border-radius: 26px; background: #191510; color: white}
+.quote-hero {position: relative; isolation: isolate; display: grid; grid-column: 1/-1; align-items: center; min-height: clamp(240px,22vw,288px); padding: 28px clamp(24px,4vw,48px); overflow: hidden; border-radius: 26px; background: #191510; color: white}
 .quote-hero__photo {position: absolute; inset: 0 0 0 40%; z-index: -2}
 .quote-hero__photo img {object-fit: cover; object-position: 50% 44%}
 .quote-hero::before {position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg,#191510 40%,rgba(25,21,16,.82) 49%,transparent 70%); content: ""}
@@ -658,30 +658,34 @@ body .property-card>strong {padding: 14px 18px}
 .quote-hero h1 {margin: 0 0 12px; font-size: clamp(38px,4.5vw,56px); text-wrap: balance}
 .quote-hero p {max-width: 42ch; margin: 0; color: #f4f2ee; font-size: 17px}
 .contact-form-wrap .quote-form,.contact-form-wrap .quote-sent {border: 1px solid var(--line); border-radius: 24px}
-.contact-details {padding: 24px; border-radius: 24px; background: var(--cream)}
+.contact-details {padding: 24px 24px 14px; border-radius: 24px; background: var(--cream)}
 .contact-details h2 {margin: 0 0 6px; font-size: 24px}
-.contact-methods>a {display: grid; grid-template-columns: 40px minmax(0,1fr) 16px; gap: 10px; align-items: center; padding: 14px 0}
+.contact-methods>a {position: relative; isolation: isolate; display: grid; grid-template-columns: 40px minmax(0,1fr) 16px; gap: 10px; align-items: center; padding: 14px 0}
+.contact-methods>a::before {position: absolute; inset: 4px -10px; z-index: -1; border-radius: 12px; pointer-events: none; content: ""}
+.contact-methods>a:focus-visible::before {background: #fff}
+@media (hover: hover) {
+  .contact-methods>a:hover::before {background: #fff}
+}
 .contact-methods>a+a {border-top: 1px solid var(--line)}
-.contact-methods>a:last-child {padding-bottom: 0}
 .contact-methods>a>span:first-child {display: grid; width: 40px; height: 40px; place-items: center; border-radius: 12px; background: white}
 .contact-methods>a.is-featured>span:first-child {background: var(--orange)}
 .contact-methods>a>span:nth-child(2) {display: grid}
 .contact-methods small {color: #a4520f; font-weight: 750}
 .contact-methods strong {overflow-wrap: anywhere; font-size: 16px}
-.contact-methods a:hover strong {text-decoration: underline; text-underline-offset: 3px}
 .contact-methods em {color: var(--muted); font-size: 13px; font-style: normal}
 @media (max-width: 900px) {
   .contact-page {grid-template-columns: minmax(0,1fr)}
 }
 @media (max-width: 760px) {
   .contact-page {width: calc(100% - 24px); gap: 16px}
-  .quote-hero {min-height: 170px; padding: 22px; border-radius: 20px}
+  .quote-hero {min-height: 196px; padding: 22px; border-radius: 20px}
   .quote-hero__photo {inset: 0}
   .quote-hero::before {background: linear-gradient(90deg,rgba(25,21,16,.95),rgba(25,21,16,.72) 60%,rgba(25,21,16,.45))}
   .quote-hero__copy {width: 100%}
   .quote-hero h1 {margin-bottom: 8px; font-size: clamp(32px,8.5vw,44px); text-wrap: wrap}
   .quote-hero p {font-size: 15px}
-  .contact-form-wrap .quote-form,.contact-details {padding: 22px 18px}
+  .contact-form-wrap .quote-form {padding: 22px 18px}
+  .contact-details {padding: 22px 18px 12px}
 }
 
 /* Utility pages */
