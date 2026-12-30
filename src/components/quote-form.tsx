@@ -101,15 +101,15 @@ export function QuoteForm({initialTrip, initialItinerary, initialTiming, initial
 
   if (status === "sent") return <div className="quote-sent" id="quote" role="status">
     <span aria-hidden><FigmaIcon name="quote-success" width={40}/></span>
-    <h2 ref={success} tabIndex={-1}>Asante! Your request is on its way.</h2>
+    <h1 ref={success} tabIndex={-1}>Asante! Your request is on its way.</h1>
     <p>Victor will review your trip details and reply with a proposal and a price.</p>
     <a className="button button--dark" href={contactDetails.whatsapp}>Message Victor on WhatsApp</a>
   </div>;
 
   return <form id="quote" className="quote-form" aria-labelledby="quote-title" method="post" onSubmit={submit}>
     <header className="quote-form__header">
-      <h2 id="quote-title">Get a free quote</h2>
-      <p>Share the trip details you have so far. We’ll help you plan the rest.</p>
+      <h1 id="quote-title">Get a free quote</h1>
+      <p>Tell us what you have in mind for Tanzania. We’ll reply with a proposal and a price.</p>
     </header>
 
     {itinerary && <div className="quote-itinerary">

@@ -3,7 +3,6 @@ import {FaqSection} from "@/components/faq-section";
 import {MarketingShell} from "@/components/marketing-shell";
 import {QuoteForm} from "@/components/quote-form";
 import {StructuredData} from "@/components/structured-data";
-import {SectionEyebrow} from "@/components/button-link";
 import {contactDetails, siteOrigin} from "@/data/site";
 import {FigmaIcon, type FigmaIconName} from "@/components/figma-icon";
 import {getPublicItineraryRepository} from "@/features/itinerary/storage";
@@ -37,22 +36,19 @@ export default async function ContactPage({searchParams}: {searchParams: Promise
   return <MarketingShell quoteHref={selected ? "#quote" : undefined}>
     <StructuredData data={{"@context":"https://schema.org","@type":"ContactPage",name:"Contact Golden Dream Safaris",url:`${siteOrigin}/contact`}}/>
     <section className="contact-hero section-shell">
-      <div className="contact-intro">
-        <p>Home&nbsp; / &nbsp;Contact</p>
-        <SectionEyebrow>Contact</SectionEyebrow>
-        <h1>Ask for a quote</h1>
-        <p>Tell us about your trip and we&apos;ll reply with a proposal and a price. Asking is free and commits you to nothing.</p>
-        <div className="contact-methods">
-          {methods.map(method => <a className={method.featured ? "is-featured" : ""} href={method.href} key={method.label}>
-            <span aria-hidden><FigmaIcon name={method.icon} width={24}/></span><span><small>{method.label}</small><strong>{method.value}</strong><em>{method.note}</em></span><b aria-hidden><FigmaIcon name="arrow-header" width={20}/></b>
-          </a>)}
-        </div>
-      </div>
       <div className="contact-form-wrap">
         <QuoteForm key={JSON.stringify([selected?.slug, initialTrip, initialAdults, initialTiming, initialMessage])} initialTrip={initialTrip}
           initialItinerary={selected ? {slug: selected.slug, title: selected.title} : undefined}
           initialTiming={initialTiming} initialAdults={initialAdults} initialMessage={initialMessage}/>
       </div>
+      <section className="contact-details" aria-labelledby="contact-details-title">
+        <h2 id="contact-details-title">Contact our team</h2>
+        <div className="contact-methods">
+          {methods.map(method => <a className={method.featured ? "is-featured" : ""} href={method.href} key={method.label}>
+            <span aria-hidden><FigmaIcon name={method.icon} width={24}/></span><span><small>{method.label}</small><strong>{method.value}</strong><em>{method.note}</em></span><b aria-hidden><FigmaIcon name="arrow-header" width={20}/></b>
+          </a>)}
+        </div>
+      </section>
     </section>
     <FaqSection compact/>
   </MarketingShell>;

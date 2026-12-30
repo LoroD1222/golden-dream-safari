@@ -90,7 +90,7 @@ h1, h2, h3, h4 {line-height: 1.05; letter-spacing: -.035em}
 
 .quote-form,.quote-sent {scroll-margin-top: 96px; width: 100%; padding: 32px; border-radius: 32px; background: #fff}
 .quote-form__header {margin-bottom: 24px}
-.quote-form__header h2 {margin: 0 0 8px; font-size: clamp(30px,3vw,42px)}
+.quote-form__header h1 {margin: 0 0 8px; font-size: clamp(34px,4vw,48px)}
 .quote-form__header p {margin: 0; color: var(--muted)}
 .quote-itinerary {display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; padding: 12px 16px; border-radius: 16px; background: var(--cream)}
 .quote-itinerary small {display: block; color: var(--muted); font-size: 13px}
@@ -116,7 +116,7 @@ h1, h2, h3, h4 {line-height: 1.05; letter-spacing: -.035em}
   .quote-form__counts {grid-template-columns: repeat(2,minmax(0,1fr))}
   .quote-form__counts>label:last-child {grid-column: 1/-1}
 }
-.quote-sent {padding: 50px 40px; text-align: center}.quote-sent>span {display: grid; width: 72px; height: 72px; margin: auto; place-items: center; border-radius: 50%; background: var(--orange); font-size: 32px}.quote-sent h2 {margin: 22px 0 12px; font-size: 34px}.quote-sent p {max-width: 520px; margin: 0 auto 20px; color: var(--muted)}
+.quote-sent {padding: 50px 40px; text-align: center}.quote-sent>span {display: grid; width: 72px; height: 72px; margin: auto; place-items: center; border-radius: 50%; background: var(--orange); font-size: 32px}.quote-sent h1 {margin: 22px 0 12px; font-size: 34px}.quote-sent p {max-width: 520px; margin: 0 auto 20px; color: var(--muted)}
 
 .admin-page {min-height: 100vh; padding: 48px; background: #f4f2ee}
 .admin-heading {max-width: 1440px; margin: 0 auto 28px}.admin-heading>span,.admin-days-heading span,.admin-actions>div>span {color: #a9500d; font-weight: 700; text-transform: uppercase; letter-spacing: .08em}.admin-heading h1 {margin: 8px 0; font-size: 52px}.admin-heading p {color: var(--muted)}
@@ -203,8 +203,8 @@ h1, h2, h3, h4 {line-height: 1.05; letter-spacing: -.035em}
 @keyframes hero-drift {0%,100% {transform: scale(1)} 50% {transform: scale(1.025)}}
 @keyframes section-reveal {from {opacity: 0; transform: translateY(34px)} to {opacity: 1; transform: translateY(0)}}
 
-.home-hero__copy,.trips-intro>div,.reviews-intro>div:nth-of-type(2),.about-hero>div,.contact-intro {animation: hero-copy-in .72s cubic-bezier(.22,.75,.25,1) both}
-.plan-card,.reviews-intro>aside,.about-hero>figure,.contact-form-wrap {animation: hero-panel-in .78s .08s cubic-bezier(.22,.75,.25,1) both}
+.home-hero__copy,.trips-intro>div,.reviews-intro>div:nth-of-type(2),.about-hero>div {animation: hero-copy-in .72s cubic-bezier(.22,.75,.25,1) both}
+.plan-card,.reviews-intro>aside,.about-hero>figure {animation: hero-panel-in .78s .08s cubic-bezier(.22,.75,.25,1) both}
 .home-hero__image,.trips-intro>img,.reviews-intro>img {animation: hero-drift 18s ease-in-out infinite}
 
 @supports (animation-timeline: view()) {
@@ -433,7 +433,7 @@ body .property-card>strong {padding: 14px 18px}
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .home-hero__image,.trips-intro>img,.reviews-intro>img,.home-hero__copy,.trips-intro>div,.reviews-intro>div:nth-of-type(2),.about-hero>div,.contact-intro,.plan-card,.reviews-intro>aside,.about-hero>figure,.contact-form-wrap,.trip-directory-card,.included-collage .included-collage__large,.included-collage .included-collage__small {animation: none!important}
+  .home-hero__image,.trips-intro>img,.reviews-intro>img,.home-hero__copy,.trips-intro>div,.reviews-intro>div:nth-of-type(2),.about-hero>div,.plan-card,.reviews-intro>aside,.about-hero>figure,.trip-directory-card,.included-collage .included-collage__large,.included-collage .included-collage__small {animation: none!important}
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -650,15 +650,23 @@ body .property-card>strong {padding: 14px 18px}
 .about-numbers {display: grid; grid-template-columns: repeat(4,1fr); overflow: hidden; border-radius: 28px; background: var(--orange)}.about-numbers>div {min-height: 230px; padding: 36px; border-right: 1px solid rgba(20,18,16,.18)}.about-numbers>div:last-child {border: 0}.about-numbers strong {display: block; font-size: 68px; letter-spacing: -.05em}.about-numbers p {max-width: 210px; margin-top: 20px; font-weight: 650}.about-spacer {height: 112px}
 
 /* Contact */
-.contact-hero {display: grid; grid-template-columns: .85fr 1.15fr; gap: 56px; align-items: start; padding: 72px 56px 56px 72px; border-radius: 32px; background: var(--cream)}.contact-intro>p:first-child {margin-bottom: 22px; color: var(--muted); font-size: 15px}.contact-intro>.section-pill {background: white}.contact-intro h1 {margin: 22px 0 18px; font-size: clamp(58px,5.5vw,76px)}.contact-intro>p:nth-of-type(2) {color: var(--muted); font-size: 19px; line-height: 1.55}.contact-methods {display: grid; gap: 12px; margin-top: 34px}.contact-methods>a {display: grid; grid-template-columns: 52px 1fr auto; gap: 16px; align-items: center; padding: 18px 20px 18px 18px; border: 1.5px solid transparent; border-radius: 20px; background: white}.contact-methods>a.is-featured {border-color: var(--orange)}.contact-methods>a>span:first-child {display: grid; width: 52px; height: 52px; place-items: center; border-radius: 14px; background: var(--cream); font-size: 22px}.contact-methods>a.is-featured>span:first-child {background: var(--orange)}.contact-methods>a>span:nth-child(2) {display: grid; min-width: 0}.contact-methods small {color: #a4520f; font-style: normal; font-weight: 700; letter-spacing: .08em; text-transform: uppercase}.contact-methods strong {overflow-wrap: anywhere; font-size: 20px}.contact-methods em {color: var(--muted); font-size: 14px; font-style: normal}.contact-methods b {font-size: 20px}.reply-note {display: flex; gap: 12px; margin-top: 25px; color: var(--muted)}.reply-note>span {display: grid; flex: 0 0 24px; width: 24px; height: 24px; place-items: center; border-radius: 50%; background: white; color: #a4520f}.reply-note p {margin: 0}.reply-note strong {color: var(--ink)}.contact-form-wrap {min-width: 0}.contact-form-wrap .quote-form,.contact-form-wrap .quote-sent {box-shadow: 0 15px 60px rgba(42,31,20,.06)}.faq-section--compact {padding-bottom: 120px}
-
-.contact-hero {grid-template-columns: 1fr 1fr}
+.contact-hero {display: grid; justify-items: center; gap: 40px; padding: 24px 28px 40px; border-radius: 32px; background: var(--cream)}
+.contact-form-wrap {width: min(100%,840px)}
+.contact-form-wrap .quote-form,.contact-form-wrap .quote-sent {box-shadow: 0 15px 60px rgba(42,31,20,.06)}
+.contact-details {width: min(100%,1080px)}
+.contact-details h2 {margin: 0 0 14px; font-size: clamp(24px,3vw,32px)}
+.contact-methods {display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,270px),1fr)); gap: 12px}
+.contact-methods>a {display: grid; grid-template-columns: 48px minmax(0,1fr) auto; gap: 12px; align-items: center; padding: 16px; border: 1.5px solid transparent; border-radius: 20px; background: white}.contact-methods>a.is-featured {border-color: var(--orange)}.contact-methods>a>span:first-child {display: grid; width: 48px; height: 48px; place-items: center; border-radius: 14px; background: var(--cream); font-size: 22px}.contact-methods>a.is-featured>span:first-child {background: var(--orange)}.contact-methods>a>span:nth-child(2) {display: grid; min-width: 0}.contact-methods small {color: #a4520f; font-style: normal; font-weight: 700; letter-spacing: .08em; text-transform: uppercase}.contact-methods strong {overflow-wrap: anywhere; font-size: 18px}.contact-methods em {color: var(--muted); font-size: 14px; font-style: normal}.contact-methods b {font-size: 20px}
+@media (max-width: 760px) {
+  .contact-hero {gap: 26px; padding: 12px 10px 20px; border-radius: 26px}
+  .contact-form-wrap .quote-form {padding: 24px 18px}
+}
 
 /* Utility pages */
 .legal-page {max-width: 900px; padding: 100px 0 130px}.legal-page>p:first-child {color: var(--muted)}.legal-page h1 {margin: 42px 0 20px; font-size: clamp(54px,7vw,86px)}.legal-lead {font-size: 23px; line-height: 1.5}.legal-page section {margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--line)}.legal-page h2 {font-size: 30px}.legal-page section p {color: var(--muted); font-size: 18px; line-height: 1.7}.legal-page section a {color: #a4520f; text-decoration: underline}.legal-updated {margin-top: 56px; color: var(--muted)}.not-found {display: grid; min-height: 640px; align-content: center; justify-items: center; text-align: center}.not-found>span {color: var(--orange); font-size: 20px; font-weight: 800; letter-spacing: .12em}.not-found h1 {margin: 16px 0; font-size: clamp(56px,7vw,96px)}.not-found>p {max-width: 590px; color: var(--muted); font-size: 20px}.not-found>div {display: flex; gap: 12px; margin-top: 22px}
 
-@media(max-width:1050px){.about-hero>div {padding-left: 48px}.about-values {padding: 70px 44px}.about-values>div {grid-template-columns: 1fr 1fr}.about-values article i {margin-bottom: 38px}.about-team>div {grid-template-columns: repeat(3,1fr)}.contact-hero {grid-template-columns: 1fr; padding: 56px}.contact-intro {display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px}.contact-intro>p:first-child,.contact-intro>.section-eyebrow,.contact-intro>h1,.contact-intro>p:nth-of-type(2) {grid-column: 1/-1}.contact-methods {grid-column: 1}.reply-note {grid-column: 2; align-self: end; padding-bottom: 18px}.contact-form-wrap .quote-form,.contact-form-wrap .quote-sent {min-height: auto}}
-@media(max-width:760px){.about-hero {width: calc(100% - 24px); grid-template-columns: 1fr}.about-hero>div {padding: 48px 24px}.about-hero>div>p:first-child {margin-bottom: 26px}.about-hero h1 {font-size: 50px}.about-hero>div>div {align-items: flex-start; flex-direction: column}.about-hero>figure {min-height: 460px}.about-story {grid-template-columns: 1fr; gap: 0}.about-story>div:last-child {padding-top: 10px}.about-story>div:last-child p {font-size: 18px}.about-values {width: calc(100% - 24px); padding: 52px 22px}.about-values>h2 {font-size: 46px}.about-values>div {grid-template-columns: 1fr}.about-values article {min-height: auto}.about-team>h2 {font-size: 48px}.about-team>div {grid-template-columns: 1fr 1fr}.about-team article>div {height: 210px}.about-numbers {width: calc(100% - 24px); grid-template-columns: 1fr 1fr}.about-numbers>div {min-height: 190px; padding: 24px; border-bottom: 1px solid rgba(20,18,16,.18)}.about-numbers strong {font-size: 52px}.contact-hero {width: calc(100% - 24px); padding: 42px 18px; border-radius: 26px}.contact-intro {display: block}.contact-intro h1 {font-size: 50px}.contact-methods strong {font-size: 17px}.reply-note {margin-bottom: 26px}.contact-form-wrap .quote-form {padding: 24px 18px}.faq-section--compact {padding-bottom: 80px}.legal-page {width: calc(100% - 40px); padding: 70px 0 90px}.not-found {width: calc(100% - 40px)}.not-found>div {align-items: center; flex-direction: column}}
+@media(max-width:1050px){.about-hero>div {padding-left: 48px}.about-values {padding: 70px 44px}.about-values>div {grid-template-columns: 1fr 1fr}.about-values article i {margin-bottom: 38px}.about-team>div {grid-template-columns: repeat(3,1fr)}}
+@media(max-width:760px){.about-hero {width: calc(100% - 24px); grid-template-columns: 1fr}.about-hero>div {padding: 48px 24px}.about-hero>div>p:first-child {margin-bottom: 26px}.about-hero h1 {font-size: 50px}.about-hero>div>div {align-items: flex-start; flex-direction: column}.about-hero>figure {min-height: 460px}.about-story {grid-template-columns: 1fr; gap: 0}.about-story>div:last-child {padding-top: 10px}.about-story>div:last-child p {font-size: 18px}.about-values {width: calc(100% - 24px); padding: 52px 22px}.about-values>h2 {font-size: 46px}.about-values>div {grid-template-columns: 1fr}.about-values article {min-height: auto}.about-team>h2 {font-size: 48px}.about-team>div {grid-template-columns: 1fr 1fr}.about-team article>div {height: 210px}.about-numbers {width: calc(100% - 24px); grid-template-columns: 1fr 1fr}.about-numbers>div {min-height: 190px; padding: 24px; border-bottom: 1px solid rgba(20,18,16,.18)}.about-numbers strong {font-size: 52px}}
 
 /* Functional planner states */
 .plan-tabs {margin: 0; border: 0}
@@ -842,13 +850,6 @@ body .property-card>strong {padding: 14px 18px}
 .review-card__meta--multiline>span:last-child {font-size: 11px}
 .review-card h2,.review-card blockquote {overflow-wrap: anywhere}
 .review-author small {line-height: 1.35; overflow-wrap: normal; word-break: normal; text-wrap: pretty}
-
-@media (max-width: 1250px) and (min-width: 1051px) {
-  .contact-hero {grid-template-columns: minmax(0,1fr) minmax(500px,560px); gap: 36px; padding: 56px 40px}
-  .contact-intro h1 {font-size: 58px}
-  .contact-methods strong {font-size: 18px}
-  .contact-form-wrap .quote-form {padding: 28px}
-}
 
 @media (max-width: 700px) {
   .review-card__top {grid-template-columns: 1fr; gap: 10px}
