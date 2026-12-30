@@ -36,10 +36,10 @@ export default async function ContactPage({searchParams}: {searchParams: Promise
   const initialTiming = [safeDate(query.arrival), safeDate(query.departure)].filter(Boolean).join(" to ");
   return <MarketingShell quoteHref={selected ? "#quote" : undefined}>
     <StructuredData data={{"@context":"https://schema.org","@type":"ContactPage",name:"Contact Golden Dream Safaris",url:`${siteOrigin}/contact`}}/>
-    <section id="quote" className="contact-hero section-shell" aria-labelledby="contact-title">
+    <section id="quote" className="contact-page" aria-labelledby="contact-title">
       <header className="quote-hero">
         <div className="quote-hero__photo">
-          <Image src="/images/team/ngorongoro-visit.jpg" alt="A Golden Dream guide and guests overlooking Ngorongoro Crater" fill loading="eager" sizes="(max-width: 760px) calc(100vw - 44px), min(56vw, 650px)"/>
+          <Image src="/images/team/ngorongoro-visit.jpg" alt="A Golden Dream guide and guests overlooking Ngorongoro Crater" fill loading="eager" sizes="(max-width: 760px) calc(100vw - 24px), min(60vw, 700px)"/>
         </div>
         <div className="quote-hero__copy">
           <h1 id="contact-title">Plan your Tanzania trip</h1>
