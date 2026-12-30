@@ -1,4 +1,5 @@
 import type {Metadata} from "next";
+import Image from "next/image";
 import {FaqSection} from "@/components/faq-section";
 import {MarketingShell} from "@/components/marketing-shell";
 import {QuoteForm} from "@/components/quote-form";
@@ -35,7 +36,16 @@ export default async function ContactPage({searchParams}: {searchParams: Promise
   const initialTiming = [safeDate(query.arrival), safeDate(query.departure)].filter(Boolean).join(" to ");
   return <MarketingShell quoteHref={selected ? "#quote" : undefined}>
     <StructuredData data={{"@context":"https://schema.org","@type":"ContactPage",name:"Contact Golden Dream Safaris",url:`${siteOrigin}/contact`}}/>
-    <section className="contact-hero section-shell">
+    <section id="quote" className="contact-hero section-shell" aria-labelledby="contact-title">
+      <header className="quote-hero">
+        <div className="quote-hero__photo">
+          <Image src="/images/team/ngorongoro-visit.jpg" alt="A Golden Dream guide and guests overlooking Ngorongoro Crater" fill loading="eager" sizes="(max-width: 760px) calc(100vw - 44px), min(56vw, 650px)"/>
+        </div>
+        <div className="quote-hero__copy">
+          <h1 id="contact-title">Plan your Tanzania trip</h1>
+          <p>Tell us what you have in mind. Our Arusha team will reply with a proposal and a price.</p>
+        </div>
+      </header>
       <div className="contact-form-wrap">
         <QuoteForm key={JSON.stringify([selected?.slug, initialTrip, initialAdults, initialTiming, initialMessage])} initialTrip={initialTrip}
           initialItinerary={selected ? {slug: selected.slug, title: selected.title} : undefined}
