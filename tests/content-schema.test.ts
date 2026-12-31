@@ -221,6 +221,24 @@ test("the 8 Days Lemosho route includes its overnight camps, summit, and final g
   ]);
 });
 
+test("Machame and 7 Day Lemosho route stops include the Barranco overnight", () => {
+  const items = JSON.parse(readFileSync("data/seed-itineraries.json", "utf8")) as Array<Record<string, unknown>>;
+  for (const [slug, duration, dayFourCamp] of [
+    ["6-days-machame-route", 6, "Barafu Camp"],
+    ["7-days-machame-route", 7, "Karanga Camp"],
+    ["7-days-lemosho-route", 7, "Karanga Camp"],
+  ] as const) {
+    const trip = itineraryInputSchema.parse(items.find(item => item.slug === slug));
+    assert.equal(trip.durationDays, duration, slug);
+    assert.equal(trip.days.length, duration, slug);
+    assert.equal(trip.days[2].accommodation?.name, "Barranco Camp", slug);
+    assert.equal(trip.days[3].accommodation?.name, dayFourCamp, slug);
+    const stopsOnDay = (dayNumber: number) => trip.routeStops?.filter(stop => stop.dayNumber === dayNumber).map(stop => stop.name);
+    assert.deepEqual(stopsOnDay(3), ["Lava Tower", "Barranco Camp"], slug);
+    assert.deepEqual(stopsOnDay(4), duration === 6 ? ["Karanga Camp", "Barafu Camp"] : ["Karanga Camp"], slug);
+  }
+});
+
 test("legacy SWT paths permanently redirect to one canonical Golden Dream route", () => {
   assert.equal(new Set(legacyRedirects.map(item => item.source)).size, legacyRedirects.length);
   assert.ok(legacyRedirects.every(item => item.permanent));

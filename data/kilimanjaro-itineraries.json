@@ -464,17 +464,37 @@
       {
         "name": "Lava Tower",
         "label": "Day 3",
-        "description": "Climb towards Lava Tower at about 4,600 metres, then descend to Barranco Camp.",
+        "description": "Trek via Lava Tower, then descend to Barranco Camp for the night.",
         "dayNumber": 3,
         "coordinates": {
-          "lat": -3.0678,
-          "lng": 37.3398
+          "lat": -3.06844,
+          "lng": 37.32657
+        }
+      },
+      {
+        "name": "Barranco Camp",
+        "label": "Day 3",
+        "description": "Trek via Lava Tower, then descend to Barranco Camp for the night.",
+        "dayNumber": 3,
+        "coordinates": {
+          "lat": -3.09501,
+          "lng": 37.32956
+        }
+      },
+      {
+        "name": "Karanga Camp",
+        "label": "Day 4",
+        "description": "Climb the Barranco Wall, pass Karanga Camp and continue to Barafu Camp for the night.",
+        "dayNumber": 4,
+        "coordinates": {
+          "lat": -3.11218,
+          "lng": 37.35448
         }
       },
       {
         "name": "Barafu Camp",
         "label": "Day 4",
-        "description": "Climb the Barranco Wall, cross Karanga and continue to Barafu Camp.",
+        "description": "Climb the Barranco Wall, pass Karanga Camp and continue to Barafu Camp for the night.",
         "dayNumber": 4,
         "coordinates": {
           "lat": -3.0991,
@@ -578,7 +598,7 @@
         "id": "6-days-machame-route-day-3",
         "dayNumber": 3,
         "title": "Shira Camp to Barranco Camp through Lava Tower",
-        "summary": "Climb towards Lava Tower at about 4,600 metres, then descend to Barranco Camp.",
+        "summary": "Trek via Lava Tower, then descend to Barranco Camp for the night.",
         "narrative": "Climb towards Lava Tower at about 4,600 metres, then descend to Barranco Camp. Walking time is about 6 to 7 hours.",
         "habitat": "Heath and moorland",
         "driveTime": "6 to 7 hours walking",
@@ -593,13 +613,13 @@
             "id": "6-days-machame-route-activity-3",
             "title": "Guided mountain trek",
             "description": "Climb towards Lava Tower at about 4,600 metres, then descend to Barranco Camp. Walking time is about 6 to 7 hours.",
-            "location": "Lava Tower"
+            "location": "Barranco Camp"
           }
         ],
         "accommodation": {
-          "name": "Barranco Camp through Lava Tower",
+          "name": "Barranco Camp",
           "category": "Other",
-          "location": "Barranco through Lava Tower",
+          "location": "Barranco",
           "description": "Mountain camping with tents prepared by the crew. The exact camp follows the published route and park conditions."
         },
         "image": "/images/kilimanjaro-packages/kilimanjaro-barranco-camp-yellow-tents.jpg",
@@ -609,7 +629,7 @@
         "id": "6-days-machame-route-day-4",
         "dayNumber": 4,
         "title": "Barranco Camp to Barafu Camp through Karanga",
-        "summary": "Climb the Barranco Wall, cross Karanga and continue to Barafu Camp.",
+        "summary": "Climb the Barranco Wall, pass Karanga Camp and continue to Barafu Camp for the night.",
         "narrative": "Climb the Barranco Wall, cross Karanga and continue to Barafu Camp. This is a long day of about 8 to 10 hours.",
         "habitat": "Alpine desert",
         "activityLevel": "Mountain trekking",
@@ -627,9 +647,9 @@
           }
         ],
         "accommodation": {
-          "name": "Barafu Camp through Karanga",
+          "name": "Barafu Camp",
           "category": "Other",
-          "location": "Barafu through Karanga",
+          "location": "Barafu",
           "description": "Mountain camping with tents prepared by the crew. The exact camp follows the published route and park conditions."
         },
         "image": "/images/kilimanjaro-packages/kilimanjaro-barranco-camp-yellow-tents.jpg",
@@ -2194,11 +2214,21 @@
       {
         "name": "Lava Tower",
         "label": "Day 3",
-        "description": "Climb towards Lava Tower at about 4,600 metres, then descend to Barranco Camp at about 3,900 metres.",
+        "description": "Trek via Lava Tower, then descend to Barranco Camp for the night.",
         "dayNumber": 3,
         "coordinates": {
-          "lat": -3.0678,
-          "lng": 37.3398
+          "lat": -3.06844,
+          "lng": 37.32657
+        }
+      },
+      {
+        "name": "Barranco Camp",
+        "label": "Day 3",
+        "description": "Trek via Lava Tower, then descend to Barranco Camp for the night.",
+        "dayNumber": 3,
+        "coordinates": {
+          "lat": -3.09501,
+          "lng": 37.32956
         }
       },
       {
@@ -2207,8 +2237,8 @@
         "description": "Climb the Barranco Wall, then continue across ridges and valleys to Karanga Camp.",
         "dayNumber": 4,
         "coordinates": {
-          "lat": -3.1111,
-          "lng": 37.3502
+          "lat": -3.11218,
+          "lng": 37.35448
         }
       },
       {
@@ -2317,7 +2347,7 @@
         "id": "7-days-lemosho-route-day-3",
         "dayNumber": 3,
         "title": "Shira 2 Camp to Barranco Camp through Lava Tower",
-        "summary": "Climb towards Lava Tower at about 4,600 metres, then descend to Barranco Camp at about 3,900 metres.",
+        "summary": "Trek via Lava Tower, then descend to Barranco Camp for the night.",
         "narrative": "Climb towards Lava Tower at about 4,600 metres, then descend to Barranco Camp at about 3,900 metres. Walking time is about 6 to 7 hours.",
         "habitat": "Heath and moorland",
         "driveTime": "6 to 7 hours walking",
@@ -2332,13 +2362,13 @@
             "id": "7-days-lemosho-route-activity-3",
             "title": "Guided mountain trek",
             "description": "Climb towards Lava Tower at about 4,600 metres, then descend to Barranco Camp at about 3,900 metres. Walking time is about 6 to 7 hours.",
-            "location": "Lava Tower"
+            "location": "Barranco Camp"
           }
         ],
         "accommodation": {
-          "name": "Barranco Camp through Lava Tower",
+          "name": "Barranco Camp",
           "category": "Other",
-          "location": "Barranco through Lava Tower",
+          "location": "Barranco",
           "description": "Mountain camping with tents prepared by the crew. The exact camp follows the published route and park conditions."
         },
         "image": "/images/kilimanjaro-packages/kilimanjaro-barranco-camp-yellow-tents.jpg",
@@ -2667,11 +2697,21 @@
       {
         "name": "Lava Tower",
         "label": "Day 3",
-        "description": "Climb towards Lava Tower at about 4,600 metres, then descend to Barranco Camp.",
+        "description": "Trek via Lava Tower, then descend to Barranco Camp for the night.",
         "dayNumber": 3,
         "coordinates": {
-          "lat": -3.0678,
-          "lng": 37.3398
+          "lat": -3.06844,
+          "lng": 37.32657
+        }
+      },
+      {
+        "name": "Barranco Camp",
+        "label": "Day 3",
+        "description": "Trek via Lava Tower, then descend to Barranco Camp for the night.",
+        "dayNumber": 3,
+        "coordinates": {
+          "lat": -3.09501,
+          "lng": 37.32956
         }
       },
       {
@@ -2680,8 +2720,8 @@
         "description": "Climb the Barranco Wall with your guides, then cross ridges and valleys to Karanga Camp.",
         "dayNumber": 4,
         "coordinates": {
-          "lat": -3.1111,
-          "lng": 37.3502
+          "lat": -3.11218,
+          "lng": 37.35448
         }
       },
       {
@@ -2791,7 +2831,7 @@
         "id": "7-days-machame-route-day-3",
         "dayNumber": 3,
         "title": "Shira Camp to Barranco Camp through Lava Tower",
-        "summary": "Climb towards Lava Tower at about 4,600 metres, then descend to Barranco Camp.",
+        "summary": "Trek via Lava Tower, then descend to Barranco Camp for the night.",
         "narrative": "Climb towards Lava Tower at about 4,600 metres, then descend to Barranco Camp. Walking time is about 6 to 7 hours.",
         "habitat": "Heath and moorland",
         "driveTime": "6 to 7 hours walking",
@@ -2806,13 +2846,13 @@
             "id": "7-days-machame-route-activity-3",
             "title": "Guided mountain trek",
             "description": "Climb towards Lava Tower at about 4,600 metres, then descend to Barranco Camp. Walking time is about 6 to 7 hours.",
-            "location": "Lava Tower"
+            "location": "Barranco Camp"
           }
         ],
         "accommodation": {
-          "name": "Barranco Camp through Lava Tower",
+          "name": "Barranco Camp",
           "category": "Other",
-          "location": "Barranco through Lava Tower",
+          "location": "Barranco",
           "description": "Mountain camping with tents prepared by the crew. The exact camp follows the published route and park conditions."
         },
         "image": "/images/kilimanjaro-packages/kilimanjaro-barranco-camp-yellow-tents.jpg",

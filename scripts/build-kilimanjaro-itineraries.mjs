@@ -144,6 +144,39 @@ function sourceGraph(html) {
   return parsed["@graph"] || [parsed];
 }
 
+const barrancoOvernight = "Trek via Lava Tower, then descend to Barranco Camp for the night.";
+
+function barrancoStops(day, stop) {
+  day.summary = barrancoOvernight;
+  day.activities[0].location = "Barranco Camp";
+  day.accommodation.name = "Barranco Camp";
+  day.accommodation.location = "Barranco";
+
+  return [
+    {...stop, description: day.summary, name: "Lava Tower", coordinates: {lat: -3.06844, lng: 37.32657}},
+    {...stop, description: day.summary, name: "Barranco Camp", coordinates: {lat: -3.09501, lng: 37.32956}},
+  ];
+}
+
+function correctShortBarrancoRoute(slug, days, stops) {
+  const continuesToBarafu = slug === "6-days-machame-route";
+  const karangaLocation = {lat: -3.11218, lng: 37.35448};
+
+  return stops.flatMap(stop => {
+    if (stop.dayNumber === 3) return barrancoStops(days[2], stop);
+    if (stop.dayNumber !== 4) return [stop];
+
+    const karanga = {...stop, name: "Karanga Camp", coordinates: karangaLocation};
+    if (!continuesToBarafu) return [karanga];
+
+    const day = days[3];
+    day.summary = "Climb the Barranco Wall, pass Karanga Camp and continue to Barafu Camp for the night.";
+    day.accommodation.name = "Barafu Camp";
+    day.accommodation.location = "Barafu";
+    return [{...karanga, description: day.summary}, {...stop, description: day.summary}];
+  });
+}
+
 function correctLemoshoRoute(days, stops) {
   const [first, , , fourth, fifth, , seventh, eighth] = days;
   first.title = "Londorossi Gate to Mti Mkubwa Camp";
@@ -153,12 +186,8 @@ function correctLemoshoRoute(days, stops) {
   first.imageAlt = `${first.title} on the Lemosho Route`;
 
   fourth.title = "Shira 2 Camp to Lava Tower and Barranco Camp";
-  fourth.summary = "Trek via Lava Tower, then descend to Barranco Camp for the night.";
-  fourth.narrative = fourth.narrative.replace(/^[^.]+\./, fourth.summary);
+  fourth.narrative = fourth.narrative.replace(/^[^.]+\./, barrancoOvernight);
   fourth.activities[0].description = fourth.narrative;
-  fourth.activities[0].location = "Barranco Camp";
-  fourth.accommodation.name = "Barranco Camp";
-  fourth.accommodation.location = "Barranco";
   fourth.imageAlt = `${fourth.title} on the Lemosho Route`;
 
   fifth.summary = "Leave Barranco Camp, climb the Barranco Wall and continue to Karanga Camp.";
@@ -171,10 +200,7 @@ function correctLemoshoRoute(days, stops) {
     const updatedStop = {...stop, description: day.summary};
     switch (stop.dayNumber) {
       case 4:
-        return [
-          {...updatedStop, name: "Lava Tower", coordinates: {lat: -3.06844, lng: 37.32657}},
-          {...updatedStop, name: "Barranco Camp", coordinates: {lat: -3.09501, lng: 37.32956}},
-        ];
+        return barrancoStops(day, stop);
       case 7:
         return [{...updatedStop, name: "Uhuru Peak", coordinates: {lat: -3.0758, lng: 37.3533}}, updatedStop];
       case 8:
@@ -183,6 +209,14 @@ function correctLemoshoRoute(days, stops) {
         return [updatedStop];
     }
   });
+}
+
+function correctRouteStops(slug, days, stops) {
+  if (slug === "8-days-lemosho-route") return correctLemoshoRoute(days, stops);
+  if (["6-days-machame-route", "7-days-machame-route", "7-days-lemosho-route"].includes(slug)) {
+    return correctShortBarrancoRoute(slug, days, stops);
+  }
+  return stops;
 }
 
 function makeItinerary(filename) {
@@ -258,7 +292,7 @@ function makeItinerary(filename) {
       {src: `${imageRoot}/${routeImageBySource[filename]}`, alt: touristTrip.name},
       ...galleryPool.slice(0, 5).map(([image, alt]) => ({src: `${imageRoot}/${image}`, alt})),
     ],
-    routeStops: slug === "8-days-lemosho-route" ? correctLemoshoRoute(days, routeStops) : routeStops,
+    routeStops: correctRouteStops(slug, days, routeStops),
     durationDays: mountainDays.length,
     destinations: [family, "Uhuru Peak", "Mount Kilimanjaro"],
     startingPrice: Number(touristTrip.offers?.price),
