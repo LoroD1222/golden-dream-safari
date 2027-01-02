@@ -105,6 +105,17 @@ studio/                          Standalone Sanity Studio and itinerary schema
 docs/                            Design inventory and QA handoff
 ```
 
+## Keyword checker
+
+Run the checker from the project directory after `npm install`.
+
+```bash
+node scripts/seo-check.mjs https://www.golden-dream-safaris.com/ "Tanzania safaris"
+node scripts/seo-check.mjs pages.json --json
+```
+
+For a batch, give each entry a `url` and a `keyword`. The checker reports the wording it matched in the title, description, URL path, main heading, subheadings, opening paragraph, and image alt text. Exact matches use the same words regardless of case and punctuation between words. Variant matches include common plurals, possessives, and `&` in place of `and`. Each percentage uses only applicable placements. Phrase frequency is reported for the main content without affecting the percentage.
+
 ## Handoff documents
 
 - `docs/FIGMA-INVENTORY.md`

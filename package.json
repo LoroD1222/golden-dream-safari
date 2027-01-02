@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "tsc -p tsconfig.tests.json && node --test .test-dist/tests/*.test.js && npm run typecheck",
+    "test": "tsc -p tsconfig.tests.json && node --test .test-dist/tests/*.test.js tests/seo-check.test.mjs && npm run typecheck",
     "content:swt": "node scripts/build-swt-itineraries.mjs --download-images",
     "content:zanzibar": "node scripts/build-zanzibar-itineraries.mjs"
   },
@@ -34,6 +34,7 @@
     "@types/react-dom": "19.1.0",
     "eslint": "9.28.0",
     "eslint-config-next": "16.4.6",
+    "parse5": "^7.3.0",
     "typescript": "5.8.3"
   }
 }
